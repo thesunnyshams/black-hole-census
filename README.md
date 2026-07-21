@@ -14,6 +14,11 @@ Codex was the builder as I planned and directed. The work Codex did, roughly in 
 
 It saved me a lot of time with the schema. Getting one record shape to hold a dormant black hole with an astrometric orbit, an X-ray binary with dynamical mass, a supermassive object measured in two independent ways, and a merger with two components plus a remnant, all while keeping asymmetric error bars and one-sided limits intact, was the hard design problem in this project.
 
+**Codex sessions**
+
+- Core build: `019f8142-f7a9-7bc2-950f-bd6e98a83ea4`
+- Review and hardening: `019f81ff-b0b7-7f72-ace0-0d8b61127e1f`
+
 ## The calls I made:
 
 - Keeping it 3D, while keeping spin out of the interface visually, at least - animating spin would have looked better but taught something false, let alone the amount of controversy around most black holes' spin values.
