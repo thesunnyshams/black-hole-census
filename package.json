@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "serve": "python3 -B -m http.server 8322",
-    "check": "node scripts/validate-data.mjs",
-    "verify": "npm run check && node --check js/main.js && node --check js/physics.js && node --check js/render/blackhole.js && node --check js/render/census.js && node --check js/ui/detail.js && node --check js/ui/lesson.js && node --check js/ui/guide.js"
+    "check": "node scripts/validate-data.mjs && node scripts/validate-guide.mjs",
+    "verify": "npm run check && node scripts/check-syntax.mjs"
   },
   "engines": {
     "node": ">=20"

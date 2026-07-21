@@ -1,9 +1,9 @@
-/* guide.js: reviewed study-guide responses built entirely from curated record fields.
-   No network call and no generated prose: every sentence below is assembled from
-   values that are already displayed and sourced elsewhere in the exhibit. */
+/* guide.js: reviewed study-guide templates populated from curated record fields.
+   There is no network call or model-generated prose; inserted values are already
+   displayed and sourced elsewhere in the exhibit. */
 
 import { displayMass, formatRadius, populationLabel, schwarzschildRadius } from "../physics.js";
-import { num, sigfmt } from "../util.js";
+import { num } from "../util.js";
 
 /* Plain-language account of each detection route, keyed on population so that a
    record with an unusual detectionMethod string still resolves to something true. */
@@ -41,8 +41,8 @@ function massValue(record) {
 function ratioPhrase(a, b) {
   if (!Number.isFinite(a) || !Number.isFinite(b) || b === 0) return null;
   const r = a / b;
-  if (r >= 1000) return `${num(r / 1000, r >= 10000 ? 0 : 1)} thousand times`;
   if (r >= 1e6) return `${num(r / 1e6, 1)} million times`;
+  if (r >= 1000) return `${num(r / 1000, r >= 10000 ? 0 : 1)} thousand times`;
   return `${r >= 10 ? num(r, 0) : num(r, 1)} times`;
 }
 
@@ -100,7 +100,7 @@ function compareResponse(record, comparison, level) {
   const da = record.distanceLy?.value;
   const db = comparison.distanceLy?.value;
   const distanceLine = Number.isFinite(da) && Number.isFinite(db)
-    ? `${record.name} sits ${num(da, 0)} light-years away; ${comparison.name} is ${num(db, 0)}. ${ratioPhrase(Math.max(da, db), Math.min(da, db))} farther for the more distant of the two.`
+    ? `${record.name} sits ${num(da, 0)} light-years away; ${comparison.name} sits ${num(db, 0)} light-years away. The more distant is about ${ratioPhrase(Math.max(da, db), Math.min(da, db))} as far from Earth.`
     : `One of these exhibits has no defensible published distance, which is why it stays in the catalog but off the distance axis of the census.`;
 
   const sameMethod = record.population === comparison.population;
@@ -158,13 +158,18 @@ function quizResponse(record, level) {
 
 /* ---------- Public API ---------- */
 
-export function renderGuide(container, { record, comparison, task, level }) {
+export function buildGuideResponse({ record, comparison, task, level }) {
   if (!record) return;
-  const body = task === "compare"
+  return task === "compare"
     ? compareResponse(record, comparison, level)
     : task === "quiz"
       ? quizResponse(record, level)
       : detectResponse(record, level);
+}
+
+export function renderGuide(container, { record, comparison, task, level }) {
+  if (!record) return;
+  const body = buildGuideResponse({ record, comparison, task, level });
 
   container.innerHTML = body || `<p>The catalog does not hold enough detail to answer that for this exhibit.</p>`;
   container.classList.add("on");

@@ -59,9 +59,14 @@ export function createCatalog(dom, onSelect) {
   });
 
   dom.list.addEventListener("keydown", event => {
-    if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) return;
     const row = event.target.closest("[data-id]");
     if (!row) return;
+    if (["Enter", " "].includes(event.key)) {
+      event.preventDefault();
+      row.click();
+      return;
+    }
+    if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) return;
     const rows = visibleRows();
     const index = rows.indexOf(row);
     const nextIndex = event.key === "Home" ? 0

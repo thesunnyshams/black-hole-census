@@ -6,9 +6,9 @@ Education
 
 ## Paste-ready description
 
-Black Hole Census is an AI-guided interactive museum for learning how astronomers discover and measure black holes. Students enter through a short lesson or explore a 3D object exhibit paired with a 2D logarithmic census. The 100 sourced exhibits span X-ray binaries, gravitational-wave mergers, dormant black holes, and Sagittarius A* at the center of our galaxy.
+Black Hole Census is a Codex-built interactive museum for learning how astronomers discover and measure black holes. Students enter through a short lesson or explore a 3D object exhibit paired with a 2D logarithmic census. The 100 sourced exhibits span X-ray binaries, gravitational-wave mergers, dormant black holes, and Sagittarius A* at the center of our galaxy.
 
-Every displayed measurement keeps its uncertainty, provenance, and scientific status. Schwarzschild radii are derived transparently from mass, including one-sided limits, while spin remains textual and never drives the 3D visualization. A record-grounded study guide explains detection evidence, compares objects, and generates a knowledge check at three learning levels, composing every sentence from the selected record's own sourced fields so it cannot invent a number or a citation.
+Every displayed measurement keeps its uncertainty, provenance, and scientific status. Schwarzschild radii are derived transparently from mass, including one-sided limits, while spin remains textual and never drives the 3D visualization. A deterministic study guide combines reviewed educational templates with the selected record's sourced fields to explain detection evidence, compare objects, and generate a knowledge check at three learning levels without inventing a number or citation.
 
 Built collaboratively with Codex, the project turns fragmented catalogs and disagreement into the lesson: students do not only memorize what black holes are—they learn how evidence, uncertainty, and models create scientific knowledge.
 
@@ -40,7 +40,7 @@ Show the landing headline and the two paths.
 - Run **Explain the detection**, then switch the level from Beginner to University and show the same exhibit re-explained at a different depth.
 - Run **Compare it** and point out that the mass ratio, radius ratio, and distance are computed from the records rather than asserted.
 - Run **Quiz me**, answer incorrectly, and show that the correction cites the record's own detection evidence.
-- Say that every sentence is composed from sourced fields, so the guide cannot invent a number or a citation.
+- Say that reviewed templates provide the explanatory prose while every number, citation, qualifier, and classification comes from sourced record fields.
 
 ### 2:15–2:40 — Codex collaboration
 
@@ -53,11 +53,11 @@ Show `data/blackholes.json`, `pipeline/build_expanded_catalog.py`, and `js/ui/gu
 ## Final submission checklist
 
 - [ ] Push the reviewed commit to the final GitHub repository.
-- [ ] Enable GitHub Pages on `main` / root and set the production URL below.
+- [ ] Enable GitHub Pages with **GitHub Actions** and set the production URL below.
 - [ ] Share the repository with `testing@devpost.com` and `build-week-event@openai.com` (required while it stays private).
 - [ ] Verify the production URL from a clean desktop browser.
-- [ ] Run `npm run check` on the submitted commit.
-- [ ] Test the live and fallback learning-guide paths.
+- [ ] Run `npm run verify` on the submitted commit.
+- [ ] Test all three study-guide actions at every learning level, including correct and incorrect quiz answers.
 - [ ] Capture final landing, census, and detail screenshots from production and add them to the README.
 - [ ] Record a public YouTube demo with audio under three minutes.
 - [ ] Add the code repository, demo, and `/feedback` Codex Session ID to the form.
@@ -66,6 +66,6 @@ Show `data/blackholes.json`, `pipeline/build_expanded_catalog.py`, and `js/ui/gu
 ## Submission links
 
 - Production URL: `TODO`
-- Repository URL: `TODO`
+- Repository URL: `https://github.com/thesunnyshams/black-hole-census`
 - YouTube demo: `TODO`
 - Codex `/feedback` Session ID: `TODO`

@@ -48,7 +48,7 @@
 
     <main class="stage" id="main-content">
       <canvas id="scene" role="img" aria-label="Interactive three-dimensional black hole interpretation" aria-describedby="render-note-copy"></canvas>
-      <canvas id="census" class="census-canvas" role="img" aria-label="Black hole mass and distance census" aria-hidden="true"></canvas>
+      <canvas id="census" class="census-canvas" role="img" aria-label="Black hole mass and distance census" aria-describedby="census-description census-coverage census-data-summary" aria-hidden="true"></canvas>
       <div class="census-tip" id="census-tip" role="status"></div>
 
       <header class="mobile-bar">
@@ -94,7 +94,7 @@
         <p id="render-note-copy">This is a teaching model, not a direct photograph. Its visible surroundings show the kind of evidence available; its apparent size is not to scale.</p>
       </div>
 
-      <section class="detail-panel" id="detail-panel" aria-label="Selected exhibit details" aria-hidden="true" inert>
+      <section class="detail-panel" id="detail-panel" role="region" aria-label="Selected exhibit details" aria-hidden="true" inert>
         <button class="panel-close" id="close-details" type="button" aria-label="Close details">×</button>
         <div class="detail-scroll">
           <div class="detail-heading" id="detail-heading"></div>
@@ -112,7 +112,7 @@
           <div class="source-links" id="source-links"></div>
           <div class="guide-actions" aria-label="Study guide">
             <p class="section-label">Study guide</p>
-            <p class="guide-note">Answers are assembled from this record's own sourced fields, so they carry the same uncertainty as the measurements above.</p>
+            <p class="guide-note">Reviewed templates insert only this record's sourced values, so answers carry the same uncertainty as the measurements above.</p>
             <label class="level-picker" for="guide-level">Explanation level
               <select id="guide-level">
                 <option value="beginner">Beginner</option>
@@ -132,9 +132,19 @@
         <div class="census-copy">
           <p class="section-label">The incomplete census</p>
           <h2>Mass across an impossible scale</h2>
-          <p>Each mark is a sourced exhibit. Horizontal bars show mass uncertainty; one-sided arrows mark limits, pointing toward the possible true mass. Distance is logarithmic because the nearest and farthest examples cannot share an honest linear scale. The catalog at left is the keyboard-accessible alternative to the canvas.</p>
+          <p id="census-description">Each mark is a sourced exhibit. Horizontal bars show mass uncertainty; one-sided arrows mark limits, pointing toward the possible true mass. Distance is logarithmic because the nearest and farthest examples cannot share an honest linear scale. The data table below provides the same mass–distance relationship without the canvas.</p>
           <div class="census-key" aria-label="Chart legend"><span><i class="point-key"></i>Estimate</span><span><i class="interval-key"></i>Uncertainty interval</span><span><i class="limit-key">→</i>Lower limit; true mass lies right</span></div>
           <p class="census-coverage" id="census-coverage" role="status"></p>
+          <details class="census-data" id="census-data">
+            <summary id="census-data-summary">Browse the filtered census as a data table</summary>
+            <div class="census-table-wrap" role="region" aria-label="Filtered black-hole census data" tabindex="0">
+              <table class="census-table">
+                <caption class="sr-only">Black-hole mass and published distance data corresponding to the filtered canvas census.</caption>
+                <thead><tr><th scope="col">Exhibit</th><th scope="col">Component</th><th scope="col">Mass</th><th scope="col">Distance</th><th scope="col">Open</th></tr></thead>
+                <tbody id="census-table-body"></tbody>
+              </table>
+            </div>
+          </details>
         </div>
         <div class="filter-row" id="filter-row" aria-label="Filter by detection method"></div>
       </section>

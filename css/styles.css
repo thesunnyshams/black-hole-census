@@ -85,9 +85,9 @@ a { color: var(--gold-300); }
 .catalog {
   left: 0; right: 0; bottom: 0; height: min(84dvh, 52rem); display: flex; flex-direction: column;
   border-top: 1px solid var(--line-strong); border-radius: 1rem 1rem 0 0; transform: translateY(102%);
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom); visibility: hidden; pointer-events: none;
 }
-.catalog.open { transform: translateY(0); }
+.catalog.open { transform: translateY(0); visibility: visible; pointer-events: auto; }
 .detail-panel {
   top: 0; right: 0; bottom: 0; width: min(100%, 30rem); transform: translateX(102%);
   visibility: hidden; pointer-events: none;
@@ -270,6 +270,14 @@ a { color: var(--gold-300); }
 .filter-row select { min-height: 2.35rem; width: 100%; border: 1px solid var(--line); background: var(--ink-925); color: var(--bone-200); padding: .4rem 1.8rem .4rem .55rem; font-size: .66rem; text-transform: none; }
 .census-tip { position: absolute; z-index: var(--z-tooltip); display: none; pointer-events: none; padding: .65rem .75rem; background: var(--surface-raised); border: 1px solid var(--line-strong); color: var(--bone-200); font-size: .7rem; line-height: 1.4; }
 .census-tip strong { display: block; color: var(--bone-100); font-family: var(--font-display); font-size: .9rem; }
+.census-data { margin-top: .4rem; border-top: 1px solid var(--line); color: var(--bone-200); }
+.census-data summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; color: var(--gold-300); font-size: .72rem; line-height: 1.4; }
+.census-table-wrap { max-height: min(20rem, 42dvh); overflow: auto; border: 1px solid var(--line); background: var(--ink-925); }
+.census-table { width: 100%; min-width: 34rem; border-collapse: collapse; color: var(--bone-200); font-size: .68rem; line-height: 1.4; }
+.census-table th, .census-table td { padding: .55rem .6rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.census-table th { position: sticky; top: 0; z-index: 1; background: var(--ink-850); color: var(--bone-100); font-size: .61rem; letter-spacing: .07em; text-transform: uppercase; }
+.census-table td:nth-child(3), .census-table td:nth-child(4) { font-family: var(--font-data); }
+.census-table button { min-height: 2.75rem; border: 1px solid var(--line-strong); background: transparent; color: var(--gold-300); padding: .45rem .65rem; cursor: pointer; white-space: nowrap; }
 
 .intro {
   position: absolute; z-index: 18; left: 50%; top: 50%; width: min(44rem, calc(100% - 5rem));
@@ -318,7 +326,7 @@ a { color: var(--gold-300); }
 .lesson-controls button:last-child { background: var(--bone-100); color: var(--ink-950); }
 
 @media (min-width: 48rem) {
-  .catalog { left: 0; right: auto; top: 0; bottom: 0; width: 20rem; height: 100dvh; border-radius: 0; border-top: 0; border-right: 1px solid var(--line); transform: translateX(0); }
+  .catalog { left: 0; right: auto; top: 0; bottom: 0; width: 20rem; height: 100dvh; border-radius: 0; border-top: 0; border-right: 1px solid var(--line); transform: translateX(0); visibility: visible; pointer-events: auto; }
   .sheet-handle, .mobile-bar { display: none; }
   .stage { left: 20rem; }
   .detail-panel { width: var(--detail-drawer-width); }
@@ -329,6 +337,20 @@ a { color: var(--gold-300); }
   .render-note { left: 1.5rem; bottom: 1.5rem; }
   .details-trigger { left: auto; right: 1.5rem; bottom: 1.5rem; width: 15rem; }
   .census-overlay { inset: 5.6rem 2rem auto; }
+}
+
+/* Keep all text and controls reachable when desktop zoom produces a short CSS viewport. */
+@media (max-width: 47.99rem) and (max-height: 38rem) {
+  .intro {
+    top: calc(7.2rem + env(safe-area-inset-top)); bottom: max(.75rem, env(safe-area-inset-bottom));
+    left: 1rem; width: auto; max-height: none; overflow-y: auto;
+    transform: translateY(.5rem); padding: 1.4rem 1.5rem;
+  }
+  .intro.on { transform: translateY(0); }
+  .census-overlay {
+    top: calc(7.4rem + env(safe-area-inset-top)); bottom: max(.75rem, env(safe-area-inset-bottom));
+    overflow-y: auto; padding-right: .35rem;
+  }
 }
 
 @media (min-width: 64rem) {

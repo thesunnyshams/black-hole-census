@@ -36,8 +36,8 @@ The exhibit is entirely static. There is no server component, no API key, and no
 
 ## Deploy
 
-1. Push this repository to GitHub.
-2. Open Settings → Pages, choose `Deploy from a branch`, and select `main` / root.
+1. Open Settings → Pages and choose **GitHub Actions** as the publishing source once.
+2. Push `main`. `.github/workflows/verify.yml` validates the release and deploys the static repository artifact.
 3. No build command, output directory, or framework detection is required.
 4. Open the published URL in a clean browser session and repeat the tests below.
 
@@ -49,7 +49,7 @@ Every asset path is relative, so the exhibit works unchanged from a project subp
 npm run verify
 ```
 
-The catalog validator requires exactly 100 unique, sourced records, a radius-capable mass for every displayed black hole, and an explicit spin policy.
+The catalog validator requires exactly 100 unique, sourced records, positive logarithmic mass/distance values, a radius-capable mass for every displayed black hole, and an explicit spin policy. The same release verifier checks every JavaScript module in GitHub Actions on pushes to `main` and pull requests; successful `main` runs continue to Pages deployment.
 
 Manual desktop journey:
 
@@ -68,7 +68,7 @@ Manual desktop journey:
 The supplement builder is in `pipeline/build_expanded_catalog.py`. It combines:
 
 - BlackCAT Galactic X-ray transient and candidate records with usable dynamical mass information.
-- The official GWOSC cumulative event API, conservatively limited to events with the component, remnant, distance, and probability fields needed by this exhibit.
+- The official GWOSC cumulative event API, conservatively limited to events with the component, remnant, and distance fields needed by this exhibit; `p_astro` is retained when the catalog publishes it.
 
 Each measurement points to its source record. This repository is an educational snapshot, not a canonical catalog and not a representative sample of the black-hole population. Read `docs/scientific-policy.md` before changing data or visual encodings.
 
@@ -96,13 +96,13 @@ scripts/                     validation
 
 ## Study guide
 
-Each exhibit offers three study actions (explain the detection, compare it, quiz me) at three learning levels. Responses are assembled in the browser by `js/ui/guide.js` from the selected record's own sourced fields: detection route, mass, distance, published interval, provenance, spin assessment, and the derived Schwarzschild comparison radius.
+Each exhibit offers three study actions (explain the detection, compare it, quiz me) at three learning levels. Responses are assembled in the browser by `js/ui/guide.js`, combining reviewed educational templates with the selected record's sourced fields: detection route, mass, distance, published interval, provenance, spin assessment, and the derived Schwarzschild comparison radius.
 
-No text is generated at runtime and nothing leaves the browser. A sentence can only appear if the value behind it is already displayed and sourced elsewhere in the exhibit, so the guide inherits the same uncertainty discipline as the measurement panel and cannot invent a number, a citation, or a classification. The quiz derives its correct answer from the record's own detection category rather than a stored answer key.
+No external model generates text at runtime and nothing leaves the browser. Reviewed templates provide the explanatory prose; every inserted number, citation, measurement qualifier, and classification comes from fields already displayed and sourced elsewhere in the exhibit. The quiz derives its correct answer from the record's own detection category rather than a separate answer key.
 
 ## Accessibility
 
-The desktop interface includes a skip link, semantic tabs, a keyboard-operable catalog, visible focus states, reduced-motion support, an inert/aria-hidden closed evidence drawer, Escape-to-close, and focus restoration. The canvas census has the catalog as its keyboard-accessible data alternative. Color is reinforced with text labels; it is not the only source of meaning.
+The desktop interface includes a skip link, semantic tabs, a keyboard-operable catalog, visible focus states, reduced-motion support, inert closed drawers, contained drawer focus, Escape-to-close, and focus restoration. The canvas census has a filter-synchronized keyboard-accessible data table exposing every plotted mass component and distance. Color is reinforced with text labels; it is not the only source of meaning.
 
 ## Hackathon scope and collaboration
 
@@ -116,7 +116,7 @@ Codex helped turn the brief into the working application: it researched source s
 - Eight featured exhibits have deeper editorial review; supplemental records deliberately display a `Catalog snapshot` badge.
 - Some catalog records have no defensible distance and therefore remain in the searchable catalog but outside the distance chart.
 - The 3D scenes encode evidence categories, not measured appearance, physical size, orientation, or spin.
-- The study guide composes sourced record fields rather than writing new prose, so it explains an exhibit thoroughly but cannot answer a free-form question.
+- The study guide combines reviewed educational templates with sourced record fields, so it explains an exhibit consistently but cannot answer a free-form question.
 - Phone support, automated recurring ingestion, a teacher dashboard, and publication of a research-grade dataset are deferred.
 
 ## Credits and licensing

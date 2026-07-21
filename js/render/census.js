@@ -17,6 +17,24 @@ export function createCensus(dom, records, onSelect) {
   const coverage = dom.coverage || document.getElementById("census-coverage");
   const methods = [...new Set(records.map(record => record.detectionMethod))];
 
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[character]);
+  }
+
+  function renderDataTable(visibleRecords) {
+    if (!dom.tableBody) return;
+    dom.tableBody.innerHTML = visibleRecords.flatMap(record => allMasses(record).map(item => {
+      const mass = item.measurement?.display || `${item.measurement?.value ?? "Not published"} M☉`;
+      return `<tr>
+        <th scope="row">${escapeHtml(record.name)}</th>
+        <td>${escapeHtml(item.label)}</td>
+        <td>${escapeHtml(mass)}</td>
+        <td>${escapeHtml(formatDistanceShort(record))}</td>
+        <td><button type="button" data-census-record="${escapeHtml(record.id)}" aria-label="Open ${escapeHtml(record.name)} exhibit">Open</button></td>
+      </tr>`;
+    })).join("");
+  }
+
   const PAD = { l: 60, r: 25, t: 230, b: 68 };
   const mobilePad = { l: 50, r: 16, t: 270, b: 72 };
   const massValues = records.flatMap(record => allMasses(record).map(item => item.measurement?.value)).filter(Number.isFinite);
@@ -70,6 +88,8 @@ export function createCensus(dom, records, onSelect) {
   }
 
   function draw() {
+    const visibleRecords = filteredRecords();
+    renderDataTable(visibleRecords);
     if (!cssW) return;
     ctx.clearRect(0, 0, cssW, cssH);
     ctx.fillStyle = "rgba(9, 9, 7, 0.94)";
@@ -97,7 +117,6 @@ export function createCensus(dom, records, onSelect) {
     ctx.save(); ctx.translate(15, p.t + h / 2); ctx.rotate(-Math.PI / 2); ctx.fillText("published distance estimate (light-years, log scale)", 0, 0); ctx.restore();
 
     plotted = [];
-    const visibleRecords = filteredRecords();
     for (const record of visibleRecords) {
       const distance = record.distanceLy?.value;
       if (!Number.isFinite(distance)) continue;
@@ -179,7 +198,7 @@ export function createCensus(dom, records, onSelect) {
   };
   dom.filters.innerHTML = `
     <fieldset class="method-filters"><legend>Evidence</legend>
-      ${["all", ...methods].map(method => `<button type="button" data-filter="${method}" class="${method === "all" ? "active" : ""}">${labels[method] || method}</button>`).join("")}
+      ${["all", ...methods].map(method => `<button type="button" data-filter="${method}" class="${method === "all" ? "active" : ""}" aria-pressed="${method === "all"}">${labels[method] || method}</button>`).join("")}
     </fieldset>
     <label>Population
       <select data-filter-select="population">
@@ -200,13 +219,23 @@ export function createCensus(dom, records, onSelect) {
   dom.filters.addEventListener("click", event => {
     const button = event.target.closest("[data-filter]"); if (!button) return;
     filters.method = button.dataset.filter;
-    dom.filters.querySelectorAll("[data-filter]").forEach(item => item.classList.toggle("active", item === button));
+    dom.filters.querySelectorAll("[data-filter]").forEach(item => {
+      const activeFilter = item === button;
+      item.classList.toggle("active", activeFilter);
+      item.setAttribute("aria-pressed", String(activeFilter));
+    });
     draw();
   });
   dom.filters.addEventListener("change", event => {
     const select = event.target.closest("[data-filter-select]"); if (!select) return;
     filters[select.dataset.filterSelect] = select.value;
     draw();
+  });
+  dom.tableBody?.addEventListener("click", event => {
+    const button = event.target.closest("[data-census-record]");
+    if (!button) return;
+    const record = records.find(item => item.id === button.dataset.censusRecord);
+    if (record) onSelect(record);
   });
 
   if (dom.overlay && "ResizeObserver" in window) {

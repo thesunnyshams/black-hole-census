@@ -21,7 +21,7 @@ const dom = {
   detailHeading: $("detail-heading"), uncertainty: $("uncertainty-callout"), measurements: $("measurements"),
   radiusStory: $("radius-story"), evidence: $("evidence-summary"), matters: $("why-matters"), sources: $("source-links"),
   renderNote: $("render-note"), renderNoteToggle: $("render-note-toggle"),
-  censusOverlay: $("census-overlay"), censusCoverage: $("census-coverage"), filters: $("filter-row"), lesson: $("lesson"),
+  censusOverlay: $("census-overlay"), censusCoverage: $("census-coverage"), censusTableBody: $("census-table-body"), filters: $("filter-row"), lesson: $("lesson"),
   learnTopics: $("learn-topics"), lessonStatus: $("lesson-status"), lessonSources: $("lesson-sources"),
   lessonProgress: $("lesson-progress"), lessonStepLabel: $("lesson-step-label"), lessonTitle: $("lesson-title"),
   lessonCopy: $("lesson-copy"), lessonExample: $("lesson-example"), lessonBack: $("lesson-back"), lessonNext: $("lesson-next"),
@@ -37,31 +37,98 @@ let catalogController = null;
 let censusController = null;
 let world = null;
 let lastDetailsTrigger = null;
+let catalogBackgroundState = null;
+let detailBackgroundState = null;
 
 function isMobile() { return window.matchMedia("(max-width: 47.99rem)").matches; }
+
+function setInert(element, inert) {
+  if (!element) return;
+  element.inert = inert;
+  if (inert) element.setAttribute("inert", ""); else element.removeAttribute("inert");
+}
+
+function isolate(elements) {
+  const state = new Map();
+  for (const element of elements) {
+    state.set(element, element.inert);
+    setInert(element, true);
+  }
+  return state;
+}
+
+function restoreIsolation(state) {
+  if (!state) return;
+  for (const [element, wasInert] of state) setInert(element, wasInert);
+}
+
+function syncCatalogAccessibility() {
+  const open = dom.catalog.classList.contains("open");
+  const hidden = isMobile() && !open;
+  setInert(dom.catalog, hidden);
+  dom.catalog.setAttribute("aria-hidden", String(hidden));
+
+  const shouldIsolate = isMobile() && open;
+  if (shouldIsolate && !catalogBackgroundState) {
+    catalogBackgroundState = isolate([dom.stage]);
+  } else if (!shouldIsolate && catalogBackgroundState) {
+    restoreIsolation(catalogBackgroundState);
+    catalogBackgroundState = null;
+  }
+}
+
+function syncDetailsAccessibility() {
+  const open = dom.details.classList.contains("open");
+  const shouldIsolate = isMobile() && open;
+  dom.details.setAttribute("role", shouldIsolate ? "dialog" : "region");
+  if (shouldIsolate) dom.details.setAttribute("aria-modal", "true"); else dom.details.removeAttribute("aria-modal");
+
+  if (shouldIsolate && !detailBackgroundState) {
+    detailBackgroundState = isolate([...dom.stage.children].filter(element => element !== dom.details));
+  } else if (!shouldIsolate && detailBackgroundState) {
+    restoreIsolation(detailBackgroundState);
+    detailBackgroundState = null;
+  }
+}
 
 function setScrim() {
   const on = isMobile() && (dom.catalog.classList.contains("open") || dom.details.classList.contains("open"));
   dom.scrim.classList.toggle("on", on);
 }
 
+function syncResponsiveAccessibility() {
+  syncCatalogAccessibility();
+  syncDetailsAccessibility();
+  setScrim();
+}
+
 function openCatalog() {
-  dom.catalog.classList.add("open"); dom.openCatalog?.setAttribute("aria-expanded", "true"); setScrim();
+  if (dom.details.classList.contains("open")) closeDetails({ restoreFocus: false });
+  dom.catalog.classList.add("open");
+  dom.openCatalog?.setAttribute("aria-expanded", "true");
+  syncCatalogAccessibility();
+  setScrim();
+  window.setTimeout(() => dom.search.focus({ preventScroll: true }), 120);
 }
 function closeCatalog({ restoreFocus = false } = {}) {
-  dom.catalog.classList.remove("open"); dom.openCatalog?.setAttribute("aria-expanded", "false"); setScrim();
-  if (restoreFocus) dom.openCatalog?.focus({ preventScroll: true });
+  const wasOpen = dom.catalog.classList.contains("open");
+  dom.catalog.classList.remove("open");
+  dom.openCatalog?.setAttribute("aria-expanded", "false");
+  syncCatalogAccessibility();
+  setScrim();
+  if (restoreFocus && wasOpen) dom.openCatalog?.focus({ preventScroll: true });
 }
 function openDetails(trigger = document.activeElement) {
   const wasOpen = dom.details.classList.contains("open");
+  if (isMobile()) closeCatalog();
   if (!wasOpen && trigger instanceof HTMLElement && !dom.details.contains(trigger)) lastDetailsTrigger = trigger;
-  dom.details.inert = false;
-  dom.details.removeAttribute("inert");
+  setInert(dom.details, false);
   dom.details.setAttribute("aria-hidden", "false");
   dom.details.classList.add("open");
   dom.app.classList.add("details-open");
   dom.detailsTrigger.setAttribute("aria-expanded", "true");
   dom.openDetailsMobile?.setAttribute("aria-expanded", "true");
+  syncDetailsAccessibility();
   setScrim();
   if (!wasOpen) window.setTimeout(() => dom.closeDetails.focus({ preventScroll: true }), 120);
 }
@@ -70,17 +137,43 @@ function closeDetails({ restoreFocus = true } = {}) {
   dom.details.classList.remove("open");
   dom.app.classList.remove("details-open");
   dom.details.setAttribute("aria-hidden", "true");
-  dom.details.inert = true;
-  dom.details.setAttribute("inert", "");
+  setInert(dom.details, true);
   dom.detailsTrigger.setAttribute("aria-expanded", "false");
   dom.openDetailsMobile?.setAttribute("aria-expanded", "false");
+  syncDetailsAccessibility();
   setScrim();
   if (restoreFocus) {
     const fallback = dom.detailsTrigger.offsetParent ? dom.detailsTrigger : dom.modes.querySelector('[aria-selected="true"]');
-    const target = lastDetailsTrigger?.isConnected && lastDetailsTrigger.offsetParent ? lastDetailsTrigger : fallback;
+    const triggerVisible = lastDetailsTrigger?.isConnected
+      && lastDetailsTrigger.offsetParent
+      && getComputedStyle(lastDetailsTrigger).visibility !== "hidden"
+      && !lastDetailsTrigger.closest("[inert]");
+    const target = triggerVisible ? lastDetailsTrigger : fallback;
     target?.focus({ preventScroll: true });
   }
   lastDetailsTrigger = null;
+}
+
+function focusableElements(container) {
+  return [...container.querySelectorAll('a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])')]
+    .filter(element => element.tabIndex >= 0 && element.offsetParent !== null && getComputedStyle(element).visibility !== "hidden");
+}
+
+function trapMobileDrawerFocus(event) {
+  if (event.key !== "Tab" || !isMobile()) return false;
+  const drawer = dom.details.classList.contains("open")
+    ? dom.details
+    : dom.catalog.classList.contains("open") ? dom.catalog : null;
+  if (!drawer) return false;
+  const focusable = focusableElements(drawer);
+  if (!focusable.length) return false;
+  const first = focusable[0], last = focusable[focusable.length - 1];
+  const outside = !drawer.contains(document.activeElement);
+  if (outside || (!event.shiftKey && document.activeElement === last) || (event.shiftKey && document.activeElement === first)) {
+    event.preventDefault();
+    (event.shiftKey && !outside ? last : first).focus({ preventScroll: true });
+  }
+  return true;
 }
 
 dom.openCatalog?.addEventListener("click", openCatalog);
@@ -88,8 +181,9 @@ dom.openDetailsMobile?.addEventListener("click", event => openDetails(event.curr
 dom.detailsTrigger.addEventListener("click", event => openDetails(event.currentTarget));
 dom.closeDetails.addEventListener("click", closeDetails);
 dom.scrim.addEventListener("click", () => { closeCatalog(); closeDetails(); });
-window.addEventListener("resize", setScrim);
+window.addEventListener("resize", syncResponsiveAccessibility);
 document.addEventListener("keydown", event => {
+  if (trapMobileDrawerFocus(event)) return;
   if (event.key === "Escape" && dom.details.classList.contains("open")) {
     event.preventDefault();
     closeDetails();
@@ -98,6 +192,7 @@ document.addEventListener("keydown", event => {
     closeCatalog({ restoreFocus: true });
   }
 });
+syncResponsiveAccessibility();
 
 dom.renderNoteToggle.addEventListener("click", () => {
   const expanded = dom.renderNote.classList.toggle("expanded");
@@ -118,7 +213,7 @@ function selectRecord(record, options = {}) {
   dom.guideResponse.innerHTML = "";
   lastGuideTask = null;
   dom.guideActions?.querySelectorAll("[data-guide]").forEach(button => button.setAttribute("aria-pressed", "false"));
-  if (isMobile()) closeCatalog();
+  if (isMobile()) closeCatalog({ restoreFocus: dom.catalog.classList.contains("open") });
   if (mode === "census") setMode("object");
   if (options.openDetails) openDetails();
 }
@@ -266,7 +361,7 @@ async function boot() {
     catalogController = createCatalog({ list: dom.list, search: dom.search, count: dom.resultCount, sort: dom.sort }, selectRecord);
     catalogController.setRecords(records);
     world = startWorld();
-    censusController = createCensus({ canvas: dom.censusCanvas, tooltip: dom.censusTip, filters: dom.filters, coverage: dom.censusCoverage, overlay: dom.censusOverlay }, records, record => selectRecord(record, { openDetails: true }));
+    censusController = createCensus({ canvas: dom.censusCanvas, tooltip: dom.censusTip, filters: dom.filters, coverage: dom.censusCoverage, tableBody: dom.censusTableBody, overlay: dom.censusOverlay }, records, record => selectRecord(record, { openDetails: true }));
     const initial = records.find(record => record.featuredRole === "milky-way-center") || records[0];
     selectRecord(initial);
     setMode("object");
