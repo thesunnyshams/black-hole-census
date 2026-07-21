@@ -1,0 +1,134 @@
+import { num, sigfmt } from "./util.js";
+
+export const RS_KM_PER_SOLAR_MASS = 2.95325008;
+export const LIGHT_KM_S = 299792.458;
+export const EARTH_RADIUS_KM = 6371.0;
+export const SUN_RADIUS_KM = 695700;
+export const AU_KM = 149597870.7;
+
+export function displayMass(record) {
+  if (record.kind === "merger-event") return record.remnant?.massSolar || record.components?.[0]?.massSolar;
+  return record.massSolar;
+}
+
+export function allMasses(record) {
+  if (record.kind !== "merger-event") return [{ label: "Black hole", measurement: record.massSolar }];
+  const rows = (record.components || []).map((component, index) => ({
+    label: component.role === "primary" ? "Primary" : component.role === "secondary" ? "Secondary" : `Component ${index + 1}`,
+    measurement: component.massSolar
+  }));
+  if (record.remnant?.massSolar) rows.push({ label: "Remnant", measurement: record.remnant.massSolar });
+  return rows;
+}
+
+export function schwarzschildRadius(measurement) {
+  if (!measurement || !Number.isFinite(measurement.value)) return null;
+  return {
+    value: measurement.value * RS_KM_PER_SOLAR_MASS,
+    lower: Number.isFinite(measurement.lower) ? measurement.lower * RS_KM_PER_SOLAR_MASS : null,
+    upper: Number.isFinite(measurement.upper) ? measurement.upper * RS_KM_PER_SOLAR_MASS : null,
+    unit: "km",
+    origin: "derived",
+    qualifier: measurement.qualifier,
+    formula: "rₛ = 2GM/c²"
+  };
+}
+
+export function formatRadius(radius) {
+  if (!radius) return "Not available";
+  const v = radius.value;
+  const valueText = v >= 1e6 ? `${num(v / 1e6, v >= 1e8 ? 0 : 2)} million km` : `${sigfmt(v)} km`;
+  if (radius.qualifier === "lower-limit") return `> ${valueText}`;
+  if (radius.qualifier === "upper-limit") return `< ${valueText}`;
+  if (radius.lower == null || radius.upper == null) return `about ${valueText}`;
+  const minus = v - radius.lower;
+  const plus = radius.upper - v;
+  if (v >= 1e6) return `${valueText} (+${num(plus / 1e3, 0)}k/−${num(minus / 1e3, 0)}k km)`;
+  if (Math.abs(plus - minus) < Math.max(0.02, v * .002)) return `${valueText} ± ${sigfmt((plus + minus) / 2)} km`;
+  return `${valueText} (+${sigfmt(plus)}/−${sigfmt(minus)} km)`;
+}
+
+function rangeText(radius, divisor, unit, digits = 2) {
+  const center = radius.value / divisor;
+  if (radius.qualifier === "lower-limit") return `more than ${num(center, digits)} ${unit}`;
+  if (radius.qualifier === "upper-limit") return `less than ${num(center, digits)} ${unit}`;
+  if (radius.lower == null || radius.upper == null) return `${num(center, digits)} ${unit}`;
+  const low = radius.lower / divisor;
+  const high = radius.upper / divisor;
+  return `${num(center, digits)} ${unit} (range ${num(low, digits)}–${num(high, digits)})`;
+}
+
+export function radiusFact(record, measurement = displayMass(record), label = "this black hole") {
+  const radius = schwarzschildRadius(measurement);
+  if (!radius) return null;
+  const key = Array.from(record.id || "x").reduce((sum, char) => sum + char.charCodeAt(0), 0);
+  const seconds = radius.value / LIGHT_KM_S;
+  const lowerLimit = radius.qualifier === "lower-limit";
+  const upperLimit = radius.qualifier === "upper-limit";
+  const timeQualifier = lowerLimit ? "more than" : upperLimit ? "less than" : "about";
+
+  if (radius.value > AU_KM * .02) {
+    return {
+      label: "Scale analogy · derived",
+      text: `Its non-spinning comparison radius is ${rangeText(radius, AU_KM, "AU", 3)}. Light needs ${timeQualifier} ${num(seconds, seconds < 100 ? 1 : 0)} seconds to cross that radius.`
+    };
+  }
+  if (radius.value > SUN_RADIUS_KM * .5) {
+    return {
+      label: "Scale analogy · derived",
+      text: `The full mass-equivalent horizon diameter would span ${rangeText({ value: radius.value * 2, lower: radius.lower == null ? null : radius.lower * 2, upper: radius.upper == null ? null : radius.upper * 2, qualifier: radius.qualifier }, SUN_RADIUS_KM * 2, "Sun diameters", 2)}.`
+    };
+  }
+  if (radius.value > EARTH_RADIUS_KM * .5) {
+    return {
+      label: "Scale analogy · derived",
+      text: `Its mass-equivalent radius is ${rangeText(radius, EARTH_RADIUS_KM, "Earth radii", 2)}. This comparison uses mass only; the 3D model is normalized to fit the screen.`
+    };
+  }
+
+  const micros = seconds * 1e6;
+  if (lowerLimit) {
+    return {
+      label: "Radius lower limit · derived",
+      text: `The true non-spinning comparison radius must exceed ${formatRadius(radius).replace(/^>\s*/, "")} because the published mass is only a lower limit. Light would take more than ${num(micros, 0)} microseconds to cross it.`
+    };
+  }
+  if (upperLimit) {
+    return {
+      label: "Radius upper limit · derived",
+      text: `The published mass gives an upper bound: the non-spinning comparison radius is less than ${formatRadius(radius).replace(/^<\s*/, "")}.`
+    };
+  }
+  const factTemplates = [
+    `Light would cross ${label}'s ${formatRadius(radius).replace(/^about /, "")} comparison radius in about ${num(micros, 0)} microseconds.`,
+    `${label[0].toUpperCase() + label.slice(1)} packs the displayed mass inside a non-spinning comparison radius of only ${formatRadius(radius).replace(/^about /, "")}.`,
+    `Double the radius to picture the full horizon diameter: about ${sigfmt(radius.value * 2)} km, with the uncertainty inherited directly from the mass estimate.`
+  ];
+  return { label: "Radius fact · derived", text: factTemplates[key % factTemplates.length] };
+}
+
+export function formatDistanceShort(record) {
+  const d = record.distanceLy?.value;
+  if (!Number.isFinite(d)) return "Distance unknown";
+  if (d >= 1e9) return `${num(d / 1e9, 2)} billion ly`;
+  if (d >= 1e6) return `${num(d / 1e6, 1)} million ly`;
+  return `${num(d, 0)} ly`;
+}
+
+export function populationLabel(value) {
+  return ({
+    dormant: "Dormant stellar-mass",
+    "x-ray-binary": "X-ray binary",
+    supermassive: "Supermassive",
+    "gravitational-wave": "Merger event"
+  })[value] || value;
+}
+
+export function statusLabel(value) {
+  return ({
+    "confirmed-black-hole": "Confirmed black hole",
+    "strongly-supported-black-hole": "Strongly supported",
+    "confirmed-event": "Confident GW event",
+    "black-hole-candidate": "Black-hole candidate"
+  })[value] || value;
+}

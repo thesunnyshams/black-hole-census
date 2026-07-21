@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090907">
+  <title>Black Hole Census</title>
+  <meta name="description" content="A 3D, uncertainty-first field guide to real black holes and the evidence astronomers use to find them.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='7' fill='%23050605'/%3E%3Cellipse cx='16' cy='16' rx='14' ry='5' fill='none' stroke='%23d6ad67' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./css/styles.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to the exhibit</a>
+  <div class="app" id="app">
+    <aside class="catalog" id="catalog" aria-label="Black hole catalog">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <header class="brand">
+        <p class="kicker">An uncertainty-first field guide</p>
+        <h1>Black Hole<br><em>Census</em></h1>
+        <p class="brand-note"><span id="record-count">0</span> sourced exhibits across evidence that does not fit neatly into one catalog.</p>
+      </header>
+
+      <div class="search-wrap">
+        <label for="search">Find an exhibit</label>
+        <div class="search-field">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg>
+          <input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Name, type, or method">
+        </div>
+      </div>
+
+      <div class="catalog-meta"><span id="result-count">Loading records</span><button class="text-button" id="sort-toggle" type="button">Nearest first</button></div>
+      <div class="object-list" id="object-list" role="listbox" aria-label="Black hole exhibits"></div>
+
+      <footer class="source-status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Local snapshot · featured records deeply reviewed</span>
+      </footer>
+    </aside>
+
+    <main class="stage" id="main-content">
+      <canvas id="scene" aria-label="Interactive three-dimensional black hole interpretation"></canvas>
+      <canvas id="census" class="census-canvas" aria-label="Black hole mass and distance census"></canvas>
+      <div class="census-tip" id="census-tip" role="status"></div>
+
+      <header class="mobile-bar">
+        <button id="open-catalog" class="icon-label" type="button" aria-controls="catalog" aria-expanded="false">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
+          Browse
+        </button>
+        <span>Black Hole Census</span>
+        <button id="open-details" class="icon-label" type="button" aria-controls="detail-panel" aria-expanded="false">Details</button>
+      </header>
+
+      <nav class="modes" id="modes" aria-label="Exhibit views" role="tablist">
+        <button type="button" role="tab" aria-selected="true" data-mode="object" class="active">Object</button>
+        <button type="button" role="tab" aria-selected="false" data-mode="census">Census</button>
+        <button type="button" role="tab" aria-selected="false" data-mode="lesson">Learn</button>
+      </nav>
+
+      <section class="intro on" id="intro" aria-labelledby="intro-title">
+        <p class="section-label">The first clue is never the black hole itself</p>
+        <h2 id="intro-title">We cannot see black holes directly.<br><em>So how do we know they are there?</em></h2>
+        <p>Explore 100 real, sourced exhibits found through stellar motion, X-rays, horizon-scale imaging, and gravitational waves. Every measurement keeps its uncertainty—and every 3D scene admits that it is an interpretation.</p>
+        <div class="intro-actions">
+          <button type="button" id="start-lesson">Start the 3-minute lesson</button>
+          <button type="button" id="explore-census">Explore the census</button>
+        </div>
+        <button class="intro-skip" type="button" id="explore-object">Or begin with Sagittarius A*</button>
+      </section>
+
+      <div class="loading" id="loading" role="status">
+        <div class="loading-orbit" aria-hidden="true"><span></span></div>
+        <p id="loading-status">Preparing the census</p>
+      </div>
+
+      <section class="hero-label" id="hero-label" aria-live="polite">
+        <p class="object-kind" id="object-kind"></p>
+        <h2 id="object-title"></h2>
+        <p class="object-subtitle" id="object-subtitle"></p>
+      </section>
+
+      <div class="render-note" id="render-note">
+        <span>Interpretive 3D model</span>
+        <button type="button" id="render-note-toggle" aria-expanded="false">What am I seeing?</button>
+        <p id="render-note-copy">This is a teaching model, not a direct photograph. Its visible surroundings show the kind of evidence available; its apparent size is not to scale.</p>
+      </div>
+
+      <section class="detail-panel" id="detail-panel" aria-label="Selected exhibit details" aria-hidden="true" inert>
+        <button class="panel-close" id="close-details" type="button" aria-label="Close details">×</button>
+        <div class="detail-scroll">
+          <div class="detail-heading" id="detail-heading"></div>
+          <div class="uncertainty-callout" id="uncertainty-callout"></div>
+          <dl class="measurements" id="measurements"></dl>
+          <div class="radius-story" id="radius-story"></div>
+          <section class="evidence-section">
+            <p class="section-label">Detection evidence</p>
+            <p id="evidence-summary"></p>
+          </section>
+          <section class="matter-section">
+            <p class="section-label">Why it matters</p>
+            <p id="why-matters"></p>
+          </section>
+          <div class="source-links" id="source-links"></div>
+          <div class="guide-actions" aria-label="AI learning guide preview">
+            <p class="section-label">Learning guide</p>
+            <label class="level-picker" for="guide-level">Explanation level
+              <select id="guide-level">
+                <option value="beginner">Beginner</option>
+                <option value="secondary" selected>Secondary school</option>
+                <option value="university">University</option>
+              </select>
+            </label>
+            <button type="button" data-guide="detect">Explain the detection</button>
+            <button type="button" data-guide="compare">Compare it</button>
+            <button type="button" data-guide="quiz">Quiz me</button>
+            <div class="guide-response" id="guide-response" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="census-overlay" id="census-overlay" aria-label="Census controls">
+        <div class="census-copy">
+          <p class="section-label">The incomplete census</p>
+          <h2>Mass across an impossible scale</h2>
+          <p>Each mark is a sourced exhibit. Horizontal bars show mass uncertainty; one-sided arrows mark limits, pointing toward the possible true mass. Distance is logarithmic because the nearest and farthest examples cannot share an honest linear scale. The catalog at left is the keyboard-accessible alternative to the canvas.</p>
+          <div class="census-key" aria-label="Chart legend"><span><i class="point-key"></i>Estimate</span><span><i class="interval-key"></i>Uncertainty interval</span><span><i class="limit-key">→</i>Lower limit; true mass lies right</span></div>
+          <p class="census-coverage" id="census-coverage" role="status"></p>
+        </div>
+        <div class="filter-row" id="filter-row" aria-label="Filter by detection method"></div>
+      </section>
+
+      <section class="lesson" id="lesson" aria-label="Learn about black holes">
+        <aside class="learn-index">
+          <p class="section-label">Learn</p>
+          <h2>Short lessons from the edge of physics</h2>
+          <p>Move from observed evidence to ideas that remain theoretical. Every lesson tells you which is which.</p>
+          <nav class="learn-topics" id="learn-topics" aria-label="Lesson topics"></nav>
+        </aside>
+        <article class="learn-reader" aria-live="polite">
+          <div class="lesson-progress"><span id="lesson-progress"></span></div>
+          <div class="lesson-meta">
+            <p class="lesson-status" id="lesson-status"></p>
+            <p class="section-label"><span id="lesson-step-label">1 of 5</span></p>
+          </div>
+          <h2 id="lesson-title">How do we detect something invisible?</h2>
+          <p id="lesson-copy"></p>
+          <div class="lesson-example" id="lesson-example"></div>
+          <div class="lesson-sources" id="lesson-sources"></div>
+          <div class="lesson-controls">
+            <button type="button" id="lesson-back">Back</button>
+            <button type="button" id="lesson-next">Begin</button>
+          </div>
+        </article>
+      </section>
+
+      <button class="details-trigger" id="details-trigger" type="button" aria-controls="detail-panel" aria-expanded="false">
+        <span>Open evidence & measurements</span><span aria-hidden="true">↗</span>
+      </button>
+    </main>
+
+    <div class="scrim" id="scrim"></div>
+  </div>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

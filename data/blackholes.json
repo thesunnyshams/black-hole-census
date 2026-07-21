@@ -1,0 +1,379 @@
+{
+  "meta": {
+    "title": "Black Hole Census curated starter set",
+    "version": "2026-07-20",
+    "retrievedAt": "2026-07-20",
+    "scopeNote": "A deliberately incomplete, provenance-first teaching sample. Persistent objects and merger events come from different selection processes and are not one statistically uniform population.",
+    "schwarzschildKmPerSolarMass": 2.95325008
+  },
+  "records": [
+    {
+      "id": "gaia-bh1",
+      "kind": "single-object",
+      "name": "Gaia BH1",
+      "aliases": ["Gaia DR3 4373465352415301632"],
+      "status": "confirmed-black-hole",
+      "population": "dormant",
+      "detectionMethod": "astrometry-radial-velocity",
+      "detectionLabel": "Astrometry + radial velocity",
+      "distanceLy": {
+        "value": 1565,
+        "lower": 1532,
+        "upper": 1598,
+        "display": "about 1,565 light-years",
+        "qualifier": "approximate",
+        "origin": "published-observation",
+        "method": "Gaia parallax and orbital solution",
+        "sourceIds": ["gaia-bh1-discovery"]
+      },
+      "massSolar": {
+        "value": 9.27,
+        "lower": 9.17,
+        "upper": 9.37,
+        "display": "9.27 ± 0.10 M☉",
+        "intervalLabel": "published 1σ uncertainty",
+        "qualifier": "estimate",
+        "origin": "model-inferred",
+        "method": "Astrometric and spectroscopic orbital fit",
+        "sourceIds": ["gaia-bh1-followup"]
+      },
+      "spin": {
+        "assessment": "unknown",
+        "display": "Not measured",
+        "explanation": "The available orbit constrains the mass, not the black hole's spin.",
+        "sourceIds": ["gaia-bh1-followup"]
+      },
+      "environment": { "mode": "dormant", "companion": true, "disk": false },
+      "uncertaintySummary": "The black hole is dynamically secure, but its preferred mass changed after higher-precision follow-up. That revision is part of the scientific record, not an error to hide.",
+      "evidenceSummary": "Gaia measured a Sun-like star tracing an orbit around an unseen companion. Ground-based spectra measured the star's changing line-of-sight speed. The orbit requires a compact object far too massive to be a neutron star.",
+      "whyItMatters": "It is the nearest dynamically confirmed black hole currently known and the first secure dormant black hole found by Gaia.",
+      "sources": [
+        { "id": "gaia-bh1-followup", "label": "ESPRESSO follow-up mass measurement", "year": 2024, "url": "https://doi.org/10.1088/1538-3873/ad1ba7" },
+        { "id": "gaia-bh1-discovery", "label": "Gaia BH1 discovery and orbital solution", "year": 2023, "url": "https://academic.oup.com/mnras/article/518/1/1057/6794289" }
+      ]
+    },
+    {
+      "id": "gaia-bh3",
+      "kind": "single-object",
+      "name": "Gaia BH3",
+      "aliases": ["Gaia DR3 4318465066420528000"],
+      "status": "confirmed-black-hole",
+      "population": "dormant",
+      "detectionMethod": "astrometry-radial-velocity",
+      "detectionLabel": "Astrometry + radial velocity",
+      "distanceLy": {
+        "value": 1925,
+        "display": "about 1,925 light-years",
+        "qualifier": "approximate",
+        "origin": "published-observation",
+        "method": "Preliminary Gaia astrometric solution",
+        "sourceIds": ["gaia-bh3-paper"]
+      },
+      "massSolar": {
+        "value": 32.7,
+        "lower": 31.88,
+        "upper": 33.52,
+        "display": "32.70 ± 0.82 M☉",
+        "intervalLabel": "published 1σ uncertainty",
+        "qualifier": "estimate",
+        "origin": "model-inferred",
+        "method": "Astrometric and radial-velocity orbital fit",
+        "sourceIds": ["gaia-bh3-paper"]
+      },
+      "spin": {
+        "assessment": "unknown",
+        "display": "Not measured",
+        "explanation": "The companion orbit does not provide a useful spin measurement.",
+        "sourceIds": ["gaia-bh3-paper"]
+      },
+      "environment": { "mode": "dormant", "companion": true, "disk": false },
+      "uncertaintySummary": "The orbit is independently validated, but the discovery paper warns that the preliminary Gaia parallax may contain an unquantified bias. The distance therefore remains approximate.",
+      "evidenceSummary": "Gaia saw an old, metal-poor star wobble around an invisible massive companion. Follow-up radial velocities confirmed the orbit and a mass near 33 Suns.",
+      "whyItMatters": "It is the most massive stellar-origin black hole found in the Milky Way through stellar motion, a mass more familiar from gravitational-wave mergers.",
+      "sources": [
+        { "id": "gaia-bh3-paper", "label": "Gaia Collaboration discovery paper", "year": 2024, "url": "https://arxiv.org/abs/2404.10486" }
+      ]
+    },
+    {
+      "id": "a0620-00",
+      "kind": "single-object",
+      "name": "A0620–00",
+      "aliases": ["V616 Monocerotis", "1A 0620-00"],
+      "status": "confirmed-black-hole",
+      "population": "x-ray-binary",
+      "detectionMethod": "x-ray-binary-dynamics",
+      "detectionLabel": "X-rays + companion dynamics",
+      "distanceLy": {
+        "value": 3457,
+        "lower": 3066,
+        "upper": 3848,
+        "display": "1.06 ± 0.12 kpc · about 3,460 light-years",
+        "intervalLabel": "published uncertainty",
+        "qualifier": "estimate",
+        "origin": "published-observation",
+        "method": "Multi-band binary-system modelling",
+        "sourceIds": ["a0620-cantrell"]
+      },
+      "massSolar": {
+        "value": 6.61,
+        "lower": 6.36,
+        "upper": 6.86,
+        "display": "6.61 ± 0.25 M☉",
+        "intervalLabel": "published 1σ uncertainty",
+        "qualifier": "estimate",
+        "origin": "model-inferred",
+        "method": "Companion spectroscopy and ellipsoidal light-curve model",
+        "sourceIds": ["a0620-cantrell"]
+      },
+      "spin": {
+        "assessment": "unknown",
+        "display": "Not curated; not used in the render",
+        "explanation": "This snapshot does not cite a reviewed spin determination for A0620–00, so no spin value is displayed or visualized.",
+        "sourceIds": []
+      },
+      "environment": { "mode": "x-ray", "companion": true, "disk": true },
+      "uncertaintySummary": "The compact object is secure, while the exact mass depends on the orbital inclination and on separating companion starlight from accretion-disk light.",
+      "evidenceSummary": "An X-ray outburst first revealed the system. When the system is quiet, spectra and brightness changes from its companion star map the orbit and expose an unseen compact mass.",
+      "whyItMatters": "Before Gaia's dormant discoveries, A0620–00 was widely described as the nearest known black hole.",
+      "sources": [
+        { "id": "a0620-cantrell", "label": "Cantrell et al. dynamical model", "year": 2010, "url": "https://arxiv.org/abs/1001.0261" }
+      ]
+    },
+    {
+      "id": "gaia-bh2",
+      "kind": "single-object",
+      "name": "Gaia BH2",
+      "aliases": ["Gaia DR3 5870569352746779008"],
+      "status": "strongly-supported-black-hole",
+      "population": "dormant",
+      "detectionMethod": "astrometry-radial-velocity",
+      "detectionLabel": "Astrometry + radial velocity",
+      "distanceLy": {
+        "value": 3783,
+        "lower": 3718,
+        "upper": 3848,
+        "display": "1.16 ± 0.02 kpc · about 3,780 light-years",
+        "intervalLabel": "published uncertainty",
+        "qualifier": "estimate",
+        "origin": "published-observation",
+        "method": "Gaia parallax",
+        "sourceIds": ["gaia-bh2-paper"]
+      },
+      "massSolar": {
+        "value": 8.9,
+        "lower": 8.6,
+        "upper": 9.2,
+        "display": "8.9 ± 0.3 M☉",
+        "intervalLabel": "published 1σ uncertainty",
+        "qualifier": "estimate",
+        "origin": "model-inferred",
+        "method": "Astrometric and spectroscopic orbital fit",
+        "sourceIds": ["gaia-bh2-paper"]
+      },
+      "spin": {
+        "assessment": "unknown",
+        "display": "Not measured",
+        "explanation": "The stellar orbit constrains mass but not a useful individual spin.",
+        "sourceIds": ["gaia-bh2-paper"]
+      },
+      "environment": { "mode": "dormant", "companion": true, "disk": false },
+      "uncertaintySummary": "The discovery paper calls the unseen companion very likely a black hole rather than absolutely certain; the interface preserves that careful wording.",
+      "evidenceSummary": "Gaia astrometry and repeated radial velocities map a giant star orbiting an unseen companion. Luminous alternatives are excluded, leaving a black hole as the strongly preferred explanation.",
+      "whyItMatters": "Its wide orbit shows that a black hole can remain hidden without bright X-ray accretion.",
+      "sources": [
+        { "id": "gaia-bh2-paper", "label": "El-Badry et al. Gaia BH2 analysis", "year": 2023, "url": "https://academic.oup.com/mnras/article/521/3/4323/7093135" }
+      ]
+    },
+    {
+      "id": "cygnus-x-1",
+      "kind": "single-object",
+      "name": "Cygnus X-1",
+      "aliases": ["Cyg X-1", "HDE 226868"],
+      "status": "confirmed-black-hole",
+      "population": "x-ray-binary",
+      "detectionMethod": "x-ray-binary-dynamics",
+      "detectionLabel": "X-rays + companion dynamics",
+      "distanceLy": {
+        "value": 7240,
+        "lower": 6686,
+        "upper": 7827,
+        "display": "2.22 +0.18/−0.17 kpc · about 7,240 light-years",
+        "intervalLabel": "published asymmetric uncertainty",
+        "qualifier": "estimate",
+        "origin": "published-observation",
+        "method": "Radio parallax",
+        "sourceIds": ["cygx1-science"]
+      },
+      "massSolar": {
+        "value": 21.2,
+        "lower": 19,
+        "upper": 23.4,
+        "display": "21.2 ± 2.2 M☉",
+        "intervalLabel": "published 1σ uncertainty",
+        "qualifier": "estimate",
+        "origin": "model-inferred",
+        "method": "Parallax plus optical binary dynamics",
+        "sourceIds": ["cygx1-science"]
+      },
+      "spin": {
+        "assessment": "model-dependent",
+        "display": "High-spin estimates exist; model-dependent",
+        "explanation": "Continuum-fitting and reflection methods require assumptions about the disk, inclination, and spectrum. The 3D scene does not encode them.",
+        "sourceIds": ["cygx1-science"]
+      },
+      "environment": { "mode": "x-ray", "companion": true, "disk": true },
+      "uncertaintySummary": "A revised distance changed the inferred stellar and black-hole masses substantially. Even a famous confirmed system can receive a major numerical revision.",
+      "evidenceSummary": "A massive star feeds hot gas toward an unseen companion, producing persistent X-rays. Radio parallax fixes the distance while optical motion constrains the hidden mass.",
+      "whyItMatters": "It was the first widely accepted stellar-mass black hole candidate and remains a benchmark for accretion physics.",
+      "sources": [
+        { "id": "cygx1-science", "label": "Miller-Jones et al. revised distance and mass", "year": 2021, "url": "https://doi.org/10.1126/science.abb3363" }
+      ]
+    },
+    {
+      "id": "v404-cygni",
+      "kind": "single-object",
+      "name": "V404 Cygni",
+      "aliases": ["GS 2023+338"],
+      "status": "confirmed-black-hole",
+      "population": "x-ray-binary",
+      "detectionMethod": "x-ray-binary-dynamics",
+      "detectionLabel": "X-rays + companion dynamics",
+      "distanceLy": {
+        "value": 7796,
+        "lower": 7340,
+        "upper": 8253,
+        "display": "2.39 ± 0.14 kpc · about 7,800 light-years",
+        "intervalLabel": "published uncertainty",
+        "qualifier": "estimate",
+        "origin": "published-observation",
+        "method": "Very-long-baseline radio parallax",
+        "sourceIds": ["v404-parallax"]
+      },
+      "massSolar": {
+        "value": 9,
+        "lower": 8.4,
+        "upper": 9.2,
+        "display": "9.0 +0.2/−0.6 M☉",
+        "intervalLabel": "published asymmetric uncertainty",
+        "qualifier": "estimate",
+        "origin": "model-inferred",
+        "method": "Companion-star dynamics and inclination model",
+        "sourceIds": ["v404-mass"]
+      },
+      "spin": {
+        "assessment": "unknown",
+        "display": "Not curated; not used in the render",
+        "explanation": "This snapshot does not cite a reviewed spin determination for V404 Cygni, so no spin value is displayed or visualized.",
+        "sourceIds": []
+      },
+      "environment": { "mode": "x-ray", "companion": true, "disk": true },
+      "uncertaintySummary": "The asymmetric mass interval reflects how inclination and unwanted disk light affect the binary model. The uncertainty is not equally large in both directions.",
+      "evidenceSummary": "Powerful X-ray outbursts reveal accretion onto a compact object. The companion star's orbit supplies the dynamical evidence for a black hole.",
+      "whyItMatters": "Its dramatic outbursts let astronomers study rapidly changing accretion and jets in unusually fine detail.",
+      "sources": [
+        { "id": "v404-mass", "label": "Dynamical mass measurement", "year": 2010, "url": "https://arxiv.org/abs/1004.5358" },
+        { "id": "v404-parallax", "label": "VLBI parallax distance", "year": 2009, "url": "https://arxiv.org/abs/0910.5253" }
+      ]
+    },
+    {
+      "id": "sagittarius-a-star",
+      "kind": "single-object",
+      "name": "Sagittarius A*",
+      "spokenName": "Sagittarius A-star",
+      "aliases": ["Sgr A*", "Galactic Center black hole"],
+      "featuredRole": "milky-way-center",
+      "featuredReason": "The supermassive black hole at the center of the Milky Way",
+      "status": "confirmed-black-hole",
+      "population": "supermassive",
+      "detectionMethod": "stellar-orbits-eht",
+      "detectionLabel": "Stellar orbits + horizon-scale imaging",
+      "distanceLy": {
+        "value": 26997,
+        "lower": 26895,
+        "upper": 27099,
+        "display": "8.277 kpc ± 0.009 stat ± 0.030 sys · about 27,000 light-years",
+        "intervalLabel": "statistical and systematic uncertainties kept separate",
+        "qualifier": "estimate",
+        "origin": "model-inferred",
+        "method": "Relativistic fit to stellar orbits",
+        "sourceIds": ["sgra-gravity"]
+      },
+      "massSolar": {
+        "value": 4297000,
+        "lower": 4255239,
+        "upper": 4338761,
+        "display": "4.297 million M☉ ±0.012 stat ±0.040 sys",
+        "intervalLabel": "statistical and systematic uncertainties kept separate",
+        "qualifier": "estimate",
+        "origin": "model-inferred",
+        "method": "Relativistic fit to stellar orbits",
+        "sourceIds": ["sgra-gravity"]
+      },
+      "spin": {
+        "assessment": "model-dependent",
+        "display": "Not tightly constrained",
+        "explanation": "Spin and orientation estimates remain model-dependent. No spin value controls this illustration.",
+        "sourceIds": ["sgra-eht"]
+      },
+      "environment": { "mode": "galactic-center", "companion": false, "disk": true },
+      "uncertaintySummary": "Its existence and mass are exceptionally secure. The largest remaining visual-model uncertainty is not whether it is a black hole, but how its plasma and spin geometry produce the observed emission.",
+      "evidenceSummary": "Decades of infrared observations track stars whipping around an invisible central mass. The Event Horizon Telescope independently resolved a bright ring around a central dark region on horizon scales.",
+      "whyItMatters": "This is our black hole—the gravitational anchor at the center of the Milky Way and the only supermassive black hole whose surrounding stars we can follow through complete orbits.",
+      "sources": [
+        { "id": "sgra-gravity", "label": "GRAVITY Collaboration stellar-orbit mass and distance", "year": 2022, "url": "https://www.aanda.org/articles/aa/full_html/2022/01/aa42465-21/aa42465-21.html" },
+        { "id": "sgra-eht", "label": "Event Horizon Telescope Sagittarius A* results", "year": 2022, "url": "https://eventhorizontelescope.org/publications/first-sagittarius-event-horizon-telescope-results-i-shadow-supermassive-black-hole" }
+      ]
+    },
+    {
+      "id": "gw150914",
+      "kind": "merger-event",
+      "name": "GW150914",
+      "aliases": ["First direct gravitational-wave detection"],
+      "status": "confirmed-event",
+      "population": "gravitational-wave",
+      "detectionMethod": "gravitational-waves",
+      "detectionLabel": "Gravitational waves",
+      "distanceLy": {
+        "value": 1435086400,
+        "lower": 880621200,
+        "upper": 1924320400,
+        "display": "440 +150/−170 Mpc · about 1.44 billion light-years",
+        "intervalLabel": "90% credible interval",
+        "qualifier": "estimate",
+        "origin": "model-inferred",
+        "method": "Gravitational-wave parameter estimation",
+        "sourceIds": ["gw150914-gwosc"]
+      },
+      "components": [
+        {
+          "role": "primary",
+          "nature": "confirmed-black-hole",
+          "massSolar": { "value": 35.6, "lower": 32.5, "upper": 40.3, "display": "35.6 +4.7/−3.1 M☉", "intervalLabel": "90% credible interval", "qualifier": "estimate", "origin": "model-inferred", "method": "Waveform parameter estimation", "sourceIds": ["gw150914-gwosc"] }
+        },
+        {
+          "role": "secondary",
+          "nature": "confirmed-black-hole",
+          "massSolar": { "value": 30.6, "lower": 26.2, "upper": 33.6, "display": "30.6 +3.0/−4.4 M☉", "intervalLabel": "90% credible interval", "qualifier": "estimate", "origin": "model-inferred", "method": "Waveform parameter estimation", "sourceIds": ["gw150914-gwosc"] }
+        }
+      ],
+      "remnant": {
+        "nature": "confirmed-black-hole",
+        "massSolar": { "value": 63.1, "lower": 60.1, "upper": 66.5, "display": "63.1 +3.4/−3.0 M☉", "intervalLabel": "90% credible interval", "qualifier": "estimate", "origin": "model-inferred", "method": "Waveform parameter estimation", "sourceIds": ["gw150914-gwosc"] }
+      },
+      "spin": {
+        "assessment": "weakly-constrained",
+        "display": "System-level effective spin; not an individual rotation rate",
+        "explanation": "The gravitational-wave signal constrains combinations of component spins. The scene never turns that value into visual rotation.",
+        "sourceIds": ["gw150914-gwosc"]
+      },
+      "environment": { "mode": "merger", "companion": false, "disk": false },
+      "uncertaintySummary": "All masses and the luminosity distance come from waveform-model posteriors. Their 90% credible intervals are asymmetric and must remain visible.",
+      "evidenceSummary": "LIGO measured a tenth-of-a-second chirp: spacetime stretching and squeezing as two black holes spiraled together and formed a heavier remnant.",
+      "whyItMatters": "It was humanity's first direct detection of gravitational waves and the first observation of a binary black-hole merger.",
+      "sources": [
+        { "id": "gw150914-gwosc", "label": "GWOSC GW150914 event data", "year": 2016, "url": "https://gwosc.org/eventapi/html/GWTC-1-confident/GW150914/v3/" },
+        { "id": "gwosc-attribution", "label": "GWOSC attribution and catalog credits", "url": "https://gwosc.org/acknowledgement/" }
+      ]
+    }
+  ]
+}

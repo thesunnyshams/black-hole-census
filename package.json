@@ -1,0 +1,14 @@
+{
+  "name": "black-hole-census",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "serve": "python3 -B -m http.server 8322",
+    "check": "node scripts/validate-data.mjs",
+    "verify": "npm run check && node --check api/guide.js && node --check js/main.js && node --check js/physics.js && node --check js/render/blackhole.js && node --check js/render/census.js && node --check js/ui/detail.js && node --check js/ui/lesson.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
