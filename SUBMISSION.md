@@ -6,7 +6,7 @@ Education
 
 ## Paste-ready description
 
-Black Hole Census is a Codex-built interactive museum for learning how astronomers discover and measure black holes. Students enter through a short lesson or explore a 3D object exhibit paired with a 2D logarithmic census. The 100 sourced exhibits span X-ray binaries, gravitational-wave mergers, dormant black holes, and Sagittarius A* at the center of our galaxy.
+Black Hole Census is a Codex-built interactive museum for learning how astronomers discover and measure black holes. Students enter through a short lesson or explore a 3D object exhibit paired with a 2D logarithmic census. The 304 sourced exhibits describe 846 individual black holes and span X-ray binaries, gravitational-wave mergers, dormant black holes, and Sagittarius A* at the center of our galaxy.
 
 Every displayed measurement keeps its uncertainty, provenance, and scientific status. Schwarzschild radii are derived transparently from mass, including one-sided limits, while spin remains textual and never drives the 3D visualization. A deterministic study guide combines reviewed educational templates with the selected record's sourced fields to explain detection evidence, compare objects, and generate a knowledge check at three learning levels without inventing a number or citation.
 

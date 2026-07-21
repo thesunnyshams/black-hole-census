@@ -12,7 +12,7 @@ There is no backend, no serverless function, no database, and no API key anywher
 https://unpkg.com/three@0.160.0/build/three.module.js
 ```
 
-That is declared as an [import map](../index.html) in `index.html`, not bundled. Everything else (100 black hole records, all copy, all study-guide responses) ships as static files in the repository and is read with `fetch("./data/…")` from the same origin.
+That is declared as an [import map](../index.html) in `index.html`, not bundled. Everything else (every black hole record, all copy, all study-guide responses) ships as static files in the repository and is read with `fetch("./data/…")` from the same origin.
 
 An earlier version had an OpenAI-backed guide endpoint. It was removed: it required a paid key sitting behind an unauthenticated public URL, and the feature now runs entirely in the browser instead. Nothing in the codebase reads an environment variable.
 
@@ -47,13 +47,15 @@ State lives in module-scope variables in `main.js`. Rendering is direct DOM mani
 
 ## Where the data comes from
 
-The catalog is 100 exhibits, assembled from three tiers with different levels of review.
+The catalog is 304 exhibits describing 846 individual black holes, assembled from three tiers with different levels of review. The two counts differ because a gravitational-wave merger is one exhibit holding two components plus the inferred remnant.
 
 **8 featured records** (`data/blackholes.json`) are hand-curated from primary literature and carry a `Deeply reviewed` badge. Each measurement links to the paper it came from. These include Sagittarius A\* (GRAVITY Collaboration 2022), Cygnus X-1 (Miller-Jones et al. 2021), GW150914 (GWTC-1 parameters), the three Gaia dormant black holes, A0620-00, and V404 Cygni.
 
 **26 Galactic X-ray binaries and candidates** come from the [BlackCAT catalog](https://www.sc.eso.org/~jcorral/BlackCAT/) of black hole X-ray transients (Corral-Santana et al. 2016, *A&A* 587, A61), filtered to records carrying usable dynamical mass information.
 
-**66 gravitational-wave events** come from the [Gravitational Wave Open Science Center](https://gwosc.org/) cumulative event API, restricted to events publishing the component masses, remnant mass, luminosity distance, and astrophysical probability the exhibit needs. Masses are read from the `mass_1_source`, `mass_2_source`, and `final_mass_source` fields, which are source-frame rather than detector-frame values.
+**270 gravitational-wave events** come from the [Gravitational Wave Open Science Center](https://gwosc.org/) cumulative event API, spanning GWTC-1 through GWTC-5.0. Masses are read from the `mass_1_source`, `mass_2_source`, and `final_mass_source` fields, which are source-frame rather than detector-frame values, and GWOSC's `_lower`/`_upper` fields are signed offsets from the median rather than absolute bounds.
+
+`scripts/build-gw-catalog.mjs` rebuilds this tier. It admits an event only when all four required measurements carry intervals, the lighter component's 90% lower bound is above 3 M☉, any published astrophysical probability is at least 0.5, the remnant is lighter than the sum of its components, and the primary is the heavier body. It keeps the highest published version of each event and sorts nearest-first.
 
 Both supplemental sets are marked `reviewLevel: "catalog-thin"` and display a `Catalog snapshot` badge, so the interface never presents them as equal in review depth to the featured eight.
 
@@ -107,7 +109,7 @@ Every exhibit also derives a scale analogy (light-crossing time, AU, Sun diamete
 
 The comparison computes real mass ratios, radius ratios, and distance ratios from the records. The quiz derives its correct answer from the record's own detection category rather than a stored answer key, and marks results with glyphs as well as color.
 
-`scripts/validate-guide.mjs` exercises all 900 combinations (100 records x 3 tasks x 3 levels) on every `npm run verify`.
+`scripts/validate-guide.mjs` exercises every combination (each record x 3 tasks x 3 levels, currently 2,736) on every `npm run verify`.
 
 ## Verification
 
@@ -115,7 +117,7 @@ The comparison computes real mass ratios, radius ratios, and distance ratios fro
 npm run verify
 ```
 
-Runs three checks: the catalog validator (exactly 100 unique sourced records, every displayed black hole radius-capable, spin vocabulary conforming to policy), the study-guide validator (all 900 responses), and a syntax check across all 14 JavaScript modules.
+Runs three checks: the catalog validator (unique sourced records above a minimum count, every displayed black hole radius-capable, positive log-safe mass and distance, spin vocabulary conforming to policy), the study-guide validator (every record at every task and level), and a syntax check across every JavaScript module.
 
 ## What this project deliberately does not do
 

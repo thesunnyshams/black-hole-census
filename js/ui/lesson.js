@@ -52,7 +52,7 @@ const LESSONS = [
       {
         title: "Black holes are not perfectly black",
         copy: "Quantum-field calculations in curved spacetime predict that a distant observer sees an almost thermal glow from a black hole. The effect is called Hawking radiation. It has not been directly detected from an astronomical black hole.",
-        example: "This is an established theoretical prediction, not one of the signals used to identify the 100 objects in this census."
+        example: "This is an established theoretical prediction, not one of the signals used to identify the black holes in this census."
       },
       {
         title: "The heavier, the colder",

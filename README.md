@@ -10,7 +10,7 @@ The landing exhibit asks how an invisible object can be known, then offers two c
 
 ## What is included
 
-- 100 sourced exhibits sorted nearest-first when distance is available.
+- 304 sourced exhibits describing 846 individual black holes, sorted nearest-first when distance is available. A merger is one exhibit holding two components plus the inferred remnant, which is why the two counts differ.
 - Seven deeply reviewed nearby or historically important objects, plus the GW150914 event.
 - A deadline supplement drawn from BlackCAT and GWOSC.
 - A centered Three.js object view, with evidence cues for accreting binaries, dormant systems, and merger events.
@@ -112,7 +112,7 @@ Codex helped turn the brief into the working application: it researched source s
 
 ## Known limitations
 
-- The 100-object file is a deadline snapshot, not a complete or statistically representative census.
+- The catalog is a snapshot, not a complete or statistically representative census.
 - Eight featured exhibits have deeper editorial review; supplemental records deliberately display a `Catalog snapshot` badge.
 - Some catalog records have no defensible distance and therefore remain in the searchable catalog but outside the distance chart.
 - The 3D scenes encode evidence categories, not measured appearance, physical size, orientation, or spin.
