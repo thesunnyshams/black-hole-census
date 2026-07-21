@@ -6,20 +6,17 @@ The Learn section separates observational status from theoretical confidence. It
 
 - **Observed evidence:** detection methods used on catalog objects.
 - **Prediction · not directly observed:** established semiclassical result without an astronomical detection of the effect.
-- **Established framework · active extension:** widely used theory whose dynamical formulation continues to develop.
 - **Open theoretical problem:** a real unresolved conflict or incomplete explanation.
 - **Speculative proposal:** mathematically motivated research without observational confirmation.
 
 ## Hawking radiation
 
-The lesson follows Hawking's quantum-field calculation rather than presenting the popular particle-pair story as a literal mechanism. It uses the approximate inverse mass-temperature relationship to explain why the predicted radiation from astrophysical black holes is extraordinarily weak. The 2026 dynamical-horizon result is described as an extension of black-hole thermodynamics away from equilibrium, not as a replacement for or detection of Hawking radiation.
+The lesson follows Hawking's quantum-field calculation rather than presenting the popular particle-pair story as a literal mechanism. It uses the approximate inverse mass-temperature relationship to explain why the predicted radiation from astrophysical black holes is extraordinarily weak.
 
 Sources:
 
 - S. W. Hawking, [Particle creation by black holes](https://projecteuclid.org/journals/communications-in-mathematical-physics/volume-43/issue-3/Particle-creation-by-black-holes/cmp/1103899181.pdf), 1975.
 - John Baez, [Physics FAQ: Hawking Radiation](https://math.ucr.edu/home/baez/physics/Relativity/BlackHoles/hawking.html), supplied by the user. It explicitly cautions that the particle-pair analogy does not cleanly represent the standard calculation.
-- Robert Lea, [Stephen Hawking's famous 'leaky' black hole theory gets much-needed update](https://www.space.com/astronomy/black-holes/stephen-hawkings-famous-leaky-black-hole-theory-gets-much-needed-update), *Space.com*, July 16, 2026, supplied by the user.
-- Abhay Ashtekar, Daniel E. Paraizo, and Jonathan Shu, [Thermodynamics of Black Holes, Far from Equilibrium](https://journals.aps.org/prl/abstract/10.1103/3c1r-v8f1), *Physical Review Letters* 136, 251405 (2026).
 
 ## White holes
 
@@ -48,13 +45,3 @@ Sources:
 - S. W. Hawking, [Breakdown of predictability in gravitational collapse](https://journals.aps.org/prd/abstract/10.1103/PhysRevD.14.2460), 1976.
 - Geoff Penington, [Entanglement Wedge Reconstruction and the Information Paradox](https://arxiv.org/abs/1905.08255), 2019.
 - Ahmed Almheiri et al., [The entropy of bulk quantum fields and the entanglement wedge of an evaporating black hole](https://arxiv.org/abs/1908.10996), 2019.
-
-## Living horizons and thermodynamics
-
-The lesson distinguishes classical horizon-area tests from direct detection of Hawking radiation and explains why dynamical horizons are useful for black holes that form, merge, or accrete.
-
-Sources:
-
-- Jacob D. Bekenstein, [Black Holes and Entropy](https://journals.aps.org/prd/abstract/10.1103/PhysRevD.7.2333), 1973.
-- Maximiliano Isi et al., [Testing the Black-Hole Area Law with GW150914](https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.127.011103), 2021.
-- Abhay Ashtekar, Daniel E. Paraizo, and Jonathan Shu, [Thermodynamics of Black Holes, Far from Equilibrium](https://journals.aps.org/prl/abstract/10.1103/3c1r-v8f1), 2026.

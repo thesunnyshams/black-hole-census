@@ -10,30 +10,30 @@ const LESSONS = [
     ],
     steps: [
       {
-        title: "How do we detect something invisible?",
-        copy: "A black hole emits no light of its own. Astronomers build a case from what its gravity does to stars, gas, light, and spacetime.",
-        example: "The same conclusion can come from several independent kinds of evidence."
+        title: "How do we detect something so invisible?",
+        copy: "A black hole emits no light of its own. Astronomers build a case from the effects its gravity has on surrounding stars, gas, light, and spacetime itself.",
+        example: "The same conclusion can come from several kinds of evidence."
       },
       {
-        title: "Watch a companion",
-        copy: "A visible star can orbit an unseen massive object. Astrometry measures its position on the sky; spectroscopy measures motion toward and away from us.",
-        example: "Gaia BH1 was found through its companion star's astrometric wobble and radial velocity—not through a glowing black hole."
+        title: "Watching a companion.",
+        copy: "A visible star orbits an unseen massive object. Astrometry then measures its position on the sky, while spectroscopy measures motion toward and away from us (the Doppler effect).",
+        example: "Gaia BH1 was found through its companion star's astrometric wobble and radial velocity."
       },
       {
-        title: "Read the X-rays",
-        copy: "Gas pulled from a companion can become extremely hot before crossing the horizon. Its X-rays reveal an accreting compact object, while the companion's orbit supplies the mass evidence.",
-        example: "Cygnus X-1 is bright in X-rays, but its black-hole mass comes from a model combining distance and binary motion."
+        title: "Read the x-rays.",
+        copy: "Gas pulled from a companion can become super hot before crossing the horizon, because of gravitational energy gain. Its x-rays reveal an accreting compact object, while the companion star's orbit shape and period provides us with the mass evidence.",
+        example: "Cygnus X-1 is bright in x-rays, but its black hole mass comes from a model combining distance and binary system motion."
       },
       {
-        title: "Listen to spacetime",
-        copy: "A merger changes the distance between mirrors in a gravitational-wave detector by less than a proton's width. The waveform encodes component and remnant masses as probability distributions.",
-        example: "GW150914 is one event exhibit: two inferred black holes, one inferred remnant, and several asymmetric credible intervals."
+        title: "Listen to spacetime.",
+        copy: "A merger changes the distance between mirrors in a gravitational wave detector on earth by less than a proton's width. The waveform encodes component and remnant masses as probability distributions, though relative uncertainties for this method are immense.",
+        example: "GW150914 is one event exhibit with two inferred black holes, one inferred remnant, and many asymmetric credible intervals."
       },
       {
-        title: "Keep the uncertainty",
-        copy: "Different methods depend on different assumptions. A range is not a weakness; it is the honest boundary of what the evidence supports.",
-        example: "Knowledge check: a companion star repeatedly moves toward and away from Earth while orbiting something dark. Which method supplies the mass evidence: binary motion, horizon imaging, or a gravitational-wave chirp?",
-        answer: "Answer: binary motion. Spectra and orbital modelling reveal how strongly the unseen object pulls on its companion."
+        title: "Keep the uncertainty.",
+        copy: "Different methods depend on different assumptions. A range is but the honest boundary of what the evidence supports.",
+        example: "Knowledge check: a companion star repeatedly moves toward and away from Earth while orbiting seemingly nothing. Which method supplies the mass evidence? a) binary motion b) horizon imaging c) gravitational-wave chirp.",
+        answer: "Answer: binary motion."
       }
     ]
   },
@@ -44,25 +44,23 @@ const LESSONS = [
     tone: "theory",
     sources: [
       { label: "Hawking · Particle creation by black holes", url: "https://projecteuclid.org/journals/communications-in-mathematical-physics/volume-43/issue-3/Particle-creation-by-black-holes/cmp/1103899181.pdf" },
-      { label: "Physics FAQ · Hawking radiation", url: "https://math.ucr.edu/home/baez/physics/Relativity/BlackHoles/hawking.html" },
-      { label: "Space.com · 2026 research explainer", url: "https://www.space.com/astronomy/black-holes/stephen-hawkings-famous-leaky-black-hole-theory-gets-much-needed-update" },
-      { label: "Ashtekar, Paraizo & Shu · dynamical thermodynamics", url: "https://journals.aps.org/prl/abstract/10.1103/3c1r-v8f1" }
+      { label: "Physics FAQ · Hawking radiation", url: "https://math.ucr.edu/home/baez/physics/Relativity/BlackHoles/hawking.html" }
     ],
     steps: [
       {
-        title: "Black holes are not perfectly black",
-        copy: "Quantum-field calculations in curved spacetime predict that a distant observer sees an almost thermal glow from a black hole. The effect is called Hawking radiation. It has not been directly detected from an astronomical black hole.",
-        example: "This is an established theoretical prediction, not one of the signals used to identify the black holes in this census."
+        title: "Black holes are not perfectly black.",
+        copy: "Quantum-field calculations in curved spacetime predict that black holes have an almost thermal glow, over many years. The effect is Hawking radiation, and has not been directly detected from an astronomical black hole.",
+        example: "This is an established prediction, but is not a signal used to identify black holes in this census."
       },
       {
-        title: "The heavier, the colder",
-        copy: "For a non-spinning black hole, Hawking temperature falls as mass rises: roughly 6 × 10⁻⁸ kelvin divided by its mass in Suns. Stellar and supermassive black holes are therefore extraordinarily cold, and surrounding radiation or hot gas overwhelms the predicted signal.",
-        example: "A one-solar-mass black hole would be only about sixty nanokelvin. Sagittarius A* would be colder still."
+        title: "For a non-spinning black hole, Hawking temperature is inversely proportional to mass:",
+        copy: "Hawking temperature: 6*10^-8 divided by its mass in Suns. Stellar and supermassive black holes are extraordinarily cold, with surrounding hot gas overwhelming the predicted signal making it much harder to observe Hawking radiation.",
+        example: "A one-solar-mass black hole would be only about sixty nanokelvin in temperature. Sagittarius A* would be even colder still."
       },
       {
-        title: "Evaporation—without the cartoon",
-        copy: "If Hawking radiation carries energy away, the black hole loses mass and very slowly evaporates. The familiar story about a virtual particle pair splitting at the horizon is a teaching analogy, not the standard calculation itself, which compares quantum-field vacua across curved spacetime.",
-        example: "A 2026 result extends black-hole thermodynamic laws to dynamical horizons that form, merge, and change. It updates how changing black holes are described; it is not a detection of Hawking radiation."
+        title: "Evaporation.",
+        copy: "If Hawking radiation carries energy away, the black hole loses mass and slowly evaporates. A virtual particle pair splitting at the horizon is the familiar yet analogical story of this radiation - the standard calculation involving the comparison of quantum-field vacuums across the curved spacetime.",
+        example: ""
       }
     ]
   },
@@ -77,18 +75,18 @@ const LESSONS = [
     ],
     steps: [
       {
-        title: "A black hole played backward",
-        copy: "A white hole is the time-reversed mathematical counterpart of a black hole: matter and light may leave, but nothing may enter from outside. Such regions appear in idealized solutions of general relativity.",
-        example: "A mathematical solution is not evidence that nature builds the object. No white hole has been observed."
+        title: "A black hole in reverse.",
+        copy: "A white hole is the time-reversed mathematical counterpart of a black hole - with matter and light leaving but nothing entering from outside. This type of region appears in idealized general relativity solutions.",
+        example: "No white hole has been observed ever."
       },
       {
-        title: "Could a black hole become one?",
-        copy: "Some quantum-gravity models replace the final singularity with a transition from a black hole into a white-hole-like remnant. In those models, information trapped during collapse might eventually emerge.",
-        example: "This is a family of proposed models—not a settled consequence of general relativity or a prediction confirmed by a telescope."
+        title: "Could a black hole become a white hole?",
+        copy: "Some quantum gravity models replace the final singularity with a transition from a black hole into white-hole-like remnant. In those models, information trapped during collapse might eventually emerge.",
+        example: ""
       },
       {
         title: "What would count as evidence?",
-        copy: "A convincing case would need a distinctive signal that survives comparison with ordinary explosions, neutron stars, accretion, and instrumental noise. At present there is no agreed observational signature and no confirmed candidate.",
+        copy: "A convincing case would necessitate distinctive signals that survive comparison with ordinary neutron stars, accretion, instrumental noise, and supernovae. There is no agreed observational signature and no confirmed candidate at present.",
         example: "Status: theoretically motivated, observationally unconfirmed."
       }
     ]
@@ -105,18 +103,18 @@ const LESSONS = [
     steps: [
       {
         title: "What if there is no empty interior?",
-        copy: "The fuzzball proposal comes from string theory. Instead of a smooth horizon surrounding a largely empty interior, each black-hole quantum state would be a horizon-sized configuration of strings and branes.",
-        example: "The word “fuzzball” names a quantum structure, not a fuzzy astronomical image. The 3D viewer does not attempt to render one."
+        copy: "The fuzzball proposal comes from string theory. Rather than a smooth horizon surrounding a largely empty interior, each black-hole quantum state would be a horizon-sized configuration of strings.",
+        example: "The word \"fuzzball\" names a quantum structure, not a fuzzy astronomical image - for which reason the 3D viewer here does not attempt to render one."
       },
       {
-        title: "Why theorists care",
-        copy: "If the structure stores the details of what formed the black hole, outgoing radiation could carry information rather than erase it. That makes fuzzballs one proposed route through the black-hole information paradox.",
-        example: "The proposal changes the near-horizon quantum description while preserving a black-hole-like appearance from far away."
+        title: "Why theorists care.",
+        copy: "If the structure stores details of what formed the black hole, then outgoing radiation could carry information rather than erase it, making fuzzballs a proposed route through the information paradox explained in the next lesson.",
+        example: ""
       },
       {
-        title: "What remains unresolved",
-        copy: "Researchers have constructed important examples for restricted, highly symmetric states. It has not been established that ordinary astrophysical black holes are fuzzballs, and there is no direct experimental confirmation.",
-        example: "Status: an active research program, not a discovered class of object."
+        title: "What remains unresolved.",
+        copy: "Researchers constructed important examples for restricted and highly symmetric states. It has not been established that ordinary astrophysical black holes are fuzzballs, and there is no direct experimental confirmation whatsoever.",
+        example: "Status: active research program."
       }
     ]
   },
@@ -132,47 +130,19 @@ const LESSONS = [
     ],
     steps: [
       {
-        title: "Where did the information go?",
-        copy: "Hawking's calculation makes the outgoing radiation look thermal. If the black hole disappears and the radiation contains no record of what fell in, quantum evolution seems to destroy information.",
-        example: "General relativity hides information behind a horizon; quantum theory ordinarily preserves it. The paradox is the collision between those expectations."
+        title: "Where does the information go?",
+        copy: "Hawking's calculation makes the outgoing radiation look thermal, meaning that if the black hole disappears, the radiation contains no record of what fell in and quantum evolution appears to have destroyed the information. General relativity hides all information behind the event horizon, while quantum theory preserves it.",
+        example: "The paradox is the collision between these expectations from both."
       },
       {
-        title: "A curve that should turn over",
-        copy: "If evaporation preserves information, the radiation's entanglement should first rise and later fall—a pattern called the Page curve. Modern “island” calculations reproduce that behavior in controlled gravity models.",
-        example: "A successful calculation in a model is not yet an observation of information escaping from a real black hole."
+        title: "A curve that should turn over.",
+        copy: "If evaporation preserves information, the radiation's entanglement should rise and later fall, a pattern called the \"Page Curve\". Modern calculations reproduce that behavior in controlled gravity models.",
+        example: "A successful calculation in a model is not an observation of information escaping from a real black hole, however."
       },
       {
-        title: "Several ideas, no final verdict",
-        copy: "Fuzzballs, quantum extremal surfaces, holography, remnants, and black-to-white-hole transitions attack different parts of the problem. There is no single experimentally confirmed description of a real evaporating black hole.",
-        example: "The honest label is open problem—not solved fact and not empty speculation."
-      }
-    ]
-  },
-  {
-    id: "thermodynamics",
-    label: "Living horizons",
-    status: "Established framework · active extension",
-    tone: "theory",
-    sources: [
-      { label: "Bekenstein · black holes and entropy", url: "https://journals.aps.org/prd/abstract/10.1103/PhysRevD.7.2333" },
-      { label: "Isi et al. · area theorem test", url: "https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.127.011103" },
-      { label: "Ashtekar, Paraizo & Shu · far from equilibrium", url: "https://journals.aps.org/prl/abstract/10.1103/3c1r-v8f1" }
-    ],
-    steps: [
-      {
-        title: "A horizon behaves like thermodynamics",
-        copy: "Black-hole mechanics links horizon area, mass, spin, and energy in equations that resemble the laws of thermodynamics. Quantum theory makes the analogy physical by associating the horizon with entropy and temperature.",
-        example: "The temperature is Hawking's prediction; the entropy is proportional to horizon area."
-      },
-      {
-        title: "Real black holes do not sit still",
-        copy: "Classic laws were formulated most cleanly for black holes in equilibrium. Astrophysical black holes form, accrete, collide, and evaporate, so theorists use local, evolving boundaries called dynamical horizons to describe those changes.",
-        example: "The event horizon depends on the entire future spacetime; a dynamical horizon can be followed locally while a simulation evolves."
-      },
-      {
-        title: "The 2026 update",
-        copy: "Ashtekar, Paraizo, and Shu extended the first law to finite changes far from equilibrium and connected the second law to dynamical-horizon area. That gives theorists a cleaner thermodynamic language for formation, mergers, and evaporation.",
-        example: "This extends the framework. It does not replace Hawking radiation or make speculative end states observable."
+        title: "Several ideas, no verdict.",
+        copy: "Fuzzballs, quantum extremal surfaces, holography, remnants, black-to-white-hole transitions address different parts of the problem, and yet there is no single experimentally confirmed description of a real evaporating black hole.",
+        example: "The honest label is open problem rather than solved fact or empty speculation."
       }
     ]
   }
@@ -199,7 +169,9 @@ export function createLesson(dom) {
     dom.status.dataset.tone = lesson.tone;
     dom.title.textContent = step.title;
     dom.copy.textContent = step.copy;
-    dom.example.textContent = answerRevealed && step.answer ? `${step.example}\n\n${step.answer}` : step.example;
+    const exampleText = answerRevealed && step.answer ? `${step.example}\n\n${step.answer}` : step.example;
+    dom.example.hidden = !exampleText;
+    dom.example.textContent = exampleText;
     dom.sources.innerHTML = lesson.sources.map(source => `<a href="${source.url}" target="_blank" rel="noreferrer">${source.label} ↗</a>`).join("");
 
     dom.back.disabled = topicIndex === 0 && stepIndex === 0;
