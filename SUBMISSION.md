@@ -65,7 +65,7 @@ Show `data/blackholes.json`, `pipeline/build_expanded_catalog.py`, and `js/ui/gu
 
 ## Submission links
 
-- Production URL: `TODO`
+- Production URL: `https://thesunnyshams.github.io/black-hole-census/`
 - Repository URL: `https://github.com/thesunnyshams/black-hole-census`
 - YouTube demo: `TODO`
 - Codex `/feedback` Session ID: `TODO`
