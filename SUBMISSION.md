@@ -8,7 +8,7 @@ Education
 
 Black Hole Census is an AI-guided interactive museum for learning how astronomers discover and measure black holes. Students enter through a short lesson or explore a 3D object exhibit paired with a 2D logarithmic census. The 100 sourced exhibits span X-ray binaries, gravitational-wave mergers, dormant black holes, and Sagittarius A* at the center of our galaxy.
 
-Every displayed measurement keeps its uncertainty, provenance, and scientific status. Schwarzschild radii are derived transparently from mass, including one-sided limits, while spin remains textual and never drives the 3D visualization. A grounded GPT-5.6 guide uses only the selected local records to explain detection evidence, compare objects, or create a short quiz at three learning levels; a reviewed fallback preserves the journey when the API is unavailable.
+Every displayed measurement keeps its uncertainty, provenance, and scientific status. Schwarzschild radii are derived transparently from mass, including one-sided limits, while spin remains textual and never drives the 3D visualization. A record-grounded study guide explains detection evidence, compares objects, and generates a knowledge check at three learning levels, composing every sentence from the selected record's own sourced fields so it cannot invent a number or a citation.
 
 Built collaboratively with Codex, the project turns fragmented catalogs and disagreement into the lesson: students do not only memorize what black holes are—they learn how evidence, uncertainty, and models create scientific knowledge.
 
@@ -35,16 +35,16 @@ Show the landing headline and the two paths.
 - Show mass and distance intervals, source links, textual spin limitation, Schwarzschild comparison radius, and the radius-specific scale fact.
 - Say that the centered 3D scene is an interpretation—not an observation or scale model—and never visualizes spin.
 
-### 1:40–2:15 — GPT-5.6 guide
+### 1:40–2:15 — Study guide
 
-- Select a learning level.
-- Run **Explain the detection** and **Compare it**.
-- Show that the server reloads the curated record instead of trusting free-form browser content.
-- Briefly demonstrate fallback mode if useful.
+- Run **Explain the detection**, then switch the level from Beginner to University and show the same exhibit re-explained at a different depth.
+- Run **Compare it** and point out that the mass ratio, radius ratio, and distance are computed from the records rather than asserted.
+- Run **Quiz me**, answer incorrectly, and show that the correction cites the record's own detection evidence.
+- Say that every sentence is composed from sourced fields, so the guide cannot invent a number or a citation.
 
 ### 2:15–2:40 — Codex collaboration
 
-Show `data/blackholes.json`, `pipeline/build_expanded_catalog.py`, and `api/guide.js` beside the Codex task. Explain that Codex accelerated source strategy, schema design, implementation, data validation, accessibility, and browser verification. Name the user's decisions: keep the project 3D; keep spin out of 3D; center the object; use sliding panels; combine merger components and remnant; target desktop; build toward 100 records; feature Sagittarius A*.
+Show `data/blackholes.json`, `pipeline/build_expanded_catalog.py`, and `js/ui/guide.js` beside the Codex task. Explain that Codex accelerated source strategy, schema design, implementation, data validation, accessibility, and browser verification. Name the user's decisions: keep the project 3D; keep spin out of 3D; center the object; use sliding panels; combine merger components and remnant; target desktop; build toward 100 records; feature Sagittarius A*.
 
 ### 2:40–2:55 — Impact
 
@@ -53,8 +53,8 @@ Show `data/blackholes.json`, `pipeline/build_expanded_catalog.py`, and `api/guid
 ## Final submission checklist
 
 - [ ] Push the reviewed commit to the final GitHub repository.
-- [ ] Deploy to Vercel and set the production URL below.
-- [ ] Add Vercel Firewall rate limiting for `/api/guide` before enabling `OPENAI_API_KEY`.
+- [ ] Enable GitHub Pages on `main` / root and set the production URL below.
+- [ ] Share the repository with `testing@devpost.com` and `build-week-event@openai.com` (required while it stays private).
 - [ ] Verify the production URL from a clean desktop browser.
 - [ ] Run `npm run check` on the submitted commit.
 - [ ] Test the live and fallback learning-guide paths.

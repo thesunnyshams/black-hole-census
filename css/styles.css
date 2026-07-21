@@ -8,7 +8,7 @@
   --bone-200: oklch(84% 0.021 82);
   --bone-300: oklch(74% 0.02 80);
   --bone-400: oklch(65% 0.018 78);
-  --bone-600: oklch(47% 0.015 76);
+  --bone-600: oklch(58% 0.015 76);
   --gold-300: oklch(78% 0.105 78);
   --gold-400: oklch(68% 0.115 71);
   --rust-400: oklch(60% 0.13 38);
@@ -34,6 +34,10 @@
 }
 
 * { box-sizing: border-box; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
 html, body { width: 100%; min-height: 100%; margin: 0; }
 body {
   overflow: hidden;
@@ -155,7 +159,7 @@ a { color: var(--gold-300); }
   background: var(--ink-950); transition: opacity 520ms var(--ease-in), visibility 520ms;
 }
 .loading.gone { opacity: 0; visibility: hidden; pointer-events: none; }
-.loading p { color: var(--bone-400); font-family: var(--display); font-size: .85rem; letter-spacing: .08em; }
+.loading p { color: var(--bone-400); font-family: var(--font-display); font-size: .85rem; letter-spacing: .08em; }
 .loading-orbit { position: relative; width: 3rem; height: 3rem; border: 1px solid var(--line-strong); border-radius: 50%; }
 .loading-orbit span { position: absolute; width: .45rem; height: .45rem; top: 50%; left: 50%; border-radius: 50%; background: var(--gold-300); transform-origin: -1.2rem 0; animation: loader 1.2s linear infinite; }
 @keyframes loader { to { transform: rotate(360deg); } }
@@ -215,9 +219,30 @@ a { color: var(--gold-300); }
 .level-picker { display: grid; gap: .35rem; margin-top: .75rem; color: var(--bone-400); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; }
 .level-picker select { min-height: 2.75rem; width: 100%; border: 1px solid var(--line-strong); border-radius: 0; background: var(--ink-925); color: var(--bone-100); padding: .55rem .7rem; }
 .guide-actions button { min-height: 2.75rem; margin: .6rem .35rem 0 0; border: 1px solid var(--line-strong); background: var(--ink-925); color: var(--bone-200); padding: .55rem .7rem; cursor: pointer; font-size: .72rem; }
-.guide-response { display: none; margin-top: .8rem; padding: .8rem; background: var(--ink-925); color: var(--bone-200); font-family: var(--font-display); line-height: 1.55; font-size: .9rem; }
+.guide-note { margin: .5rem 0 0; color: var(--bone-400); font-size: .7rem; line-height: 1.5; }
+.guide-actions button[aria-pressed="true"] { border-color: var(--gold-400); color: var(--gold-300); }
+.guide-response { display: none; margin-top: .8rem; padding: .9rem 1rem; background: var(--ink-925); border-left: 1px solid var(--gold-400); color: var(--bone-200); font-family: var(--font-display); line-height: 1.6; font-size: .88rem; }
 .guide-response.on { display: block; }
-.guide-response.loading { color: var(--bone-400); font-style: italic; }
+.guide-response p { margin: 0 0 .7rem; }
+.guide-response p:last-child { margin-bottom: 0; }
+.guide-response strong { color: var(--gold-300); font-weight: 500; }
+.guide-response small { color: var(--bone-400); font-family: var(--font-body); font-size: .68rem; line-height: 1.5; }
+
+.quiz-question { font-size: .95rem; }
+.quiz-options { display: grid; gap: .4rem; margin: 0 0 .7rem; }
+.quiz-option {
+  width: 100%; min-height: 2.75rem; border: 1px solid var(--line); background: transparent; color: var(--bone-200);
+  padding: .6rem .7rem; text-align: left; font-family: var(--font-body); font-size: .74rem; line-height: 1.4; cursor: pointer;
+  transition: background-color 120ms linear, border-color 120ms linear;
+}
+.quiz-option:hover:not(:disabled) { background: var(--ink-850); border-color: var(--line-strong); }
+.quiz-option:disabled { cursor: default; }
+.quiz-option.correct { border-color: var(--sage-400); color: oklch(82% .075 151); }
+.quiz-option.chosen-wrong { border-color: var(--danger-400); color: oklch(80% .09 25); }
+/* Glyphs so the verdict never depends on colour alone. */
+.quiz-option.correct::after { content: " ✓"; font-weight: 700; }
+.quiz-option.chosen-wrong::after { content: " ✗"; font-weight: 700; }
+.quiz-verdict { margin: 0; padding-top: .6rem; border-top: 1px solid var(--line); font-size: .84rem; line-height: 1.6; }
 
 .census-overlay {
   position: absolute; z-index: 8; inset: calc(7.4rem + env(safe-area-inset-top)) 1rem auto; opacity: 0; pointer-events: none;

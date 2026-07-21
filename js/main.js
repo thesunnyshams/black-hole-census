@@ -7,6 +7,7 @@ import { createCensus } from "./render/census.js";
 import { createCatalog } from "./ui/list.js";
 import { renderDetail, renderHero } from "./ui/detail.js";
 import { createLesson } from "./ui/lesson.js";
+import { renderGuide } from "./ui/guide.js";
 
 const $ = id => document.getElementById(id);
 const dom = {
@@ -24,8 +25,10 @@ const dom = {
   learnTopics: $("learn-topics"), lessonStatus: $("lesson-status"), lessonSources: $("lesson-sources"),
   lessonProgress: $("lesson-progress"), lessonStepLabel: $("lesson-step-label"), lessonTitle: $("lesson-title"),
   lessonCopy: $("lesson-copy"), lessonExample: $("lesson-example"), lessonBack: $("lesson-back"), lessonNext: $("lesson-next"),
-  guideResponse: $("guide-response")
+  guideResponse: $("guide-response"), guideActions: document.querySelector(".guide-actions"), guideLevel: $("guide-level")
 };
+
+let lastGuideTask = null;
 
 let records = [];
 let selected = null;
@@ -45,8 +48,9 @@ function setScrim() {
 function openCatalog() {
   dom.catalog.classList.add("open"); dom.openCatalog?.setAttribute("aria-expanded", "true"); setScrim();
 }
-function closeCatalog() {
+function closeCatalog({ restoreFocus = false } = {}) {
   dom.catalog.classList.remove("open"); dom.openCatalog?.setAttribute("aria-expanded", "false"); setScrim();
+  if (restoreFocus) dom.openCatalog?.focus({ preventScroll: true });
 }
 function openDetails(trigger = document.activeElement) {
   const wasOpen = dom.details.classList.contains("open");
@@ -89,6 +93,9 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape" && dom.details.classList.contains("open")) {
     event.preventDefault();
     closeDetails();
+  } else if (event.key === "Escape" && isMobile() && dom.catalog.classList.contains("open")) {
+    event.preventDefault();
+    closeCatalog({ restoreFocus: true });
   }
 });
 
@@ -108,6 +115,9 @@ function selectRecord(record, options = {}) {
   });
   world?.exhibit.show(record);
   dom.guideResponse.classList.remove("on");
+  dom.guideResponse.innerHTML = "";
+  lastGuideTask = null;
+  dom.guideActions?.querySelectorAll("[data-guide]").forEach(button => button.setAttribute("aria-pressed", "false"));
   if (isMobile()) closeCatalog();
   if (mode === "census") setMode("object");
   if (options.openDetails) openDetails();
@@ -123,15 +133,26 @@ function setMode(next) {
   });
   const censusOn = next === "census";
   const lessonOn = next === "lesson";
+  const objectOn = next === "object";
   dom.stage.classList.toggle("census-mode", censusOn);
   dom.stage.classList.toggle("lesson-mode", lessonOn);
   dom.censusCanvas.classList.toggle("on", censusOn);
   dom.censusOverlay.classList.toggle("on", censusOn);
   dom.lesson.classList.toggle("on", lessonOn);
-  dom.hero.classList.toggle("hidden", next !== "object");
-  dom.renderNote.style.display = next === "object" ? "block" : "none";
-  dom.detailsTrigger.style.display = next === "object" ? "flex" : "none";
-  world?.exhibit.setVisible(!censusOn);
+  dom.hero.classList.toggle("hidden", !objectOn);
+  dom.renderNote.style.display = objectOn ? "block" : "none";
+  dom.detailsTrigger.style.display = objectOn ? "flex" : "none";
+
+  for (const [element, active] of [[dom.hero, objectOn], [dom.censusOverlay, censusOn], [dom.lesson, lessonOn]]) {
+    element.setAttribute("aria-hidden", String(!active));
+    element.inert = !active;
+    if (active) element.removeAttribute("inert"); else element.setAttribute("inert", "");
+  }
+  dom.scene.setAttribute("aria-hidden", String(!objectOn));
+  dom.censusCanvas.setAttribute("aria-hidden", String(!censusOn));
+  dom.renderNote.inert = !objectOn;
+  dom.detailsTrigger.inert = !objectOn;
+  world?.exhibit.setVisible(objectOn);
   if (censusOn) censusController?.activate(); else censusController?.deactivate();
   if (lessonOn) closeDetails({ restoreFocus: false });
 }
@@ -157,11 +178,14 @@ dom.modes.addEventListener("click", event => {
   }
 });
 dom.modes.addEventListener("keydown", event => {
-  if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+  if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+  event.preventDefault();
   const buttons = [...dom.modes.querySelectorAll("button")];
   const index = buttons.findIndex(button => button.dataset.mode === mode);
-  const direction = event.key === "ArrowRight" ? 1 : -1;
-  const next = buttons[(index + direction + buttons.length) % buttons.length];
+  const nextIndex = event.key === "Home" ? 0
+    : event.key === "End" ? buttons.length - 1
+      : (index + (event.key === "ArrowRight" ? 1 : -1) + buttons.length) % buttons.length;
+  const next = buttons[nextIndex];
   setMode(next.dataset.mode); next.focus();
 });
 
@@ -172,43 +196,23 @@ const lessonController = createLesson({
   onFinish: () => { lessonController.reset(); setMode("object"); }
 });
 
-function reviewedFallback(task) {
-  const responses = {
-    detect: `<strong>Reviewed demo response.</strong> ${selected.evidenceSummary}`,
-    compare: `<strong>Reviewed demo response.</strong> ${selected.name} is ${selected.population === "supermassive" ? "millions of times more massive than the nearby stellar-mass systems" : "part of the stellar-mass or merger population"}. Open Census to see that contrast on logarithmic axes.`,
-    quiz: `<strong>Quick check:</strong> Which clue is most important here—stellar motion, X-rays, horizon-scale radio imaging, or a gravitational-wave chirp? Use the “Detection evidence” paragraph to test your answer.`
-  };
-  return `${responses[task] || responses.detect}<br><small>Reviewed fallback: the live GPT-5.6 guide was unavailable, so this response uses only the selected record.</small>`;
-}
-
-async function runGuide(task) {
+function runGuide(task) {
   if (!selected) return;
-  dom.guideResponse.classList.add("on");
-  dom.guideResponse.classList.add("loading");
-  dom.guideResponse.textContent = "The guide is reading this exhibit…";
   const level = $("guide-level").value;
   const comparison = selected.featuredRole === "milky-way-center"
     ? records.find(record => record.id === "gaia-bh1")
     : records.find(record => record.featuredRole === "milky-way-center");
-  try {
-    const response = await fetch("./api/guide", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ recordId: selected.id, compareId: comparison?.id, task, level })
-    });
-    const payload = await response.json();
-    if (!response.ok || !payload.text) throw new Error(payload.error || "Guide unavailable");
-    dom.guideResponse.textContent = payload.text;
-    if (payload.demo) dom.guideResponse.insertAdjacentHTML("beforeend", "<br><small>Reviewed fallback mode</small>");
-  } catch (error) {
-    dom.guideResponse.innerHTML = reviewedFallback(task);
-  } finally {
-    dom.guideResponse.classList.remove("loading");
-  }
+  lastGuideTask = task;
+  renderGuide(dom.guideResponse, { record: selected, comparison, task, level });
+  dom.guideActions?.querySelectorAll("[data-guide]").forEach(button => {
+    button.setAttribute("aria-pressed", String(button.dataset.guide === task));
+  });
 }
-document.querySelector(".guide-actions").addEventListener("click", event => {
+dom.guideActions?.addEventListener("click", event => {
   const button = event.target.closest("[data-guide]"); if (button) runGuide(button.dataset.guide);
 });
+// Changing the level re-answers the question already on screen rather than clearing it.
+dom.guideLevel?.addEventListener("change", () => { if (lastGuideTask) runGuide(lastGuideTask); });
 
 function startWorld() {
   const renderer = new THREE.WebGLRenderer({ canvas: dom.scene, antialias: true, alpha: true, preserveDrawingBuffer: true });

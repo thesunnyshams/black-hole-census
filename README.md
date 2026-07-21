@@ -32,17 +32,16 @@ npm run serve
 
 Open [http://localhost:8322](http://localhost:8322).
 
-The static server cannot execute the optional `/api/guide` route, so the interface uses reviewed local explanations. To enable live guide responses, deploy on Vercel and set `OPENAI_API_KEY` as a server-side environment variable. Copy `.env.example` only as a naming reference; never expose the key in browser code.
+The exhibit is entirely static. There is no server component, no API key, and no runtime network call other than the Three.js module import.
 
 ## Deploy
 
 1. Push this repository to GitHub.
-2. Import it as a new Vercel project with the repository root as the project root.
-3. Leave framework detection as `Other`; no build command or output directory is required.
-4. Optionally set `OPENAI_API_KEY` for the live guide. Before doing so on a public URL, add a Vercel Firewall rate limit for `/api/guide`.
-5. Deploy, open the production URL in a clean browser session, and repeat the tests below.
+2. Open Settings → Pages, choose `Deploy from a branch`, and select `main` / root.
+3. No build command, output directory, or framework detection is required.
+4. Open the published URL in a clean browser session and repeat the tests below.
 
-A GitHub Pages deployment can host the static exhibit but cannot run `api/guide.js`; it will always use the reviewed fallback.
+Every asset path is relative, so the exhibit works unchanged from a project subpath such as `username.github.io/black-hole-census/`.
 
 ## Verify
 
@@ -59,7 +58,7 @@ Manual desktop journey:
 3. Open Census, change each filter, and select a plotted object.
 4. Confirm the evidence drawer opens without covering the centered 3D object.
 5. Confirm mass, distance when available, uncertainty, radius, spin limitation, and source links are visible.
-6. Run all three guide actions with the API configured and once without it to verify the fallback.
+6. Run all three study-guide actions at each of the three learning levels, and answer a quiz both correctly and incorrectly.
 7. Use Tab, arrow keys in the view tabs, and Escape on the evidence drawer; repeat with reduced motion enabled.
 
 ## Data and provenance
@@ -84,23 +83,22 @@ Each measurement points to its source record. This repository is an educational 
 ## Project structure
 
 ```text
-api/                         optional grounded guide endpoint
 css/                         visual system and desktop layout
 data/blackholes.json         deeply reviewed featured exhibits
 data/expanded-records.json   generated deadline supplement
 docs/scientific-policy.md    non-negotiable display rules
 docs/learn-sources.md        lesson provenance and status policy
 js/render/                   Three.js and census renderers
-js/ui/                       list, detail, and lesson UI
+js/ui/                       list, detail, lesson, and study-guide UI
 pipeline/                    multi-source catalog builder
 scripts/                     validation
 ```
 
-## AI guide boundary
+## Study guide
 
-The browser submits only record IDs, task, and learning level. The server reloads the local catalog and sends a compact, curated record to the OpenAI Responses API. Its instructions prohibit invented numbers, classifications, or citations. If the API is absent or unavailable, the interface returns reviewed local content.
+Each exhibit offers three study actions (explain the detection, compare it, quiz me) at three learning levels. Responses are assembled in the browser by `js/ui/guide.js` from the selected record's own sourced fields: detection route, mass, distance, published interval, provenance, spin assessment, and the derived Schwarzschild comparison radius.
 
-The endpoint has a strict response-token cap, but a public deployment should also add Vercel Firewall rate limiting before `OPENAI_API_KEY` is enabled. Leaving the key unset keeps the reviewed fallback and prevents paid calls.
+No text is generated at runtime and nothing leaves the browser. A sentence can only appear if the value behind it is already displayed and sourced elsewhere in the exhibit, so the guide inherits the same uncertainty discipline as the measurement panel and cannot invent a number, a citation, or a classification. The quiz derives its correct answer from the record's own detection category rather than a stored answer key.
 
 ## Accessibility
 
@@ -108,7 +106,7 @@ The desktop interface includes a skip link, semantic tabs, a keyboard-operable c
 
 ## Hackathon scope and collaboration
 
-The repository was empty before this build. The visual rhythm and starfield technique reference the author's pre-existing Exoplanet Explorer, but the black-hole schema, 100-record snapshot, pipeline, 3D exhibit variants, census chart, uncertainty system, Schwarzschild-radius stories, guided lesson, and GPT-5.6 endpoint are new for Black Hole Census.
+The repository was empty before this build. The visual rhythm and starfield technique reference the author's pre-existing Exoplanet Explorer, but the black-hole schema, 100-record snapshot, pipeline, 3D exhibit variants, census chart, uncertainty system, Schwarzschild-radius stories, guided lesson, and record-grounded study guide are new for Black Hole Census.
 
 Codex helped turn the brief into the working application: it researched source strategy, implemented the schema and interface, built and checked the multi-source supplement, added grounded AI boundaries, and ran desktop verification. The user's key product decisions were to keep the project 3D, keep spin out of the 3D visualization, combine both components and the remnant inside one merger exhibit, center the object while panels slide in, target desktop for the deadline, expand to 100 records starting with the nearest, and make Sagittarius A* a special exhibit.
 
@@ -118,7 +116,7 @@ Codex helped turn the brief into the working application: it researched source s
 - Eight featured exhibits have deeper editorial review; supplemental records deliberately display a `Catalog snapshot` badge.
 - Some catalog records have no defensible distance and therefore remain in the searchable catalog but outside the distance chart.
 - The 3D scenes encode evidence categories, not measured appearance, physical size, orientation, or spin.
-- The live guide needs a serverless deployment, an API key, and public-endpoint rate limiting; the static fallback remains usable without them.
+- The study guide composes sourced record fields rather than writing new prose, so it explains an exhibit thoroughly but cannot answer a free-form question.
 - Phone support, automated recurring ingestion, a teacher dashboard, and publication of a research-grade dataset are deferred.
 
 ## Credits and licensing

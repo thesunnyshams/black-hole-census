@@ -37,7 +37,8 @@
       </div>
 
       <div class="catalog-meta"><span id="result-count">Loading records</span><button class="text-button" id="sort-toggle" type="button">Nearest first</button></div>
-      <div class="object-list" id="object-list" role="listbox" aria-label="Black hole exhibits"></div>
+      <p class="sr-only" id="catalog-help">Use Up and Down Arrow keys to move through exhibits, then press Enter to select one.</p>
+      <div class="object-list" id="object-list" role="listbox" aria-label="Black hole exhibits" aria-describedby="catalog-help"></div>
 
       <footer class="source-status">
         <span class="status-dot" aria-hidden="true"></span>
@@ -46,8 +47,8 @@
     </aside>
 
     <main class="stage" id="main-content">
-      <canvas id="scene" aria-label="Interactive three-dimensional black hole interpretation"></canvas>
-      <canvas id="census" class="census-canvas" aria-label="Black hole mass and distance census"></canvas>
+      <canvas id="scene" role="img" aria-label="Interactive three-dimensional black hole interpretation" aria-describedby="render-note-copy"></canvas>
+      <canvas id="census" class="census-canvas" role="img" aria-label="Black hole mass and distance census" aria-hidden="true"></canvas>
       <div class="census-tip" id="census-tip" role="status"></div>
 
       <header class="mobile-bar">
@@ -60,9 +61,9 @@
       </header>
 
       <nav class="modes" id="modes" aria-label="Exhibit views" role="tablist">
-        <button type="button" role="tab" aria-selected="true" data-mode="object" class="active">Object</button>
-        <button type="button" role="tab" aria-selected="false" data-mode="census">Census</button>
-        <button type="button" role="tab" aria-selected="false" data-mode="lesson">Learn</button>
+        <button id="tab-object" type="button" role="tab" aria-controls="hero-label" aria-selected="true" data-mode="object" class="active">Object</button>
+        <button id="tab-census" type="button" role="tab" aria-controls="census-overlay" aria-selected="false" data-mode="census">Census</button>
+        <button id="tab-lesson" type="button" role="tab" aria-controls="lesson" aria-selected="false" data-mode="lesson">Learn</button>
       </nav>
 
       <section class="intro on" id="intro" aria-labelledby="intro-title">
@@ -81,7 +82,7 @@
         <p id="loading-status">Preparing the census</p>
       </div>
 
-      <section class="hero-label" id="hero-label" aria-live="polite">
+      <section class="hero-label" id="hero-label" role="tabpanel" aria-labelledby="tab-object" aria-live="polite">
         <p class="object-kind" id="object-kind"></p>
         <h2 id="object-title"></h2>
         <p class="object-subtitle" id="object-subtitle"></p>
@@ -109,8 +110,9 @@
             <p id="why-matters"></p>
           </section>
           <div class="source-links" id="source-links"></div>
-          <div class="guide-actions" aria-label="AI learning guide preview">
-            <p class="section-label">Learning guide</p>
+          <div class="guide-actions" aria-label="Study guide">
+            <p class="section-label">Study guide</p>
+            <p class="guide-note">Answers are assembled from this record's own sourced fields, so they carry the same uncertainty as the measurements above.</p>
             <label class="level-picker" for="guide-level">Explanation level
               <select id="guide-level">
                 <option value="beginner">Beginner</option>
@@ -118,15 +120,15 @@
                 <option value="university">University</option>
               </select>
             </label>
-            <button type="button" data-guide="detect">Explain the detection</button>
-            <button type="button" data-guide="compare">Compare it</button>
-            <button type="button" data-guide="quiz">Quiz me</button>
+            <button type="button" data-guide="detect" aria-pressed="false">Explain the detection</button>
+            <button type="button" data-guide="compare" aria-pressed="false">Compare it</button>
+            <button type="button" data-guide="quiz" aria-pressed="false">Quiz me</button>
             <div class="guide-response" id="guide-response" aria-live="polite"></div>
           </div>
         </div>
       </section>
 
-      <section class="census-overlay" id="census-overlay" aria-label="Census controls">
+      <section class="census-overlay" id="census-overlay" role="tabpanel" aria-labelledby="tab-census" aria-label="Census controls" aria-hidden="true" inert>
         <div class="census-copy">
           <p class="section-label">The incomplete census</p>
           <h2>Mass across an impossible scale</h2>
@@ -137,7 +139,7 @@
         <div class="filter-row" id="filter-row" aria-label="Filter by detection method"></div>
       </section>
 
-      <section class="lesson" id="lesson" aria-label="Learn about black holes">
+      <section class="lesson" id="lesson" role="tabpanel" aria-labelledby="tab-lesson" aria-label="Learn about black holes" aria-hidden="true" inert>
         <aside class="learn-index">
           <p class="section-label">Learn</p>
           <h2>Short lessons from the edge of physics</h2>

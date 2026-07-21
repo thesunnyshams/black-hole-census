@@ -14,6 +14,17 @@ export function createCatalog(dom, onSelect) {
   let selectedId = null;
   let nearestFirst = true;
 
+  function visibleRows() {
+    return [...dom.list.querySelectorAll("[data-id]")];
+  }
+
+  function setTabStop(id) {
+    const rows = visibleRows();
+    const target = rows.find(row => row.dataset.id === id) || rows[0];
+    rows.forEach(row => { row.tabIndex = row === target ? 0 : -1; });
+    return target;
+  }
+
   function sortRows(rows) {
     return [...rows].sort((a, b) => nearestFirst
       ? (a.distanceLy?.value ?? Infinity) - (b.distanceLy?.value ?? Infinity)
@@ -27,9 +38,11 @@ export function createCatalog(dom, onSelect) {
       dom.count.textContent = "0 exhibits";
       return;
     }
-    dom.list.innerHTML = rows.map(record => {
+    dom.list.innerHTML = rows.map((record, index) => {
       const special = record.featuredRole === "milky-way-center";
-      return `<button class="object-row${special ? " row-special" : ""}" type="button" role="option" aria-selected="${record.id === selectedId}" data-id="${record.id}" style="--method-color:${METHOD_COLORS[record.detectionMethod] || "var(--bone-600)"}">
+      const selected = record.id === selectedId;
+      const hasVisibleSelection = rows.some(item => item.id === selectedId);
+      return `<button class="object-row${special ? " row-special" : ""}" type="button" role="option" aria-selected="${selected}" tabindex="${selected || (!hasVisibleSelection && index === 0) ? 0 : -1}" data-id="${record.id}" style="--method-color:${METHOD_COLORS[record.detectionMethod] || "var(--bone-600)"}">
         <span class="row-marker" aria-hidden="true"></span>
         <span><span class="row-name">${special ? "Sagittarius A<span class=\"sgra-star\">*</span>" : record.name}</span><span class="row-meta">${populationLabel(record.population)} · ${record.detectionLabel}</span></span>
         <span class="row-distance">${formatDistanceShort(record)}</span>
@@ -43,6 +56,21 @@ export function createCatalog(dom, onSelect) {
     if (!row) return;
     const record = all.find(item => item.id === row.dataset.id);
     if (record) onSelect(record);
+  });
+
+  dom.list.addEventListener("keydown", event => {
+    if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) return;
+    const row = event.target.closest("[data-id]");
+    if (!row) return;
+    const rows = visibleRows();
+    const index = rows.indexOf(row);
+    const nextIndex = event.key === "Home" ? 0
+      : event.key === "End" ? rows.length - 1
+        : Math.max(0, Math.min(rows.length - 1, index + (event.key === "ArrowDown" ? 1 : -1)));
+    event.preventDefault();
+    const target = setTabStop(rows[nextIndex]?.dataset.id);
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: "nearest" });
   });
 
   dom.search.addEventListener("input", () => {
@@ -59,6 +87,11 @@ export function createCatalog(dom, onSelect) {
 
   return {
     setRecords(records) { all = records; filtered = records; render(); },
-    setSelected(id) { selectedId = id; render(); }
+    setSelected(id) {
+      selectedId = id;
+      const rows = visibleRows();
+      rows.forEach(row => row.setAttribute("aria-selected", String(row.dataset.id === id)));
+      setTabStop(id);
+    }
   };
 }
