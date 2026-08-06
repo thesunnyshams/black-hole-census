@@ -1,10 +1,14 @@
+/* The catalog only changes when the site deploys, so both files are fetched
+   with ordinary caching. They were previously fetched with `no-store`, which
+   re-downloaded the megabyte-scale supplemental catalog on every single page
+   load and could never warm up. */
 export async function loadCensus() {
-  const response = await fetch("./data/blackholes.json", { cache: "no-store" });
+  const response = await fetch("./data/blackholes.json");
   if (!response.ok) throw new Error(`The curated census could not be loaded (${response.status}).`);
   const payload = await response.json();
   if (!payload || !Array.isArray(payload.records)) throw new Error("The census file has an invalid shape.");
   try {
-    const expandedResponse = await fetch("./data/expanded-records.json", { cache: "no-store" });
+    const expandedResponse = await fetch("./data/expanded-records.json");
     if (expandedResponse.ok) {
       const expanded = await expandedResponse.json();
       if (Array.isArray(expanded.records)) {

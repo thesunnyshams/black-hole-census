@@ -1,6 +1,6 @@
 # Black Hole Census
 
-**Live: [thesunnyshams.github.io/black-hole-census](https://thesunnyshams.github.io/black-hole-census/)**
+**Live: [shamseddin.net/blackhole-census](https://www.shamseddin.net/blackhole-census/)**
 
 We can't photograph black holes. Everything we know about them is inferred from something else: a wobbling binary star, gas that emits X-ray EM waves before it falls past the event horizon, a gravitational-wave ripple that stretches a four-kilometre laser by less than the width of a proton.
 
@@ -53,6 +53,8 @@ node scripts/build-smbh-catalog.mjs    # galaxy centres and star clusters, from 
 ## Deploy
 
 Push `main`. [`.github/workflows/verify.yml`](.github/workflows/verify.yml) validates the release and deploys the static repository to GitHub Pages. No build command or output directory is required.
+
+The public URL is `shamseddin.net/blackhole-census`, which is not a second deployment: [`thesunnyshams/shamseddin.net`](https://github.com/thesunnyshams/shamseddin.net) carries a Vercel rewrite proxying that path onto this repository's Pages deployment. The path prefix maps one to one onto the Pages prefix, which is what keeps the relative asset and data URLs in `index.html` resolving. Deploying here is still the only step; nothing needs to be rebuilt on the other side.
 
 ## Attribution
 
