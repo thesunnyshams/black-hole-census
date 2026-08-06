@@ -11,14 +11,43 @@ export function displayMass(record) {
   return record.massSolar;
 }
 
+/* A merger can hold a body that is not a black hole. Those masses are still
+   published and still shown, but they are never counted or plotted as black
+   holes. */
+const NOT_BLACK_HOLES = new Set(["neutron-star", "uncertain-compact-object"]);
+
+export function isBlackHole(nature) {
+  return !NOT_BLACK_HOLES.has(nature);
+}
+
+export function natureLabel(nature) {
+  return ({
+    "neutron-star": "neutron star",
+    "uncertain-compact-object": "neutron star or low-mass black hole"
+  })[nature] || "black hole";
+}
+
 export function allMasses(record) {
-  if (record.kind !== "merger-event") return [{ label: "Black hole", measurement: record.massSolar }];
+  if (record.kind !== "merger-event") return [{ label: "Black hole", measurement: record.massSolar, nature: "confirmed-black-hole" }];
   const rows = (record.components || []).map((component, index) => ({
     label: component.role === "primary" ? "Primary" : component.role === "secondary" ? "Secondary" : `Component ${index + 1}`,
-    measurement: component.massSolar
+    measurement: component.massSolar,
+    nature: component.nature
   }));
-  if (record.remnant?.massSolar) rows.push({ label: "Remnant", measurement: record.remnant.massSolar });
+  if (record.remnant?.massSolar) rows.push({ label: "Remnant", measurement: record.remnant.massSolar, nature: record.remnant.nature });
   return rows;
+}
+
+/* How many black holes an exhibit actually claims. A merger's neutron star is
+   not one, and neither is a ceiling published for a black hole nobody detected.
+   The test is the status, not the mass: a confirmed black hole whose mass is
+   only bounded from above is still a black hole. */
+export function blackHolesIn(record) {
+  if (record.kind === "merger-event") {
+    return [...(record.components || []).map(component => component.nature), record.remnant?.nature]
+      .filter(nature => nature && isBlackHole(nature)).length;
+  }
+  return record.status === "mass-upper-limit" ? 0 : 1;
 }
 
 export function schwarzschildRadius(measurement) {
@@ -119,6 +148,7 @@ export function populationLabel(value) {
   return ({
     dormant: "Dormant stellar-mass",
     "x-ray-binary": "X-ray binary",
+    "intermediate-mass": "Intermediate-mass",
     supermassive: "Supermassive",
     "gravitational-wave": "Merger event"
   })[value] || value;
@@ -129,6 +159,13 @@ export function statusLabel(value) {
     "confirmed-black-hole": "Confirmed black hole",
     "strongly-supported-black-hole": "Strongly supported",
     "confirmed-event": "Confident GW event",
-    "black-hole-candidate": "Black-hole candidate"
+    "black-hole-candidate": "Black-hole candidate",
+    "mass-upper-limit": "Upper limit only, no detection"
   })[value] || value;
+}
+
+/* An upper limit is not a weaker detection, it is the absence of one. The
+   census groups it with the candidates rather than with the measurements. */
+export function confidenceTier(record) {
+  return ["black-hole-candidate", "mass-upper-limit"].includes(record.status) ? "candidate" : "supported";
 }

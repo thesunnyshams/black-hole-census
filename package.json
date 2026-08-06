@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "serve": "python3 -B -m http.server 8322",
+    "serve": "node scripts/serve.mjs",
     "check": "node scripts/validate-data.mjs && node scripts/validate-guide.mjs",
     "verify": "npm run check && node scripts/check-syntax.mjs"
   },

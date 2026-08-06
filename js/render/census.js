@@ -1,11 +1,21 @@
-import { allMasses, formatDistanceShort } from "../physics.js";
+import { allMasses, confidenceTier, formatDistanceShort, isBlackHole, natureLabel } from "../physics.js";
 
 const COLORS = {
   "astrometry-radial-velocity": "#79af92",
   "x-ray-binary-dynamics": "#d4a45f",
   "stellar-orbits-eht": "#e1bd75",
-  "gravitational-waves": "#9b86ad"
+  "gravitational-waves": "#9b86ad",
+  "galaxy-centre-dynamics": "#7ba4c9",
+  "megamaser-dynamics": "#5fb3ac",
+  "reverberation-mapping": "#c98b90",
+  "cluster-dynamics": "#bcb583"
 };
+
+/* Only black holes belong on a black-hole census. A merger's neutron star still
+   appears in the exhibit and in the data table, but not as a point here. */
+function plottableMasses(record) {
+  return allMasses(record).filter(item => isBlackHole(item.nature) && Number.isFinite(item.measurement?.value));
+}
 
 export function createCensus(dom, records, onSelect) {
   const ctx = dom.canvas.getContext("2d");
@@ -25,9 +35,10 @@ export function createCensus(dom, records, onSelect) {
     if (!dom.tableBody) return;
     dom.tableBody.innerHTML = visibleRecords.flatMap(record => allMasses(record).map(item => {
       const mass = item.measurement?.display || `${item.measurement?.value ?? "Not published"} M☉`;
+      const role = isBlackHole(item.nature) ? item.label : `${item.label} (${natureLabel(item.nature)})`;
       return `<tr>
         <th scope="row">${escapeHtml(record.name)}</th>
-        <td>${escapeHtml(item.label)}</td>
+        <td>${escapeHtml(role)}</td>
         <td>${escapeHtml(mass)}</td>
         <td>${escapeHtml(formatDistanceShort(record))}</td>
         <td><button type="button" data-census-record="${escapeHtml(record.id)}" aria-label="Open ${escapeHtml(record.name)} exhibit">Open</button></td>
@@ -37,7 +48,7 @@ export function createCensus(dom, records, onSelect) {
 
   const PAD = { l: 60, r: 25, t: 230, b: 68 };
   const mobilePad = { l: 50, r: 16, t: 270, b: 72 };
-  const massValues = records.flatMap(record => allMasses(record).map(item => item.measurement?.value)).filter(Number.isFinite);
+  const massValues = records.flatMap(record => plottableMasses(record).map(item => item.measurement.value));
   const distanceValues = records.map(record => record.distanceLy?.value).filter(Number.isFinite);
   const x0 = Math.log10(Math.min(...massValues) * .7);
   const x1 = Math.log10(Math.max(...massValues) * 1.8);
@@ -60,8 +71,7 @@ export function createCensus(dom, records, onSelect) {
     return records.filter(record => {
       const methodMatch = filters.method === "all" || record.detectionMethod === filters.method;
       const populationMatch = filters.population === "all" || record.population === filters.population;
-      const confidenceMatch = filters.confidence === "all"
-        || (filters.confidence === "candidate" ? record.status === "black-hole-candidate" : record.status !== "black-hole-candidate");
+      const confidenceMatch = filters.confidence === "all" || confidenceTier(record) === filters.confidence;
       return methodMatch && populationMatch && confidenceMatch;
     });
   }
@@ -95,14 +105,19 @@ export function createCensus(dom, records, onSelect) {
     ctx.fillStyle = "rgba(9, 9, 7, 0.94)";
     ctx.fillRect(0, 0, cssW, cssH);
     const p = pad(), w = plotW(), h = plotH();
-    const massTicks = [1, 3, 10, 30, 100, 1000, 1e4, 1e5, 1e6, 1e7];
+    /* The mass axis now runs from a few solar masses to tens of billions, so it
+       is one gridline per decade. Narrow viewports keep every line but label
+       only every other one, which is the only way the labels stay readable. */
+    const massTicks = [1, 10, 100, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10];
     const distanceTicks = [1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10];
+    const sparseLabels = w < 520;
     ctx.font = "11px Avenir Next, sans-serif"; ctx.fillStyle = "rgba(207,196,177,.62)";
     ctx.textAlign = "center";
-    for (const tick of massTicks) {
+    for (const [index, tick] of massTicks.entries()) {
       if (Math.log10(tick) < x0 || Math.log10(tick) > x1) continue;
       const x = sx(tick); line(x, p.t, x, p.t + h, "rgba(205,188,159,.075)");
-      const label = tick >= 1e6 ? `${tick / 1e6}m` : tick >= 1e3 ? `${tick / 1e3}k` : String(tick);
+      if (sparseLabels && index % 2 === 1) continue;
+      const label = tick >= 1e9 ? `${tick / 1e9}b` : tick >= 1e6 ? `${tick / 1e6}m` : tick >= 1e3 ? `${tick / 1e3}k` : String(tick);
       ctx.fillText(label, x, p.t + h + 20);
     }
     ctx.textAlign = "right";
@@ -120,7 +135,8 @@ export function createCensus(dom, records, onSelect) {
     for (const record of visibleRecords) {
       const distance = record.distanceLy?.value;
       if (!Number.isFinite(distance)) continue;
-      const masses = allMasses(record);
+      const masses = plottableMasses(record);
+      if (!masses.length) continue;
       const color = COLORS[record.detectionMethod] || "#b7ad9d";
       const y = sy(distance);
       const positions = masses.map(item => ({ item, x: sx(item.measurement.value) }));
@@ -194,17 +210,24 @@ export function createCensus(dom, records, onSelect) {
     "astrometry-radial-velocity": "Stellar motion",
     "x-ray-binary-dynamics": "X-ray binaries",
     "stellar-orbits-eht": "Galactic center",
-    "gravitational-waves": "Gravitational waves"
+    "gravitational-waves": "Gravitational waves",
+    "galaxy-centre-dynamics": "Galaxy-centre dynamics",
+    "megamaser-dynamics": "Megamaser disks",
+    "reverberation-mapping": "Reverberation mapping",
+    "cluster-dynamics": "Star clusters"
   };
   dom.filters.innerHTML = `
     <fieldset class="method-filters"><legend>Evidence</legend>
-      ${["all", ...methods].map(method => `<button type="button" data-filter="${method}" class="${method === "all" ? "active" : ""}" aria-pressed="${method === "all"}">${labels[method] || method}</button>`).join("")}
+      <div class="method-scroll">
+        ${["all", ...methods].map(method => `<button type="button" data-filter="${method}" class="${method === "all" ? "active" : ""}" aria-pressed="${method === "all"}">${labels[method] || method}</button>`).join("")}
+      </div>
     </fieldset>
     <label>Population
       <select data-filter-select="population">
         <option value="all">All types</option>
         <option value="dormant">Dormant</option>
         <option value="x-ray-binary">X-ray binary</option>
+        <option value="intermediate-mass">Intermediate-mass</option>
         <option value="supermassive">Supermassive</option>
         <option value="gravitational-wave">Merger event</option>
       </select>
@@ -213,7 +236,7 @@ export function createCensus(dom, records, onSelect) {
       <select data-filter-select="confidence">
         <option value="all">All records</option>
         <option value="supported">Confirmed / supported</option>
-        <option value="candidate">Candidate</option>
+        <option value="candidate">Candidate / upper limit</option>
       </select>
     </label>`;
   dom.filters.addEventListener("click", event => {

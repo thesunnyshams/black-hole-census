@@ -5,7 +5,11 @@ const METHOD_COLORS = {
   "astrometry-radial-velocity": "oklch(68% 0.075 151)",
   "x-ray-binary-dynamics": "oklch(68% 0.115 71)",
   "stellar-orbits-eht": "oklch(78% 0.105 78)",
-  "gravitational-waves": "oklch(64% 0.075 303)"
+  "gravitational-waves": "oklch(64% 0.075 303)",
+  "galaxy-centre-dynamics": "oklch(70% 0.075 250)",
+  "megamaser-dynamics": "oklch(70% 0.075 190)",
+  "reverberation-mapping": "oklch(68% 0.065 20)",
+  "cluster-dynamics": "oklch(74% 0.055 105)"
 };
 
 export function createCatalog(dom, onSelect) {

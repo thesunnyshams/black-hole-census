@@ -5,29 +5,47 @@
 import { displayMass, formatRadius, populationLabel, schwarzschildRadius } from "../physics.js";
 import { num } from "../util.js";
 
-/* Plain-language account of each detection route, keyed on population so that a
-   record with an unusual detectionMethod string still resolves to something true. */
+/* Plain-language account of each detection route, keyed on the method rather
+   than the population: two supermassive black holes in the same population can
+   have been found in completely different ways, and saying otherwise would be
+   the one thing this exhibit cannot afford to get wrong. */
 const EVIDENCE_STORY = {
-  dormant: {
+  "astrometry-radial-velocity": {
     short: "watching a companion star wobble",
     long: "The black hole emits nothing. Its presence is inferred from a visible companion star that orbits an unseen mass: astrometry tracks the star's position on the sky, spectroscopy measures its velocity toward and away from us, and the orbit that fits both requires more mass than any non-collapsed object could hold."
   },
-  "x-ray-binary": {
+  "x-ray-binary-dynamics": {
     short: "X-rays from gas falling inward",
     long: "Gas pulled from a companion star spirals inward, heats to millions of degrees, and radiates X-rays before it crosses the horizon. The X-rays locate the system; the companion's orbital motion is what actually weighs the compact object."
   },
-  supermassive: {
+  "stellar-orbits-eht": {
     short: "tracking stars that orbit the galactic center",
     long: "Individual stars are tracked for decades as they sweep around an invisible focus. Their orbits are Keplerian, so the enclosed mass follows directly from the orbital period and size. Horizon-scale radio interferometry independently images the shadow cast on surrounding emission."
   },
-  "gravitational-wave": {
-    short: "a spacetime ripple from two black holes merging",
-    long: "No light is involved. Two black holes spiral together and radiate gravitational waves that stretch and squeeze the detector arms by a fraction of a proton's width. Matching the recorded waveform against relativity's predictions recovers the two masses, the remnant, and the distance."
+  "gravitational-waves": {
+    short: "a spacetime ripple from a merger",
+    long: "No light is involved. Two compact objects spiral together and radiate gravitational waves that stretch and squeeze the detector arms by a fraction of a proton's width. Matching the recorded waveform against relativity's predictions recovers both masses, the remnant, and the distance."
+  },
+  "galaxy-centre-dynamics": {
+    short: "stars and gas moving too fast near a galaxy's nucleus",
+    long: "The centre of the galaxy is observed spectroscopically, and the stars or gas there are found to move faster than the visible matter can account for. A dynamical model is fitted to those motions, and it needs a compact central mass to work. The black hole itself is never seen; what is measured is the mass it forces everything nearby to orbit."
+  },
+  "megamaser-dynamics": {
+    short: "water masers tracing a disk around the nucleus",
+    long: "Clouds of water vapour in the nucleus amplify microwave radiation into narrow, bright maser lines. Radio interferometry resolves individual maser spots, and their positions and velocities fall on a Keplerian rotation curve within a fraction of a parsec of the centre. It is the closest thing to weighing a supermassive black hole with a ruler."
+  },
+  "reverberation-mapping": {
+    short: "an echo delayed by the light-travel time",
+    long: "The continuum from the accretion disk varies, and the broad emission lines follow it days to weeks later. That lag is a light-travel time, so it gives the radius of the gas responding. Combining the radius with the width of the lines gives a virial mass, which depends on a calibration factor whose value is still argued over."
+  },
+  "cluster-dynamics": {
+    short: "stellar motions at the centre of a star cluster",
+    long: "Velocities of individual stars are measured toward the crowded centre of a globular cluster and compared with dynamical models. A rise in velocity near the centre can mean a central black hole, but it can also come from a dense group of stellar remnants or from the shape of the stellar orbits, and different models of the same cluster have reached opposite conclusions."
   }
 };
 
 function evidence(record) {
-  return EVIDENCE_STORY[record.population] || {
+  return EVIDENCE_STORY[record.detectionMethod] || {
     short: record.detectionLabel?.toLowerCase() || "indirect evidence",
     long: record.evidenceSummary || "The catalog does not record a detection narrative for this exhibit."
   };
@@ -103,7 +121,7 @@ function compareResponse(record, comparison, level) {
     ? `${record.name} sits ${num(da, 0)} light-years away; ${comparison.name} sits ${num(db, 0)} light-years away. The more distant is about ${ratioPhrase(Math.max(da, db), Math.min(da, db))} as far from Earth.`
     : `One of these exhibits has no defensible published distance, which is why it stays in the catalog but off the distance axis of the census.`;
 
-  const sameMethod = record.population === comparison.population;
+  const sameMethod = record.detectionMethod === comparison.detectionMethod;
   const methodLine = sameMethod
     ? `Both were found the same way — ${evidence(record).short} — so their measurements carry similar strengths and similar blind spots.`
     : `They were found by completely different routes: ${record.name} through ${evidence(record).short}, ${comparison.name} through ${evidence(comparison).short}. That is why a single catalog of black holes is never a fair sample of the population.`;
@@ -130,20 +148,36 @@ function compareResponse(record, comparison, level) {
 
 /* ---------- Quiz me ---------- */
 
-const QUIZ_ORDER = ["dormant", "x-ray-binary", "supermassive", "gravitational-wave"];
-
 const QUIZ_OPTION_TEXT = {
-  dormant: "A visible star orbiting an unseen mass",
-  "x-ray-binary": "X-rays from gas heated as it falls inward",
-  supermassive: "Stellar orbits and a horizon-scale radio image",
-  "gravitational-wave": "A gravitational-wave chirp from a merger"
+  "astrometry-radial-velocity": "A visible star orbiting an unseen mass",
+  "x-ray-binary-dynamics": "X-rays from gas heated as it falls inward",
+  "stellar-orbits-eht": "Stellar orbits and a horizon-scale radio image",
+  "gravitational-waves": "A gravitational-wave chirp from a merger",
+  "galaxy-centre-dynamics": "Stars or gas orbiting a galaxy's nucleus",
+  "megamaser-dynamics": "Maser spots tracing a disk around the nucleus",
+  "reverberation-mapping": "An emission line echoing a flare days later",
+  "cluster-dynamics": "Stellar motions at the centre of a star cluster"
 };
 
+const QUIZ_KEYS = Object.keys(QUIZ_OPTION_TEXT);
+
+/* Eight detection routes, four buttons. The three wrong answers are drawn from
+   the record's own id so that an exhibit always asks the same question, and the
+   correct one is not always in the same slot. */
+function quizKeys(record, answer) {
+  const seed = Array.from(record.id || "x").reduce((total, character) => total + character.charCodeAt(0), 0);
+  const others = QUIZ_KEYS.filter(key => key !== answer);
+  const distractors = [0, 1, 2].map(offset => others[(seed + offset) % others.length]);
+  const keys = [...distractors];
+  keys.splice(seed % (keys.length + 1), 0, answer);
+  return keys;
+}
+
 function quizResponse(record, level) {
-  const answer = QUIZ_ORDER.includes(record.population) ? record.population : null;
+  const answer = QUIZ_OPTION_TEXT[record.detectionMethod] ? record.detectionMethod : null;
   if (!answer) return `<p>This exhibit does not carry a detection category that supports a knowledge check.</p>`;
 
-  const options = QUIZ_ORDER.map(key =>
+  const options = quizKeys(record, answer).map(key =>
     `<button type="button" class="quiz-option" data-quiz-key="${key}">${QUIZ_OPTION_TEXT[key]}</button>`
   ).join("");
 

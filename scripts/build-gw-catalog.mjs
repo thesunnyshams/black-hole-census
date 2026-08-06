@@ -15,7 +15,12 @@ import path from "node:path";
 
 const CATALOG_URL = "https://gwosc.org/eventapi/json/GWTC/";
 const LY_PER_MPC = 3.26156e6;
-const MIN_SECONDARY_MASS = 3.0; // below this the lighter object may be a neutron star
+/* Nothing lighter than 3 M☉ has ever been shown to be a black hole, and no
+   neutron star has ever been securely measured above about 2.5 M☉. Between
+   those two numbers is a real gap in what anyone can claim from mass alone, so
+   a component landing there is recorded as unidentified rather than assigned. */
+const BLACK_HOLE_BOUNDARY = 3.0;
+const NEUTRON_STAR_CEILING = 2.5;
 const MIN_P_ASTRO = 0.5;
 const EXCLUDE = new Set(["GW150914"]); // deeply reviewed in blackholes.json
 
@@ -56,6 +61,29 @@ function measurement(value, lower, upper, display, method) {
 
 const WAVEFORM = "Gravitational-wave waveform parameter estimation";
 
+/* GWOSC publishes masses, not identifications. What a component is gets decided
+   here, from where its 90% credible interval sits relative to the boundary. */
+function nature(value, lower, upper) {
+  if (value + lower > BLACK_HOLE_BOUNDARY) return "confirmed-black-hole";
+  if (value + upper < NEUTRON_STAR_CEILING) return "neutron-star";
+  return "uncertain-compact-object";
+}
+
+const MIXED_EVIDENCE = {
+  "neutron-star": "The detector network measured a gravitational-wave signal from a black hole merging with a much lighter companion. The lighter body's mass sits firmly in the neutron-star range, so this exhibit holds one black hole, one neutron star, and the black hole they left behind.",
+  "uncertain-compact-object": "The detector network measured a gravitational-wave signal from a black hole merging with a much lighter companion whose mass falls in the gap where neutron stars end and black holes begin. Gravitational waves measure mass, not composition, so what the lighter body was remains open."
+};
+
+const MIXED_UNCERTAINTY = {
+  "neutron-star": "Masses and luminosity distance are source-frame waveform-model estimates with asymmetric 90% credible intervals from GWOSC. No matter was seen in this merger: the lighter component is identified as a neutron star from its mass alone.",
+  "uncertain-compact-object": "Masses and luminosity distance are source-frame waveform-model estimates with asymmetric 90% credible intervals from GWOSC. The lighter component's interval crosses the boundary between the heaviest known neutron stars and the lightest known black holes, and this census does not resolve that either way; it is left out of the black-hole count."
+};
+
+const MIXED_MATTERS = {
+  "neutron-star": "Mixed pairs are rare, and each one tests whether black holes swallow neutron stars whole or tear them apart first, which decides whether such a merger can ever be seen in light as well.",
+  "uncertain-compact-object": "It falls in the mass gap between neutron stars and black holes, the range that stellar-collapse models struggled to fill, which makes it one of the most argued-over objects in the catalog."
+};
+
 function toRecord(event) {
   const name = event.commonName;
   const version = event.version;
@@ -78,9 +106,16 @@ function toRecord(event) {
 
   const component = (role, value, lower, upper) => ({
     role,
-    nature: "confirmed-black-hole",
+    nature: nature(value, lower, upper),
     massSolar: withSource(measurement(value, lower, upper, massDisplay(value, lower, upper), WAVEFORM))
   });
+
+  const components = [
+    component("primary", event.mass_1_source, event.mass_1_source_lower, event.mass_1_source_upper),
+    component("secondary", event.mass_2_source, event.mass_2_source_lower, event.mass_2_source_upper)
+  ];
+  const secondary = components[1].nature;
+  const mixed = secondary !== "confirmed-black-hole";
 
   const record = {
     id,
@@ -92,12 +127,9 @@ function toRecord(event) {
     detectionMethod: "gravitational-waves",
     detectionLabel: "Gravitational waves",
     distanceLy,
-    components: [
-      component("primary", event.mass_1_source, event.mass_1_source_lower, event.mass_1_source_upper),
-      component("secondary", event.mass_2_source, event.mass_2_source_lower, event.mass_2_source_upper)
-    ],
+    components,
     remnant: {
-      nature: "confirmed-black-hole",
+      nature: nature(event.final_mass_source, event.final_mass_source_lower, event.final_mass_source_upper),
       massSolar: withSource(measurement(
         event.final_mass_source, event.final_mass_source_lower, event.final_mass_source_upper,
         massDisplay(event.final_mass_source, event.final_mass_source_lower, event.final_mass_source_upper),
@@ -119,9 +151,15 @@ function toRecord(event) {
         },
     environment: { mode: "merger", companion: false, disk: false },
     reviewLevel: "catalog-thin",
-    uncertaintySummary: "Masses and luminosity distance are source-frame waveform-model estimates with asymmetric 90% credible intervals from GWOSC.",
-    evidenceSummary: "The detector network measured a gravitational-wave signal consistent with two black holes merging. The component and remnant properties are inferred jointly from waveform models.",
-    whyItMatters: "It is one event in the growing gravitational-wave population, revealing black holes that may never emit detectable light.",
+    uncertaintySummary: mixed
+      ? MIXED_UNCERTAINTY[secondary]
+      : "Masses and luminosity distance are source-frame waveform-model estimates with asymmetric 90% credible intervals from GWOSC.",
+    evidenceSummary: mixed
+      ? MIXED_EVIDENCE[secondary]
+      : "The detector network measured a gravitational-wave signal consistent with two black holes merging. The component and remnant properties are inferred jointly from waveform models.",
+    whyItMatters: mixed
+      ? MIXED_MATTERS[secondary]
+      : "It is one event in the growing gravitational-wave population, revealing black holes that may never emit detectable light.",
     sources: [
       { id, label: `GWOSC ${name}-v${version} default parameters`, url: `https://gwosc.org/api/v2/event-versions/${name}-v${version}` },
       { id: "gwosc-attribution", label: "GWOSC catalog attribution", url: "https://gwosc.org/acknowledgement/" }
@@ -138,8 +176,11 @@ function usable(event) {
     if (!Number.isFinite(event[field])) return false;
     if (!Number.isFinite(event[`${field}_lower`]) || !Number.isFinite(event[`${field}_upper`])) return false;
   }
-  // Require the secondary's 90% lower bound to clear the neutron-star boundary.
-  if (event.mass_2_source + event.mass_2_source_lower <= MIN_SECONDARY_MASS) return false;
+  /* At least one black hole has to be established for the event to belong in a
+     black-hole census, so the heavier body's 90% lower bound must clear the
+     boundary. The lighter one is allowed to be a neutron star or to straddle
+     it; toRecord() labels whichever it is. */
+  if (event.mass_1_source + event.mass_1_source_lower <= BLACK_HOLE_BOUNDARY) return false;
   // Keep only confident astrophysical detections when a probability is published.
   if (Number.isFinite(event.p_astro) && event.p_astro < MIN_P_ASTRO) return false;
   // The remnant must be lighter than the sum of the components (energy is radiated away).
@@ -179,14 +220,17 @@ for (const r of records) {
   ids.add(r.id);
 }
 
+const curatedCount = JSON.parse(fs.readFileSync(path.join(root, "data", "blackholes.json"), "utf8")).records.length;
+
 const out = {
   meta: {
     ...existing.meta,
     version: new Date().toISOString().slice(0, 10),
-    targetCount: records.length + 8,
-    curatedCount: 8,
-    blackcatCount: others.length,
+    targetCount: records.length + curatedCount,
+    curatedCount,
+    blackcatCount: records.filter(r => r.id.startsWith("blackcat-")).length,
     gwoscCount: gwRecords.length,
+    vdb16Count: records.filter(r => r.id.startsWith("vdb16-")).length,
     note: existing.meta.note
   },
   records

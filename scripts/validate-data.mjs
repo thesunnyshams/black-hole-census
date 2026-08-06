@@ -1,10 +1,14 @@
 import fs from "node:fs";
+import { blackHolesIn, isBlackHole } from "../js/physics.js";
 
 const curated = JSON.parse(fs.readFileSync("data/blackholes.json", "utf8")).records;
 const expandedPayload = JSON.parse(fs.readFileSync("data/expanded-records.json", "utf8"));
 const all = [...curated, ...expandedPayload.records];
 const issues = [];
 const allowedSpinAssessments = new Set(["measured", "model-dependent", "contested", "weakly-constrained", "limit", "unknown"]);
+const allowedPopulations = new Set(["dormant", "x-ray-binary", "intermediate-mass", "supermassive", "gravitational-wave"]);
+const allowedStatuses = new Set(["confirmed-black-hole", "strongly-supported-black-hole", "confirmed-event", "black-hole-candidate", "mass-upper-limit"]);
+const allowedNatures = new Set(["confirmed-black-hole", "neutron-star", "uncertain-compact-object"]);
 
 function validateSourceRefs(value, record, sourceIds, path = "record") {
   if (Array.isArray(value)) {
@@ -27,21 +31,33 @@ const MINIMUM_EXHIBITS = 100;
 if (all.length < MINIMUM_EXHIBITS) issues.push(`Expected at least ${MINIMUM_EXHIBITS} exhibits, found ${all.length}`);
 if (new Set(all.map(record => record.id)).size !== all.length) issues.push("Exhibit IDs are not unique");
 
-const expandedMergerCount = expandedPayload.records.filter(record => record.kind === "merger-event").length;
-const expandedBlackcatCount = expandedPayload.records.length - expandedMergerCount;
+/* Each supplemental source counts itself, so a rebuild of one catalog cannot
+   silently corrupt the reported size of another. */
+const sourceCounts = {
+  blackcatCount: expandedPayload.records.filter(record => record.id.startsWith("blackcat-")).length,
+  gwoscCount: expandedPayload.records.filter(record => record.kind === "merger-event").length,
+  vdb16Count: expandedPayload.records.filter(record => record.id.startsWith("vdb16-")).length
+};
 if (expandedPayload.meta.curatedCount !== curated.length) issues.push(`Metadata curated count ${expandedPayload.meta.curatedCount} does not match ${curated.length}`);
-if (expandedPayload.meta.blackcatCount !== expandedBlackcatCount) issues.push(`Metadata BlackCAT count ${expandedPayload.meta.blackcatCount} does not match ${expandedBlackcatCount}`);
-if (expandedPayload.meta.gwoscCount !== expandedMergerCount) issues.push(`Metadata GWOSC count ${expandedPayload.meta.gwoscCount} does not match ${expandedMergerCount}`);
+for (const [key, value] of Object.entries(sourceCounts)) {
+  if (expandedPayload.meta[key] !== value) issues.push(`Metadata ${key} ${expandedPayload.meta[key]} does not match ${value}`);
+}
+const countedRecords = curated.length + Object.values(sourceCounts).reduce((total, value) => total + value, 0);
+if (countedRecords !== all.length) issues.push(`${all.length - countedRecords} supplemental records belong to no known source catalog`);
 if (expandedPayload.meta.targetCount !== all.length) issues.push(`Metadata target count ${expandedPayload.meta.targetCount} does not match ${all.length}`);
 
 /* An exhibit is not a black hole: a merger holds two components plus the inferred
-   remnant. Both numbers are reported so copy elsewhere cannot conflate them. */
-const blackHoleCount = all.reduce((total, record) => total + (record.kind === "merger-event"
-  ? (record.components?.length || 0) + (record.remnant ? 1 : 0)
-  : 1), 0);
+   remnant, one of which may be a neutron star, and an upper-limit record holds
+   no black hole at all. Both numbers are reported so copy elsewhere cannot
+   conflate them. */
+const blackHoleCount = all.reduce((total, record) => total + blackHolesIn(record), 0);
+const upperLimitCount = all.filter(record => record.status === "mass-upper-limit").length;
 
 for (const record of all) {
   if (!record.sources?.length) issues.push(`${record.id}: missing source`);
+  if (!allowedPopulations.has(record.population)) issues.push(`${record.id}: unknown population ${record.population}`);
+  if (!allowedStatuses.has(record.status)) issues.push(`${record.id}: unknown status ${record.status}`);
+  if (record.status === "mass-upper-limit" && record.massSolar?.qualifier !== "upper-limit") issues.push(`${record.id}: upper-limit status without an upper-limit mass`);
   if (record.distanceLy?.value != null && (!Number.isFinite(record.distanceLy.value) || record.distanceLy.value <= 0)) issues.push(`${record.id}: distance must be positive for the logarithmic census`);
   if (record.distanceLy?.lower != null && (!Number.isFinite(record.distanceLy.lower) || record.distanceLy.lower <= 0 || record.distanceLy.value < record.distanceLy.lower)) issues.push(`${record.id}: invalid distance lower bound`);
   if (record.distanceLy?.upper != null && (!Number.isFinite(record.distanceLy.upper) || record.distanceLy.value > record.distanceLy.upper)) issues.push(`${record.id}: invalid distance upper bound`);
@@ -62,6 +78,11 @@ for (const record of all) {
   if (record.kind === "merger-event") {
     if (record.components?.length !== 2) issues.push(`${record.id}: merger must have exactly two components`);
     if (!record.remnant?.massSolar) issues.push(`${record.id}: merger remnant mass is missing`);
+    for (const nature of [...(record.components || []).map(component => component.nature), record.remnant?.nature]) {
+      if (!allowedNatures.has(nature)) issues.push(`${record.id}: unknown component nature ${nature}`);
+    }
+    /* A merger belongs in this census only if it actually holds a black hole. */
+    if (!isBlackHole(record.components?.[0]?.nature)) issues.push(`${record.id}: merger primary is not a black hole`);
     const primary = record.components?.[0]?.massSolar?.value;
     const secondary = record.components?.[1]?.massSolar?.value;
     const remnant = record.remnant?.massSolar?.value;
@@ -84,4 +105,4 @@ if (issues.length) {
   console.error(issues.join("\n"));
   process.exit(1);
 }
-console.log(`Validated ${all.length} sourced, radius-capable exhibits describing ${blackHoleCount} individual black holes (${expandedPayload.meta.blackcatCount} BlackCAT + ${expandedPayload.meta.gwoscCount} GWOSC supplemental records).`);
+console.log(`Validated ${all.length} sourced, radius-capable exhibits describing ${blackHoleCount} individual black holes and ${upperLimitCount} published upper limits (${curated.length} curated + ${sourceCounts.blackcatCount} BlackCAT + ${sourceCounts.gwoscCount} GWOSC + ${sourceCounts.vdb16Count} van den Bosch).`);

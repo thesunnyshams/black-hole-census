@@ -47,19 +47,21 @@ State lives in module-scope variables in `main.js`. Rendering is direct DOM mani
 
 ## Where the data comes from
 
-The catalog is 304 exhibits describing 846 individual black holes, assembled from three tiers with different levels of review. The two counts differ because a gravitational-wave merger is one exhibit holding two components plus the inferred remnant.
+The catalog is 598 exhibits describing 1,076 individual black holes, plus 69 published upper limits on black holes nobody has detected. It is assembled from four tiers with different levels of review. The counts differ because a gravitational-wave merger is one exhibit holding two components plus the inferred remnant, because a merger's lighter component is sometimes a neutron star, and because an upper limit is the absence of a detection rather than a weak one.
 
 **8 featured records** (`data/blackholes.json`) are hand-curated from primary literature and carry a `Deeply reviewed` badge. Each measurement links to the paper it came from. These include Sagittarius A\* (GRAVITY Collaboration 2022), Cygnus X-1 (Miller-Jones et al. 2021), GW150914 (GWTC-1 parameters), the three Gaia dormant black holes, A0620-00, and V404 Cygni.
 
-**26 Galactic X-ray binaries and candidates** come from the [BlackCAT catalog](https://www.sc.eso.org/~jcorral/BlackCAT/) of black hole X-ray transients (Corral-Santana et al. 2016, *A&A* 587, A61), filtered to records carrying usable dynamical mass information.
+**26 Galactic X-ray binaries and candidates** come from the [BlackCAT catalog](https://www.sc.eso.org/~jcorral/BlackCAT/) of black hole X-ray transients (Corral-Santana et al. 2016, *A&A* 587, A61), filtered to records carrying usable dynamical mass information. That filter is what caps the tier: of BlackCAT's 73 objects, only 28 publish a mass at all.
 
-**270 gravitational-wave events** come from the [Gravitational Wave Open Science Center](https://gwosc.org/) cumulative event API, spanning GWTC-1 through GWTC-5.0. Masses are read from the `mass_1_source`, `mass_2_source`, and `final_mass_source` fields, which are source-frame rather than detector-frame values, and GWOSC's `_lower`/`_upper` fields are signed offsets from the median rather than absolute bounds.
+**275 gravitational-wave events** come from the [Gravitational Wave Open Science Center](https://gwosc.org/) cumulative event API, spanning GWTC-1 through GWTC-5.0. Masses are read from the `mass_1_source`, `mass_2_source`, and `final_mass_source` fields, which are source-frame rather than detector-frame values, and GWOSC's `_lower`/`_upper` fields are signed offsets from the median rather than absolute bounds.
 
-`scripts/build-gw-catalog.mjs` rebuilds this tier. It admits an event only when all four required measurements carry intervals, the lighter component's 90% lower bound is above 3 M☉, any published astrophysical probability is at least 0.5, the remnant is lighter than the sum of its components, and the primary is the heavier body. It keeps the highest published version of each event and sorts nearest-first.
+`scripts/build-gw-catalog.mjs` rebuilds this tier. It admits an event only when all four required measurements carry intervals, the *heavier* component's 90% lower bound clears 3 M☉, any published astrophysical probability is at least 0.5, the remnant is lighter than the sum of its components, and the primary is the heavier body. The lighter component may be a neutron star: components are typed from where their 90% interval falls, as a black hole above 3 M☉, a neutron star below 2.5 M☉, and explicitly unidentified in between. Five events in the catalog are mixed pairs, and their non-black-hole component is excluded from the count, from the census chart, and from the derived-radius rows. The remaining ~110 GWOSC event versions carry no parameter estimation at all and cannot be shown.
 
-Both supplemental sets are marked `reviewLevel: "catalog-thin"` and display a `Catalog snapshot` badge, so the interface never presents them as equal in review depth to the featured eight.
+**289 galaxy-centre and star-cluster records** come from van den Bosch (2016), *ApJ* 831, 134, read from [VizieR catalog J/ApJ/831/134](https://vizier.cds.unistra.fr/viz-bin/VizieR-3?-source=J/ApJ/831/134). This is the tier that gives the census its supermassive range, from about 10⁴ to 2×10¹⁰ M☉. Masses there are logarithmic with asymmetric dex uncertainties, and non-detections are encoded rather than flagged: when the lower uncertainty reaches log M = 0, the row is an upper limit and the number worth showing is `log + E`. `scripts/build-smbh-catalog.mjs` converts those into `upper-limit` measurements with a `mass-upper-limit` status, splits the tier by measurement method (stellar and gas dynamics, megamaser disks, reverberation mapping, star-cluster dynamics), and carries each row's original references through as ADS links. The 15 globular-cluster claims are included at the same status the literature gives them: contested, and mostly ceilings.
 
-`pipeline/build_expanded_catalog.py` is the assembler. It runs at build time, not at page load, and its output is committed. Re-running it requires network access to both upstream sources.
+All three supplemental sets are marked `reviewLevel: "catalog-thin"` and display a `Catalog snapshot` badge, so the interface never presents them as equal in review depth to the featured eight.
+
+The two rebuild scripts each own one tier of `data/expanded-records.json` and leave the others untouched, so either can run alone. `pipeline/build_expanded_catalog.py` is the original assembler that produced the BlackCAT tier. All of them run at build time, not at page load, and their output is committed. Re-running any of them requires network access to the upstream source.
 
 **This is a teaching snapshot, not a canonical catalog and not a representative sample.** Different detection methods have wildly different selection effects, so the distribution of objects here reflects how astronomers look, not what actually exists.
 
@@ -107,9 +109,11 @@ Every exhibit also derives a scale analogy (light-crossing time, AU, Sun diamete
 
 `js/ui/guide.js` produces three responses (explain the detection, compare it, quiz me) at three learning levels. It is template composition, not generation: every sentence is assembled from fields already displayed and sourced elsewhere in the interface, so it structurally cannot invent a number, a citation, or a classification.
 
-The comparison computes real mass ratios, radius ratios, and distance ratios from the records. The quiz derives its correct answer from the record's own detection category rather than a stored answer key, and marks results with glyphs as well as color.
+The comparison computes real mass ratios, radius ratios, and distance ratios from the records. The quiz derives its correct answer from the record's own detection method rather than a stored answer key, and marks results with glyphs as well as color. There are eight detection methods and four buttons, so the three wrong answers are drawn deterministically from the record's id: the same exhibit always asks the same question, and the right answer is not always in the same slot.
 
-`scripts/validate-guide.mjs` exercises every combination (each record x 3 tasks x 3 levels, currently 2,736) on every `npm run verify`.
+Every narrative is keyed on the detection method rather than the population. Two supermassive black holes in the same population can have been found in completely different ways, and telling a reverberation-mapped quasar that it was found by tracking individual stellar orbits is the one kind of error this section cannot afford.
+
+`scripts/validate-guide.mjs` exercises every combination (each record x 3 tasks x 3 levels, currently 5,382) on every `npm run verify`.
 
 ## Verification
 

@@ -1,4 +1,4 @@
-import { allMasses, displayMass, formatRadius, populationLabel, radiusFact, schwarzschildRadius, statusLabel } from "../physics.js";
+import { allMasses, displayMass, formatRadius, isBlackHole, natureLabel, populationLabel, radiusFact, schwarzschildRadius, statusLabel } from "../physics.js";
 
 function originLabel(origin) {
   return ({
@@ -62,8 +62,10 @@ export function renderDetail(record, dom) {
   const measurements = [];
   if (record.kind === "merger-event") {
     for (const item of allMasses(record)) {
-      measurements.push(measurementRow(`${item.label} mass`, item.measurement, record));
-      measurements.push(radiusRow(`${item.label} rₛ`, item.measurement));
+      const blackHole = isBlackHole(item.nature);
+      measurements.push(measurementRow(`${item.label} mass${blackHole ? "" : ` · ${natureLabel(item.nature)}`}`, item.measurement, record));
+      /* A comparison radius is only meaningful for a body that collapsed. */
+      if (blackHole) measurements.push(radiusRow(`${item.label} rₛ`, item.measurement));
     }
   } else {
     measurements.push(measurementRow("Mass", record.massSolar, record));

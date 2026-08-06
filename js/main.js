@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { loadCensus } from "./data.js";
+import { blackHolesIn } from "./physics.js";
 import { createStarfield } from "./render/starfield.js";
 import { createBlackHoleRenderer } from "./render/blackhole.js";
 import { createCensus } from "./render/census.js";
@@ -15,6 +16,7 @@ const dom = {
   intro: $("intro"), startLesson: $("start-lesson"), exploreCensus: $("explore-census"), exploreObject: $("explore-object"),
   catalog: $("catalog"), openCatalog: $("open-catalog"), list: $("object-list"), search: $("search"),
   resultCount: $("result-count"), recordCount: $("record-count"), sort: $("sort-toggle"),
+  introExhibitCount: $("intro-exhibit-count"), introBlackHoleCount: $("intro-black-hole-count"),
   details: $("detail-panel"), openDetailsMobile: $("open-details"), detailsTrigger: $("details-trigger"), closeDetails: $("close-details"),
   scrim: $("scrim"), modes: $("modes"), loading: $("loading"), loadingStatus: $("loading-status"),
   hero: $("hero-label"), heroKind: $("object-kind"), heroTitle: $("object-title"), heroSubtitle: $("object-subtitle"),
@@ -358,6 +360,10 @@ async function boot() {
     const payload = await loadCensus();
     records = payload.records;
     dom.recordCount.textContent = records.length;
+    /* The catalog is rebuilt by scripts, so the headline numbers are counted
+       from it rather than written into the page. */
+    dom.introExhibitCount.textContent = records.length.toLocaleString("en-US");
+    dom.introBlackHoleCount.textContent = records.reduce((total, record) => total + blackHolesIn(record), 0).toLocaleString("en-US");
     catalogController = createCatalog({ list: dom.list, search: dom.search, count: dom.resultCount, sort: dom.sort }, selectRecord);
     catalogController.setRecords(records);
     world = startWorld();
