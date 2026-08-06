@@ -8,6 +8,7 @@ import { createCensus } from "./render/census.js";
 import { createCatalog } from "./ui/list.js";
 import { renderDetail, renderHero } from "./ui/detail.js";
 import { createLesson } from "./ui/lesson.js";
+import { createScale } from "./ui/scale.js";
 import { renderGuide } from "./ui/guide.js";
 
 const $ = id => document.getElementById(id);
@@ -24,6 +25,9 @@ const dom = {
   radiusStory: $("radius-story"), evidence: $("evidence-summary"), matters: $("why-matters"), sources: $("source-links"),
   renderNote: $("render-note"), renderNoteToggle: $("render-note-toggle"),
   censusOverlay: $("census-overlay"), censusCoverage: $("census-coverage"), censusTableBody: $("census-table-body"), filters: $("filter-row"), lesson: $("lesson"),
+  scale: $("scale"), scalePresets: $("scale-presets"), scaleAmount: $("scale-amount"), scaleUnit: $("scale-unit"),
+  scaleSlider: $("scale-slider"), scaleHeadline: $("scale-headline"), scaleFigure: $("scale-figure"),
+  scaleFacts: $("scale-facts"), scaleBridge: $("scale-bridge"),
   learnTopics: $("learn-topics"), lessonStatus: $("lesson-status"), lessonSources: $("lesson-sources"),
   lessonProgress: $("lesson-progress"), lessonStepLabel: $("lesson-step-label"), lessonTitle: $("lesson-title"),
   lessonCopy: $("lesson-copy"), lessonExample: $("lesson-example"), lessonBack: $("lesson-back"), lessonNext: $("lesson-next"),
@@ -230,17 +234,19 @@ function setMode(next) {
   });
   const censusOn = next === "census";
   const lessonOn = next === "lesson";
+  const scaleOn = next === "scale";
   const objectOn = next === "object";
   dom.stage.classList.toggle("census-mode", censusOn);
-  dom.stage.classList.toggle("lesson-mode", lessonOn);
+  dom.stage.classList.toggle("lesson-mode", lessonOn || scaleOn);
   dom.censusCanvas.classList.toggle("on", censusOn);
   dom.censusOverlay.classList.toggle("on", censusOn);
   dom.lesson.classList.toggle("on", lessonOn);
+  dom.scale.classList.toggle("on", scaleOn);
   dom.hero.classList.toggle("hidden", !objectOn);
   dom.renderNote.style.display = objectOn ? "block" : "none";
   dom.detailsTrigger.style.display = objectOn ? "flex" : "none";
 
-  for (const [element, active] of [[dom.hero, objectOn], [dom.censusOverlay, censusOn], [dom.lesson, lessonOn]]) {
+  for (const [element, active] of [[dom.hero, objectOn], [dom.censusOverlay, censusOn], [dom.lesson, lessonOn], [dom.scale, scaleOn]]) {
     element.setAttribute("aria-hidden", String(!active));
     element.inert = !active;
     if (active) element.removeAttribute("inert"); else element.setAttribute("inert", "");
@@ -251,7 +257,7 @@ function setMode(next) {
   dom.detailsTrigger.inert = !objectOn;
   world?.exhibit.setVisible(objectOn);
   if (censusOn) censusController?.activate(); else censusController?.deactivate();
-  if (lessonOn) closeDetails({ restoreFocus: false });
+  if (lessonOn || scaleOn) closeDetails({ restoreFocus: false });
 }
 
 function leaveIntro(nextMode) {
@@ -284,6 +290,13 @@ dom.modes.addEventListener("keydown", event => {
       : (index + (event.key === "ArrowRight" ? 1 : -1) + buttons.length) % buttons.length;
   const next = buttons[nextIndex];
   setMode(next.dataset.mode); next.focus();
+});
+
+const scaleController = createScale({
+  presets: dom.scalePresets, amount: dom.scaleAmount, unit: dom.scaleUnit, slider: dom.scaleSlider,
+  headline: dom.scaleHeadline, figure: dom.scaleFigure, facts: dom.scaleFacts, bridge: dom.scaleBridge
+}, {
+  onSelectRecord: record => { setMode("object"); selectRecord(record, { openDetails: true }); }
 });
 
 const lessonController = createLesson({
@@ -366,6 +379,7 @@ async function boot() {
     dom.introBlackHoleCount.textContent = records.reduce((total, record) => total + blackHolesIn(record), 0).toLocaleString("en-US");
     catalogController = createCatalog({ list: dom.list, search: dom.search, count: dom.resultCount, sort: dom.sort }, selectRecord);
     catalogController.setRecords(records);
+    scaleController.setRecords(records);
     world = startWorld();
     censusController = createCensus({ canvas: dom.censusCanvas, tooltip: dom.censusTip, filters: dom.filters, coverage: dom.censusCoverage, tableBody: dom.censusTableBody, overlay: dom.censusOverlay }, records, record => selectRecord(record, { openDetails: true }));
     const initial = records.find(record => record.featuredRole === "milky-way-center") || records[0];

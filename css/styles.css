@@ -329,6 +329,53 @@ a { color: var(--gold-300); }
 .lesson-controls button { min-height: 2.75rem; border: 1px solid var(--line-strong); background: transparent; padding: .6rem 1rem; cursor: pointer; }
 .lesson-controls button:last-child { background: var(--bone-100); color: var(--ink-950); }
 
+/* The size sandbox shares the lesson panel's shell: same inset, same surface,
+   same enter transition, so switching modes does not feel like a new site. */
+.scale {
+  position: absolute; z-index: 10; inset: 5.6rem 2rem 2rem; display: grid; grid-template-columns: minmax(16rem, 21rem) minmax(0, 1fr);
+  overflow: hidden; background: var(--surface-panel); border: 1px solid var(--line-strong); opacity: 0; visibility: hidden; transform: translateY(.8rem);
+  transition: opacity 260ms var(--ease-out), transform 420ms var(--ease-out), visibility 420ms;
+}
+.scale.on { opacity: 1; visibility: visible; transform: translateY(0); }
+.scale-controls { padding: 2rem 1.5rem; overflow-y: auto; border-right: 1px solid var(--line); background: oklch(12.5% .012 82 / .72); }
+.scale-controls h2 { margin: .6rem 0 .75rem; font-family: var(--font-display); font-size: 1.75rem; line-height: 1.02; font-weight: 400; }
+.scale-controls > p:not(.section-label) { margin: 0 0 1.5rem; color: var(--bone-400); font-size: .76rem; line-height: 1.6; }
+.scale-presets { display: flex; flex-wrap: wrap; gap: .35rem; margin: .6rem 0 1.6rem; }
+.scale-presets button { flex: 1 1 auto; min-height: 2.2rem; border: 1px solid var(--line); background: var(--ink-925); color: var(--bone-400); padding: .35rem .55rem; font-size: .66rem; cursor: pointer; transition: color 160ms var(--ease-out), background 160ms var(--ease-out); }
+.scale-presets button:hover { color: var(--bone-100); }
+.scale-presets button[aria-pressed="true"] { color: var(--ink-950); background: var(--bone-100); border-color: var(--bone-100); }
+.scale-input { display: grid; gap: .55rem; padding-top: 1.2rem; border-top: 1px solid var(--line); }
+.scale-input label { color: var(--bone-600); font-size: .58rem; letter-spacing: .1em; text-transform: uppercase; }
+.scale-input-row { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+.scale-input input[type="number"], .scale-input select { min-height: 2.4rem; width: 100%; border: 1px solid var(--line); background: var(--ink-925); color: var(--bone-100); padding: .4rem .55rem; font-family: var(--font-data); font-size: .74rem; }
+.scale-input input[type="range"] { width: 100%; accent-color: var(--gold-300); }
+.scale-input-note { margin: 0; color: var(--bone-600); font-size: .64rem; }
+.scale-caveat { margin: 1.7rem 0 0; padding-top: 1.1rem; border-top: 1px solid var(--line); color: var(--bone-600); font-size: .68rem; line-height: 1.6; }
+.scale-caveat .formula { color: var(--gold-300); font-family: var(--font-data); }
+
+.scale-readout { overflow-y: auto; padding: clamp(1.6rem, 3.5vw, 3rem); }
+.scale-headline .scale-value { margin: .3rem 0 .1rem; color: var(--gold-300); font-family: var(--font-display); font-size: clamp(2.4rem, 5vw, 4.4rem); line-height: 1; letter-spacing: -.03em; }
+.scale-headline .scale-compare { margin: 0; color: var(--bone-200); font-family: var(--font-display); font-size: 1.05rem; }
+.scale-figure { margin: 1.4rem 0 1.8rem; }
+.scale-figure svg { display: block; width: 100%; max-width: 34rem; height: auto; }
+.scale-figure .figure-label { fill: var(--bone-300); font-family: var(--font-body); font-size: 11px; }
+.scale-figure .figure-size { fill: var(--bone-600); font-family: var(--font-data); font-size: 10px; }
+.scale-facts { display: grid; gap: 0; max-width: 44rem; margin: 0; }
+.scale-fact { display: grid; grid-template-columns: minmax(7rem, .7fr) 1.6fr; gap: .8rem; padding: .8rem 0; border-top: 1px solid var(--line); }
+.scale-fact dt { color: var(--bone-400); font-size: .73rem; }
+.scale-fact dd { margin: 0; color: var(--bone-100); font-family: var(--font-data); font-size: .76rem; line-height: 1.5; }
+.scale-fact dd small { display: block; margin-top: .3rem; color: var(--bone-400); font-family: var(--font-body); font-size: .72rem; line-height: 1.55; }
+.scale-bridge { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem; max-width: 44rem; margin: 1.6rem 0 0; padding-top: 1.1rem; border-top: 1px solid var(--line); color: var(--bone-400); font-size: .74rem; }
+.scale-bridge button { border: 0; background: transparent; color: var(--gold-300); padding: 0; font-family: var(--font-display); font-size: 1rem; cursor: pointer; text-decoration: underline; text-underline-offset: .2em; }
+.scale-bridge small { color: var(--bone-600); font-family: var(--font-data); font-size: .68rem; }
+
+@media (max-width: 47.99rem) {
+  .scale { inset: 5.2rem .75rem .75rem; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); overflow-y: auto; }
+  .scale-controls { padding: 1.3rem 1.1rem; border-right: 0; border-bottom: 1px solid var(--line); }
+  .scale-readout { padding: 1.3rem 1.1rem; }
+  .scale-fact { grid-template-columns: minmax(0, 1fr); gap: .2rem; }
+}
+
 @media (min-width: 48rem) {
   .catalog { left: 0; right: auto; top: 0; bottom: 0; width: 20rem; height: 100dvh; border-radius: 0; border-top: 0; border-right: 1px solid var(--line); transform: translateX(0); visibility: visible; pointer-events: auto; }
   .sheet-handle, .mobile-bar { display: none; }

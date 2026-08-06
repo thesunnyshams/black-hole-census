@@ -6,6 +6,47 @@ export const EARTH_RADIUS_KM = 6371.0;
 export const SUN_RADIUS_KM = 695700;
 export const AU_KM = 149597870.7;
 
+/* SI constants, for the parts of the interface that work in kilograms rather
+   than solar masses. G and ħ are CODATA values; c and k_B are exact by
+   definition. The solar mass is derived from the IAU nominal GM☉ so that the
+   two routes to a horizon radius cannot disagree. */
+export const G = 6.67430e-11;
+export const C = 299792458;
+export const HBAR = 1.054571817e-34;
+export const K_B = 1.380649e-23;
+export const SOLAR_MASS_KG = 1.32712440018e20 / G;
+export const EARTH_MASS_KG = 5.9722e24;
+export const SECONDS_PER_YEAR = 31557600;
+
+/* Every quantity below is an exact consequence of the Schwarzschild solution
+   for a non-rotating, uncharged black hole. None of them is a measurement. */
+
+export function horizonRadius(massKg) {
+  return 2 * G * massKg / (C * C);
+}
+
+/* Mass over the volume inside the horizon. It falls as 1/M², which is why the
+   biggest black holes are the least dense things in this whole interface. */
+export function meanDensity(massKg) {
+  const radius = horizonRadius(massKg);
+  return massKg / ((4 / 3) * Math.PI * radius ** 3);
+}
+
+export function hawkingTemperature(massKg) {
+  return HBAR * C ** 3 / (8 * Math.PI * G * massKg * K_B);
+}
+
+export function evaporationYears(massKg) {
+  return 5120 * Math.PI * G ** 2 * massKg ** 3 / (HBAR * C ** 4) / SECONDS_PER_YEAR;
+}
+
+/* Difference in gravitational acceleration between your head and your feet at
+   the horizon, per metre of separation. This is what decides whether crossing
+   one would kill you, and it is smaller for bigger black holes. */
+export function tidalStretch(massKg) {
+  return 2 * G * massKg / horizonRadius(massKg) ** 3;
+}
+
 export function displayMass(record) {
   if (record.kind === "merger-event") return record.remnant?.massSolar || record.components?.[0]?.massSolar;
   return record.massSolar;

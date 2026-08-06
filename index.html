@@ -63,6 +63,7 @@
       <nav class="modes" id="modes" aria-label="Exhibit views" role="tablist">
         <button id="tab-object" type="button" role="tab" aria-controls="hero-label" aria-selected="true" data-mode="object" class="active">Object</button>
         <button id="tab-census" type="button" role="tab" aria-controls="census-overlay" aria-selected="false" data-mode="census">Census</button>
+        <button id="tab-scale" type="button" role="tab" aria-controls="scale" aria-selected="false" data-mode="scale">Scale</button>
         <button id="tab-lesson" type="button" role="tab" aria-controls="lesson" aria-selected="false" data-mode="lesson">Learn</button>
       </nav>
 
@@ -147,6 +148,36 @@
           </details>
         </div>
         <div class="filter-row" id="filter-row" aria-label="Filter by detection method"></div>
+      </section>
+
+      <section class="scale" id="scale" role="tabpanel" aria-labelledby="tab-scale" aria-label="Black hole size calculator" aria-hidden="true" inert>
+        <aside class="scale-controls">
+          <p class="section-label">Squeeze anything</p>
+          <h2>Anything can be a black hole</h2>
+          <p>There is no special substance. Compress enough mass into a small enough space and light stops getting out. The only question is how small, and for any mass there is exactly one answer.</p>
+
+          <p class="section-label">Start from something familiar</p>
+          <div class="scale-presets" id="scale-presets"></div>
+
+          <div class="scale-input">
+            <label for="scale-amount">Or set a mass yourself</label>
+            <div class="scale-input-row">
+              <input id="scale-amount" type="number" min="0" step="any" inputmode="decimal" aria-describedby="scale-input-note">
+              <select id="scale-unit" aria-label="Mass unit"></select>
+            </div>
+            <input id="scale-slider" type="range" min="0" max="1000" step="1" aria-label="Mass, logarithmic">
+            <p class="scale-input-note" id="scale-input-note">From a bag of sugar to fifty billion suns.</p>
+          </div>
+
+          <p class="scale-caveat">Unlike every other number in this exhibit, none of these are measurements. They are exact consequences of <span class="formula">r = 2GM/c²</span> for a black hole that does not spin. The arithmetic is certain; whether anything ever squeezed that hard is a separate question, and one this page cannot answer.</p>
+        </aside>
+
+        <article class="scale-readout" aria-live="polite">
+          <div class="scale-headline" id="scale-headline"></div>
+          <div class="scale-figure" id="scale-figure"></div>
+          <dl class="scale-facts" id="scale-facts"></dl>
+          <p class="scale-bridge" id="scale-bridge"></p>
+        </article>
       </section>
 
       <section class="lesson" id="lesson" role="tabpanel" aria-labelledby="tab-lesson" aria-label="Learn about black holes" aria-hidden="true" inert>
