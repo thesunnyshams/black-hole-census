@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { blackHolesIn, isBlackHole } from "../js/physics.js";
+import { EVIDENCE_TIERS, TIER_BY_METHOD, blackHolesIn, isBlackHole } from "../js/physics.js";
 
 const curated = JSON.parse(fs.readFileSync("data/blackholes.json", "utf8")).records;
 const expandedPayload = JSON.parse(fs.readFileSync("data/expanded-records.json", "utf8"));
@@ -56,6 +56,12 @@ const upperLimitCount = all.filter(record => record.status === "mass-upper-limit
 for (const record of all) {
   if (!record.sources?.length) issues.push(`${record.id}: missing source`);
   if (!allowedPopulations.has(record.population)) issues.push(`${record.id}: unknown population ${record.population}`);
+  /* The tier is not a free field. A detection route implies exactly one tier,
+     so an ingest cannot label a line-width estimate as a direct measurement. */
+  if (!EVIDENCE_TIERS[record.evidenceTier]) issues.push(`${record.id}: missing or unknown evidence tier ${record.evidenceTier}`);
+  const expectedTier = TIER_BY_METHOD[record.detectionMethod];
+  if (!expectedTier) issues.push(`${record.id}: detection method ${record.detectionMethod} has no declared evidence tier`);
+  else if (record.evidenceTier !== expectedTier) issues.push(`${record.id}: tier ${record.evidenceTier} contradicts ${record.detectionMethod}, which is tier ${expectedTier}`);
   if (!allowedStatuses.has(record.status)) issues.push(`${record.id}: unknown status ${record.status}`);
   if (record.status === "mass-upper-limit" && record.massSolar?.qualifier !== "upper-limit") issues.push(`${record.id}: upper-limit status without an upper-limit mass`);
   if (record.distanceLy?.value != null && (!Number.isFinite(record.distanceLy.value) || record.distanceLy.value <= 0)) issues.push(`${record.id}: distance must be positive for the logarithmic census`);
@@ -105,4 +111,9 @@ if (issues.length) {
   console.error(issues.join("\n"));
   process.exit(1);
 }
+const tierCounts = Object.keys(EVIDENCE_TIERS)
+  .map(tier => `${tier}:${all.filter(record => record.evidenceTier === tier).length}`)
+  .join(" ");
+
 console.log(`Validated ${all.length} sourced, radius-capable exhibits describing ${blackHoleCount} individual black holes and ${upperLimitCount} published upper limits (${curated.length} curated + ${sourceCounts.blackcatCount} BlackCAT + ${sourceCounts.gwoscCount} GWOSC + ${sourceCounts.vdb16Count} van den Bosch).`);
+console.log(`Evidence tiers — ${tierCounts}`);

@@ -1,4 +1,4 @@
-import { allMasses, displayMass, formatRadius, isBlackHole, natureLabel, populationLabel, radiusFact, schwarzschildRadius, statusLabel } from "../physics.js";
+import { allMasses, displayMass, evidenceTier, formatRadius, isBlackHole, natureLabel, populationLabel, radiusFact, schwarzschildRadius, statusLabel } from "../physics.js";
 
 function originLabel(origin) {
   return ({
@@ -45,6 +45,7 @@ function headingName(record) {
 
 export function renderDetail(record, dom) {
   const special = record.featuredRole === "milky-way-center";
+  const tier = evidenceTier(record);
   dom.heading.innerHTML = `
     <p class="section-label">${populationLabel(record.population)}</p>
     <h2${special ? " class=\"special\"" : ""}>${headingName(record)}</h2>
@@ -52,6 +53,7 @@ export function renderDetail(record, dom) {
     <div class="status-badges">
       <span class="badge">${statusLabel(record.status)}</span>
       <span class="badge">${record.detectionLabel}</span>
+      ${tier ? `<span class="badge tier tier-${record.evidenceTier}" title="${tier.explanation}">Tier ${record.evidenceTier} · ${tier.label}</span>` : ""}
       ${record.reviewLevel === "catalog-thin" ? `<span class="badge">Catalog snapshot</span>` : `<span class="badge special">Deeply reviewed</span>`}
       ${special ? `<span class="badge special">Milky Way center</span>` : ""}
       ${record.spin?.assessment === "contested" ? `<span class="badge contested">Spin methods disagree</span>` : ""}
@@ -73,6 +75,9 @@ export function renderDetail(record, dom) {
     measurements.push(radiusRow("Mass-equivalent rₛ", record.massSolar));
   }
   measurements.push(`<div class="measurement"><dt>Spin</dt><dd>${record.spin?.display || "Not published"}<small>${record.spin?.explanation || "No defensible spin estimate is available."}</small></dd></div>`);
+  /* The tier belongs beside the numbers, not only in a badge: it is the single
+     most important thing to know before trusting the mass above it. */
+  if (tier) measurements.push(`<div class="measurement"><dt>Evidence tier</dt><dd>${tier.label} · ${tier.summary}<small>${tier.explanation}</small></dd></div>`);
   if (record.kind === "merger-event") measurements.splice(0, 0, measurementRow("Luminosity distance", record.distanceLy, record));
   dom.measurements.innerHTML = measurements.join("");
 

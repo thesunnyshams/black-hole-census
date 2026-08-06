@@ -185,6 +185,52 @@ export function formatDistanceShort(record) {
   return `${num(d, 0)} ly`;
 }
 
+/* How much of a black hole's mass was actually measured on that object, as
+   opposed to inferred from a relation calibrated on other objects. This is
+   orthogonal to `status`, which says how sure anyone is that a black hole is
+   there at all, and to `reviewLevel`, which says how hard this project looked
+   at the record. A confirmed black hole can sit in tier C and a non-detection
+   can sit in tier A. */
+export const EVIDENCE_TIERS = {
+  A: {
+    label: "Direct",
+    short: "A",
+    summary: "Weighed by its own gravity",
+    explanation: "The mass comes from something this black hole moves: a companion star's orbit, stars or gas circling a galactic nucleus, maser clumps in a disk, or a fit to the gravitational waves the merger itself emitted. Nothing about the number depends on other black holes."
+  },
+  B: {
+    label: "Calibrated",
+    short: "B",
+    summary: "Measured, then scaled by a population factor",
+    explanation: "Something real was timed on this object: the delay between a flare and its echo in the broad emission lines, which gives the size of the responding region. Turning that size into a mass needs a virial factor calibrated across the whole reverberation-mapped population, and that step carries roughly a factor of three of systematic uncertainty the quoted interval does not show."
+  },
+  C: {
+    label: "Statistical",
+    short: "C",
+    summary: "Inferred from a relation calibrated on tier B",
+    explanation: "One property of this object, usually an emission-line width, is fed through a relation calibrated on the small number of black holes in tier B. It is a defensible estimate for a population and a weak claim about any single object, which is why these are kept out of the census by default."
+  }
+};
+
+/* Every detection route this project knows maps to exactly one tier. The
+   validator enforces the mapping so an ingest cannot quietly promote a
+   catalog's estimates into direct measurements. */
+export const TIER_BY_METHOD = {
+  "astrometry-radial-velocity": "A",
+  "x-ray-binary-dynamics": "A",
+  "stellar-orbits-eht": "A",
+  "gravitational-waves": "A",
+  "galaxy-centre-dynamics": "A",
+  "megamaser-dynamics": "A",
+  "cluster-dynamics": "A",
+  "reverberation-mapping": "B",
+  "single-epoch-virial": "C"
+};
+
+export function evidenceTier(record) {
+  return EVIDENCE_TIERS[record.evidenceTier] || null;
+}
+
 export function populationLabel(value) {
   return ({
     dormant: "Dormant stellar-mass",

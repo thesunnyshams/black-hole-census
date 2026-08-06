@@ -57,7 +57,8 @@
           "measurementReference": "https://ui.adsabs.harvard.edu/abs/2022ApJ...926L..10M",
           "distanceReference": "http"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "blackcat-71",
@@ -119,7 +120,8 @@
           "measurementReference": "https://ui.adsabs.harvard.edu/abs/2024arXiv240813310M",
           "distanceReference": "https://ui.adsabs.harvard.edu/abs/2024arXiv240813310M"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "blackcat-66",
@@ -171,7 +173,8 @@
           "measurementReference": "https://ui.adsabs.harvard.edu/abs/2023MNRAS.519..519S",
           "distanceReference": "http"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "blackcat-63",
@@ -235,7 +238,8 @@
           "measurementReference": "https://ui.adsabs.harvard.edu/abs/2020arXiv200302360T",
           "distanceReference": "https://ui.adsabs.harvard.edu/abs/2019MNRAS.485.2642G"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "blackcat-53",
@@ -297,7 +301,8 @@
           "measurementReference": "https://ui.adsabs.harvard.edu/abs/2021arXiv210407042M",
           "distanceReference": "https://ui.adsabs.harvard.edu/abs/2021arXiv210407042M"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "blackcat-50",
@@ -359,7 +364,8 @@
           "measurementReference": "https://ui.adsabs.harvard.edu/abs/2015MNRAS.454.2199M",
           "distanceReference": "https://ui.adsabs.harvard.edu/abs/2019MNRAS.489L..47C"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "blackcat-48",
@@ -423,7 +429,8 @@
           "measurementReference": "http",
           "distanceReference": "https://ui.adsabs.harvard.edu/abs/2012MNRAS.423.2656R"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "blackcat-42",
@@ -485,7 +492,8 @@
           "measurementReference": "https://ui.adsabs.harvard.edu/abs/2007A%26A...473..561S",
           "distanceReference": "https://ui.adsabs.harvard.edu/abs/2007A%26A...473..561S"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "blackcat-39",
@@ -547,7 +555,8 @@
           "measurementReference": "https://ui.adsabs.harvard.edu/abs/2025arXiv250112463Y",
           "distanceReference": "https://ui.adsabs.harvard.edu/abs/2025arXiv250112463Y"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "blackcat-32",
@@ -611,7 +620,8 @@
           "measurementReference": "https://ui.adsabs.harvard.edu/abs/2013AJ....145...21K",
           "distanceReference": "https://ui.adsabs.harvard.edu/abs/2006ApJ...642..438G"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "blackcat-33",
@@ -673,7 +683,8 @@
           "measurementReference": "https://ui.adsabs.harvard.edu/abs/2004ApJ...616..376O",
           "distanceReference": "https://ui.adsabs.harvard.edu/abs/2006MNRAS.366..235H"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "blackcat-30",
@@ -737,7 +748,8 @@
           "measurementReference": "https://ui.adsabs.harvard.edu/abs/2014ApJ...784....2M",
           "distanceReference": "https://ui.adsabs.harvard.edu/abs/2014ApJ...784....2M"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "blackcat-31",
@@ -801,7 +813,8 @@
           "measurementReference": "https://ui.adsabs.harvard.edu/abs/2011MNRAS.413L..15C",
           "distanceReference": "https://ui.adsabs.harvard.edu/abs/2011MNRAS.413L..15C"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "blackcat-27",
@@ -865,7 +878,8 @@
           "measurementReference": "https://ui.adsabs.harvard.edu/abs/2011ApJ...730...75O",
           "distanceReference": "https://ui.adsabs.harvard.edu/abs/2011ApJ...730...75O"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "blackcat-21",
@@ -929,7 +943,8 @@
           "measurementReference": "https://ui.adsabs.harvard.edu/abs/2003MNRAS.339.1031S",
           "distanceReference": "https://ui.adsabs.harvard.edu/abs/1995Natur.375..464H"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "blackcat-20",
@@ -993,7 +1008,8 @@
           "measurementReference": "https://ui.adsabs.harvard.edu/abs/2023MNRAS.526.5209C",
           "distanceReference": "https://ui.adsabs.harvard.edu/abs/1994A%26A...290..803D"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "blackcat-18",
@@ -1057,7 +1073,8 @@
           "measurementReference": "https://ui.adsabs.harvard.edu/abs/2023arXiv230915027R",
           "distanceReference": "https://ui.adsabs.harvard.edu/abs/2023arXiv230915027R"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "blackcat-19",
@@ -1121,7 +1138,8 @@
           "measurementReference": "https://ui.adsabs.harvard.edu/abs/1999PASP..111..969F",
           "distanceReference": "https://ui.adsabs.harvard.edu/abs/2002AAS...200.0811G"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "blackcat-17",
@@ -1185,7 +1203,8 @@
           "measurementReference": "https://ui.adsabs.harvard.edu/abs/1995MNRAS.276L..35C",
           "distanceReference": "https://ui.adsabs.harvard.edu/abs/2003ApJ...599.1254G"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "blackcat-16",
@@ -1249,7 +1268,8 @@
           "measurementReference": "https://ui.adsabs.harvard.edu/abs/2016ApJ...825...46W",
           "distanceReference": "https://ui.adsabs.harvard.edu/abs/2016ApJ...825...46W"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "blackcat-13",
@@ -1313,7 +1333,8 @@
           "measurementReference": "https://ui.adsabs.harvard.edu/abs/2004AJ....127..481I",
           "distanceReference": "https://ui.adsabs.harvard.edu/abs/2004MNRAS.354..355J"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "blackcat-12",
@@ -1377,7 +1398,8 @@
           "measurementReference": "https://ui.adsabs.harvard.edu/abs/2009ApJS..181..238C",
           "distanceReference": "https://ui.adsabs.harvard.edu/abs/2009ApJS..181..238C"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "blackcat-9",
@@ -1441,7 +1463,8 @@
           "measurementReference": "https://ui.adsabs.harvard.edu/abs/1997AJ....114.1170H",
           "distanceReference": "https://ui.adsabs.harvard.edu/abs/2004MNRAS.354..355J"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "blackcat-6",
@@ -1505,7 +1528,8 @@
           "measurementReference": "https://ui.adsabs.harvard.edu/abs/2023arXiv231108480Y",
           "distanceReference": "https://ui.adsabs.harvard.edu/abs/2023arXiv231108480Y"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "blackcat-5",
@@ -1569,7 +1593,8 @@
           "measurementReference": "https://ui.adsabs.harvard.edu/abs/2017ApJ...846..132H",
           "distanceReference": "https://ui.adsabs.harvard.edu/abs/2004ApJ...609..317H"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "blackcat-3",
@@ -1633,7 +1658,8 @@
           "measurementReference": "https://ui.adsabs.harvard.edu/abs/1998ApJ...499..375O",
           "distanceReference": "https://ui.adsabs.harvard.edu/abs/2004MNRAS.354..355J"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-gc-ngc6397",
@@ -1708,7 +1734,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-gc-ngc0104",
@@ -1784,7 +1811,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-gc-ngc5139",
@@ -1860,7 +1888,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-gc-ngc6266",
@@ -1942,7 +1971,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-gc-ngc6205",
@@ -2018,7 +2048,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-gc-ngc6341",
@@ -2094,7 +2125,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-gc-ngc6093",
@@ -2170,7 +2202,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-gc-ngc5272",
@@ -2246,7 +2279,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-gc-ngc7078",
@@ -2328,7 +2362,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-gc-ngc6388",
@@ -2403,7 +2438,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-gc-ngc1851",
@@ -2478,7 +2514,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-gc-ngc1904",
@@ -2554,7 +2591,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-gc-ngc5824",
@@ -2629,7 +2667,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-gc-ngc5694",
@@ -2704,7 +2743,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc0205",
@@ -2780,7 +2820,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-gc-g1",
@@ -2856,7 +2897,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc0221",
@@ -2932,7 +2974,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc0598",
@@ -3015,7 +3058,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc0224",
@@ -3092,7 +3136,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc0300",
@@ -3167,7 +3212,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-circinus",
@@ -3242,7 +3288,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc0404",
@@ -3317,7 +3364,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4212",
@@ -3392,7 +3440,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc7793",
@@ -3467,7 +3516,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3031",
@@ -3544,7 +3594,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc5128",
@@ -3620,7 +3671,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ic0342",
@@ -3695,7 +3747,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4945",
@@ -3770,7 +3823,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4244",
@@ -3845,7 +3899,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4395",
@@ -3920,7 +3975,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4736",
@@ -3996,7 +4052,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4826",
@@ -4072,7 +4129,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc6503",
@@ -4147,7 +4205,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3621",
@@ -4222,7 +4281,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc5457",
@@ -4299,7 +4359,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4258",
@@ -4375,7 +4436,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc2787",
@@ -4450,7 +4512,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc5194",
@@ -4527,7 +4590,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc5055",
@@ -4603,7 +4667,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-henize2-10",
@@ -4679,7 +4744,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3351",
@@ -4755,7 +4821,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3115",
@@ -4830,7 +4897,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4594",
@@ -4907,7 +4975,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4051",
@@ -4982,7 +5051,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-ngc3627",
@@ -5058,7 +5128,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc2903",
@@ -5133,7 +5204,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3368",
@@ -5209,7 +5281,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc5879",
@@ -5284,7 +5357,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3379",
@@ -5360,7 +5434,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc1023",
@@ -5435,7 +5510,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc7424",
@@ -5510,7 +5586,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3377",
@@ -5585,7 +5662,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc1493",
@@ -5660,7 +5738,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3384",
@@ -5735,7 +5814,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4088",
@@ -5810,7 +5890,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3489",
@@ -5885,7 +5966,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc7331",
@@ -5960,7 +6042,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3675",
@@ -6035,7 +6118,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc2685",
@@ -6110,7 +6194,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4697",
@@ -6185,7 +6270,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4800",
@@ -6260,7 +6346,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc7457",
@@ -6335,7 +6422,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc2549",
@@ -6410,7 +6498,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4150",
@@ -6485,7 +6574,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4026",
@@ -6560,7 +6650,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4636",
@@ -6635,7 +6726,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4203",
@@ -6710,7 +6802,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4321",
@@ -6786,7 +6879,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc6300",
@@ -6861,7 +6955,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3998",
@@ -6936,7 +7031,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc1097",
@@ -7011,7 +7107,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3423",
@@ -7086,7 +7183,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4245",
@@ -7161,7 +7259,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc5005",
@@ -7236,7 +7335,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4143",
@@ -7311,7 +7411,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4278",
@@ -7386,7 +7487,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4473",
@@ -7461,7 +7563,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3992",
@@ -7537,7 +7640,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4552",
@@ -7613,7 +7717,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc0613",
@@ -7688,7 +7793,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3953",
@@ -7763,7 +7869,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4314",
@@ -7838,7 +7945,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc5273",
@@ -7919,7 +8027,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-ngc4742",
@@ -7994,7 +8103,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3079",
@@ -8069,7 +8179,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3982",
@@ -8144,7 +8255,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4564",
@@ -8219,7 +8331,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc1068",
@@ -8296,7 +8409,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4459",
@@ -8371,7 +8485,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4486a",
@@ -8446,7 +8561,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc6951",
@@ -8521,7 +8637,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc0428",
@@ -8596,7 +8713,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc1386",
@@ -8671,7 +8789,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4526",
@@ -8746,7 +8865,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4698",
@@ -8821,7 +8941,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4388",
@@ -8896,7 +9017,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4486b",
@@ -8971,7 +9093,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4501",
@@ -9047,7 +9170,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4596",
@@ -9122,7 +9246,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4649",
@@ -9198,7 +9323,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-m60ucd1",
@@ -9273,7 +9399,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4486",
@@ -9350,7 +9477,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4371",
@@ -9425,7 +9553,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4350",
@@ -9500,7 +9629,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4435",
@@ -9575,7 +9705,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc0289",
@@ -9650,7 +9781,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4472",
@@ -9726,7 +9858,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3310",
@@ -9801,7 +9934,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc5643",
@@ -9876,7 +10010,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4303",
@@ -9952,7 +10087,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4382",
@@ -10028,7 +10164,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4548",
@@ -10104,7 +10241,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc5248",
@@ -10179,7 +10317,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc1052",
@@ -10254,7 +10393,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc1042",
@@ -10329,7 +10469,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4429",
@@ -10404,7 +10545,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4621",
@@ -10480,7 +10622,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc7418",
@@ -10555,7 +10698,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4374",
@@ -10631,7 +10775,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc1316",
@@ -10707,7 +10852,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4699",
@@ -10782,7 +10928,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4036",
@@ -10857,7 +11004,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc1374",
@@ -10932,7 +11080,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3945",
@@ -11007,7 +11156,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4041",
@@ -11082,7 +11232,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc2964",
@@ -11157,7 +11308,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4151",
@@ -11232,7 +11384,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3585",
@@ -11307,7 +11460,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc5921",
@@ -11382,7 +11536,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc1428",
@@ -11457,7 +11612,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4477",
@@ -11532,7 +11688,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc1399",
@@ -11613,7 +11770,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3923",
@@ -11688,7 +11846,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3245",
@@ -11763,7 +11922,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc2974",
@@ -11838,7 +11998,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc1300",
@@ -11913,7 +12074,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3642",
@@ -11988,7 +12150,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc7332",
@@ -12063,7 +12226,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc1332",
@@ -12138,7 +12302,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc6814",
@@ -12213,7 +12378,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-ngc7582",
@@ -12288,7 +12454,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3021",
@@ -12363,7 +12530,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3607",
@@ -12438,7 +12606,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3608",
@@ -12513,7 +12682,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4342",
@@ -12588,7 +12758,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4579",
@@ -12664,7 +12835,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc0821",
@@ -12739,7 +12911,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc2748",
@@ -12814,7 +12987,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc2778",
@@ -12889,7 +13063,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc2139",
@@ -12964,7 +13139,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3227",
@@ -13039,7 +13215,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc0524",
@@ -13114,7 +13291,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc1398",
@@ -13189,7 +13367,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc5846",
@@ -13264,7 +13443,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3414",
@@ -13339,7 +13519,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc5576",
@@ -13414,7 +13595,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc5845",
@@ -13489,7 +13671,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4291",
@@ -13564,7 +13747,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4751",
@@ -13639,7 +13823,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc6861",
@@ -13714,7 +13899,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc1407",
@@ -13789,7 +13975,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4450",
@@ -13864,7 +14051,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ic1459",
@@ -13939,7 +14127,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc2110",
@@ -14014,7 +14203,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc2273",
@@ -14089,7 +14279,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc5813",
@@ -14164,7 +14355,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc5347",
@@ -14239,7 +14431,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4261",
@@ -14314,7 +14507,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3078",
@@ -14389,7 +14583,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3081",
@@ -14464,7 +14659,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc5283",
@@ -14539,7 +14735,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3665",
@@ -14614,7 +14811,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ugc12064",
@@ -14689,7 +14887,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc2179",
@@ -14764,7 +14963,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc5427",
@@ -14839,7 +15039,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc6500",
@@ -14914,7 +15115,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc5728",
@@ -14989,7 +15191,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3516",
@@ -15064,7 +15267,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-ngc7626",
@@ -15139,7 +15343,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4593",
@@ -15214,7 +15419,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-ngc5077",
@@ -15289,7 +15495,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc5018",
@@ -15364,7 +15571,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3783",
@@ -15439,7 +15647,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-ic2560",
@@ -15514,7 +15723,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc2911",
@@ -15589,7 +15799,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ic3639",
@@ -15664,7 +15875,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3706",
@@ -15739,7 +15951,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3801",
@@ -15814,7 +16027,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4507",
@@ -15889,7 +16103,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc7469",
@@ -15964,7 +16179,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-ngc0788",
@@ -16039,7 +16255,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc1358",
@@ -16114,7 +16331,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc1961",
@@ -16189,7 +16407,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc1320",
@@ -16264,7 +16483,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-a3565bcg",
@@ -16340,7 +16560,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3393",
@@ -16415,7 +16636,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc0193",
@@ -16490,7 +16712,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ugc3789",
@@ -16565,7 +16788,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3091",
@@ -16640,7 +16864,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc7619",
@@ -16715,7 +16940,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc1550",
@@ -16790,7 +17016,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc0307",
@@ -16865,7 +17092,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc5695",
@@ -16940,7 +17168,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4253",
@@ -17015,7 +17244,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-ngc1667",
@@ -17090,7 +17320,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc5419",
@@ -17165,7 +17396,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc0315",
@@ -17240,7 +17472,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc1194",
@@ -17315,7 +17548,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc5516",
@@ -17390,7 +17624,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4335",
@@ -17465,7 +17700,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc0383",
@@ -17540,7 +17776,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc7682",
@@ -17615,7 +17852,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ugc1214",
@@ -17690,7 +17928,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ugc1395",
@@ -17765,7 +18004,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc5127",
@@ -17840,7 +18080,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc4748",
@@ -17915,7 +18156,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-ngc0541",
@@ -17990,7 +18232,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc1600",
@@ -18065,7 +18308,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc5328",
@@ -18140,7 +18384,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc5490",
@@ -18215,7 +18460,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc0741",
@@ -18290,7 +18536,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-j0437-2456",
@@ -18365,7 +18612,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc2960",
@@ -18446,7 +18694,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc1275",
@@ -18529,7 +18778,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc7052",
@@ -18604,7 +18854,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc1277",
@@ -18679,7 +18930,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc2329",
@@ -18754,7 +19006,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc5548",
@@ -18829,7 +19082,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-ugc1841",
@@ -18904,7 +19158,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc1497",
@@ -18979,7 +19234,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-h0507-164",
@@ -19054,7 +19310,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-mrk0006",
@@ -19129,7 +19386,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-mrk1310",
@@ -19204,7 +19462,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-ngc1271",
@@ -19279,7 +19538,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc3862",
@@ -19354,7 +19614,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc2892",
@@ -19429,7 +19690,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ugc7115",
@@ -19504,7 +19766,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ic1481",
@@ -19585,7 +19848,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-mrk0202",
@@ -19660,7 +19924,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-arp151",
@@ -19735,7 +20000,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-ngc3842",
@@ -19804,7 +20070,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-mrk1216",
@@ -19879,7 +20146,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-mrk0079",
@@ -19954,7 +20222,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-mrk0050",
@@ -20029,7 +20298,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-ngc4889",
@@ -20098,7 +20368,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-eso558-009",
@@ -20173,7 +20444,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc5252",
@@ -20248,7 +20520,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc6240-s",
@@ -20324,7 +20597,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc6251",
@@ -20399,7 +20673,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-mrk0335",
@@ -20474,7 +20749,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-mrk0590",
@@ -20549,7 +20825,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-ngc5765b",
@@ -20624,7 +20901,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc6323",
@@ -20699,7 +20977,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc7768",
@@ -20774,7 +21053,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-sbs1116-583a",
@@ -20850,7 +21130,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-zw229-015",
@@ -20926,7 +21207,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-mrk1029",
@@ -21001,7 +21283,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ngc5495",
@@ -21076,7 +21359,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-mrk0290",
@@ -21151,7 +21435,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-mrk0279",
@@ -21226,7 +21511,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-mrk0817",
@@ -21301,7 +21587,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-ngc6086",
@@ -21376,7 +21663,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ark120",
@@ -21451,7 +21739,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-3c120",
@@ -21526,7 +21815,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-mrk0509",
@@ -21601,7 +21891,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-ngc6264",
@@ -21676,7 +21967,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ugc6093",
@@ -21751,7 +22043,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-ugc9799",
@@ -21826,7 +22119,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-mrk0110",
@@ -21901,7 +22195,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-a1836bcg",
@@ -21977,7 +22272,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-mrk0142",
@@ -22052,7 +22348,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-fairall9",
@@ -22133,7 +22430,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-3c390-3",
@@ -22208,7 +22506,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-cygnusa",
@@ -22283,7 +22582,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "vdb16-pg2130-099",
@@ -22358,7 +22658,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-pg1229-204",
@@ -22433,7 +22734,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-1rxsj1858-4850",
@@ -22509,7 +22811,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-pg1426-015",
@@ -22584,7 +22887,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-mrk1501",
@@ -22659,7 +22963,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-pg1411-442",
@@ -22734,7 +23039,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-pg0804-761",
@@ -22809,7 +23115,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-pg1617-175",
@@ -22884,7 +23191,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-pg1613-658",
@@ -22959,7 +23267,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-pg0026-129",
@@ -23034,7 +23343,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-pg0052-251",
@@ -23109,7 +23419,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-pg1307-085",
@@ -23184,7 +23495,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-pg1226-023",
@@ -23259,7 +23571,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-pg0953-414",
@@ -23334,7 +23647,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "vdb16-pg1700-518",
@@ -23409,7 +23723,8 @@
           "year": 2016,
           "url": "https://ui.adsabs.harvard.edu/abs/2016ApJ...831..134V/abstract"
         }
-      ]
+      ],
+      "evidenceTier": "B"
     },
     {
       "id": "gwosc-gw241011_233834-v2",
@@ -23516,7 +23831,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190814-v3",
@@ -23623,7 +23939,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230814_230901-v3",
@@ -23730,7 +24047,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw200115_042309-v2",
@@ -23837,7 +24155,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230627_015337-v2",
@@ -23944,7 +24263,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw250119_190238-v1",
@@ -24051,7 +24371,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw191216_213338-v1",
@@ -24158,7 +24479,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw170608-v4",
@@ -24265,7 +24587,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240925_005809-v2",
@@ -24372,7 +24695,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw241102_124058-v1",
@@ -24479,7 +24803,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw250114_082203-v2",
@@ -24586,7 +24911,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw200202_154313-v1",
@@ -24693,7 +25019,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw151226-v3",
@@ -24800,7 +25127,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw191219_163120-v1",
@@ -24907,7 +25235,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190924_021846-v2",
@@ -25014,7 +25343,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240413_022019-v1",
@@ -25121,7 +25451,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw241109_115924-v1",
@@ -25228,7 +25559,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw170814-v4",
@@ -25335,7 +25667,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240915_105151-v1",
@@ -25442,7 +25775,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw191204_171526-v1",
@@ -25549,7 +25883,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw241225_042553-v1",
@@ -25656,7 +25991,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190917_114630-v1",
@@ -25763,7 +26099,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190412-v4",
@@ -25870,7 +26207,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw241110_124123-v2",
@@ -25977,7 +26315,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240910_103535-v1",
@@ -26084,7 +26423,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190930_133541-v2",
@@ -26191,7 +26531,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190720_000836-v2",
@@ -26298,7 +26639,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw241114_235258-v1",
@@ -26405,7 +26747,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw191129_134029-v1",
@@ -26512,7 +26855,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240428_225440-v1",
@@ -26619,7 +26963,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190707_093326-v2",
@@ -26726,7 +27071,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190630_185205-v2",
@@ -26833,7 +27179,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190728_064510-v2",
@@ -26940,7 +27287,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231223_202619-v2",
@@ -27047,7 +27395,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw200129_065458-v1",
@@ -27154,7 +27503,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw241231_054133-v1",
@@ -27261,7 +27611,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240921_201835-v1",
@@ -27368,7 +27719,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240915_001357-v1",
@@ -27475,7 +27827,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190925_232845-v1",
@@ -27582,7 +27935,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190708_232457-v2",
@@ -27689,7 +28043,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw250118_055802-v1",
@@ -27796,7 +28151,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw200210_092254-v1",
@@ -27903,7 +28259,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240930_035959-v1",
@@ -28010,7 +28367,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231224_024321-v2",
@@ -28117,7 +28475,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231223_075055-v2",
@@ -28224,7 +28583,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw191103_012549-v1",
@@ -28331,7 +28691,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw151012-v4",
@@ -28438,7 +28799,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240530_012417-v1",
@@ -28545,7 +28907,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230904_051013-v2",
@@ -28652,7 +29015,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190725_174728-v1",
@@ -28759,7 +29123,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230605_065343-v2",
@@ -28866,7 +29231,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231231_154016-v2",
@@ -28973,7 +29339,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw170809-v2",
@@ -29080,7 +29447,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw241127_061008-v1",
@@ -29187,7 +29555,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190521_074359-v2",
@@ -29294,7 +29663,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw170818-v2",
@@ -29401,7 +29771,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240920_124024-v1",
@@ -29508,7 +29879,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230630_234532-v2",
@@ -29615,7 +29987,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230731_215307-v2",
@@ -29722,7 +30095,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw170104-v3",
@@ -29829,7 +30203,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw200316_215756-v1",
@@ -29936,7 +30311,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw241009_084816-v1",
@@ -30043,7 +30419,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240830_211120-v1",
@@ -30150,7 +30527,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw200225_060421-v1",
@@ -30257,7 +30635,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw191105_143521-v1",
@@ -30364,7 +30743,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231113_200417-v2",
@@ -30471,7 +30851,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240512_024139-v1",
@@ -30578,7 +30959,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw200311_115853-v1",
@@ -30685,7 +31067,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231226_101520-v2",
@@ -30792,7 +31175,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240527_230910-v1",
@@ -30899,7 +31283,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230927_153832-v2",
@@ -31006,7 +31391,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240621_195059-v1",
@@ -31113,7 +31499,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240922_142106-v1",
@@ -31220,7 +31607,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231020_142947-v2",
@@ -31327,7 +31715,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240825_055146-v1",
@@ -31434,7 +31823,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw200112_155838-v1",
@@ -31541,7 +31931,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240601_231004-v1",
@@ -31648,7 +32039,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240916_184352-v1",
@@ -31755,7 +32147,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240629_145256-v1",
@@ -31862,7 +32255,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw191109_010717-v1",
@@ -31969,7 +32363,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw241130_110422-v1",
@@ -32076,7 +32471,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230919_215712-v2",
@@ -32183,7 +32579,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240627_131622-v1",
@@ -32290,7 +32687,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230911_195324-v2",
@@ -32397,7 +32795,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw241113_163507-v1",
@@ -32504,7 +32903,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231118_090602-v2",
@@ -32611,7 +33011,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw191113_071753-v1",
@@ -32718,7 +33119,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231114_043211-v2",
@@ -32825,7 +33227,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240520_213616-v1",
@@ -32932,7 +33335,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240920_073424-v1",
@@ -33039,7 +33443,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240507_041632-v1",
@@ -33146,7 +33551,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw241002_030559-v1",
@@ -33253,7 +33659,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190512_180714-v2",
@@ -33360,7 +33767,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240622_004008-v1",
@@ -33467,7 +33875,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231104_133418-v2",
@@ -33574,7 +33983,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw200302_015811-v1",
@@ -33681,7 +34091,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231206_233901-v2",
@@ -33788,7 +34199,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240109_050431-v2",
@@ -33895,7 +34307,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190910_112807-v2",
@@ -34002,7 +34415,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190503_185404-v2",
@@ -34109,7 +34523,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240414_054515-v1",
@@ -34216,7 +34631,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231018_233037-v2",
@@ -34323,7 +34739,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190828_065509-v2",
@@ -34430,7 +34847,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190408_181802-v2",
@@ -34537,7 +34955,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw241111_111552-v1",
@@ -34644,7 +35063,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240615_113620-v1",
@@ -34751,7 +35171,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230723_101834-v2",
@@ -34858,7 +35279,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw191126_115259-v1",
@@ -34965,7 +35387,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230922_020344-v2",
@@ -35072,7 +35495,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230729_082317-v2",
@@ -35179,7 +35603,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw200224_222234-v1",
@@ -35286,7 +35711,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240519_012815-v1",
@@ -35393,7 +35819,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190915_235702-v2",
@@ -35500,7 +35927,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190517_055101-v2",
@@ -35607,7 +36035,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw241006_015333-v1",
@@ -35714,7 +36143,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240716_034900-v1",
@@ -35821,7 +36251,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240919_061559-v1",
@@ -35928,7 +36359,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw241225_082815-v1",
@@ -36035,7 +36467,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240703_191355-v1",
@@ -36142,7 +36575,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231110_040320-v2",
@@ -36249,7 +36683,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw191204_110529-v1",
@@ -36356,7 +36791,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw250118_170523-v1",
@@ -36463,7 +36899,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240104_164932-v2",
@@ -36570,7 +37007,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230706_104333-v2",
@@ -36677,7 +37115,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230624_113103-v2",
@@ -36784,7 +37223,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw191215_223052-v1",
@@ -36891,7 +37331,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240526_093944-v1",
@@ -36998,7 +37439,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw170823-v2",
@@ -37105,7 +37547,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw241130_034908-v1",
@@ -37212,7 +37655,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240511_031507-v1",
@@ -37319,7 +37763,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240420_175625-v1",
@@ -37426,7 +37871,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230712_090405-v2",
@@ -37533,7 +37979,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231108_125142-v2",
@@ -37640,7 +38087,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190828_063405-v2",
@@ -37747,7 +38195,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190701_203306-v2",
@@ -37854,7 +38303,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230811_032116-v2",
@@ -37961,7 +38411,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230726_002940-v2",
@@ -38068,7 +38519,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw200306_093714-v1",
@@ -38175,7 +38627,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231118_005626-v2",
@@ -38282,7 +38735,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw241101_220523-v1",
@@ -38389,7 +38843,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231123_135430-v3",
@@ -38496,7 +38951,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190513_205428-v2",
@@ -38603,7 +39059,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw200208_130117-v1",
@@ -38710,7 +39167,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240513_183302-v1",
@@ -38817,7 +39275,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230628_231200-v2",
@@ -38924,7 +39383,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw250109_074552-v1",
@@ -39031,7 +39491,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231014_040532-v2",
@@ -39138,7 +39599,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230924_124453-v2",
@@ -39245,7 +39707,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw170729-v2",
@@ -39352,7 +39815,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230702_185453-v2",
@@ -39459,7 +39923,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190527_092055-v2",
@@ -39566,7 +40031,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw241129_021832-v1",
@@ -39673,7 +40139,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240514_121713-v1",
@@ -39780,7 +40247,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190421_213856-v2",
@@ -39887,7 +40355,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw241210_060606-v1",
@@ -39994,7 +40463,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw241114_024711-v1",
@@ -40101,7 +40571,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190519_153544-v2",
@@ -40208,7 +40679,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw241230_233618-v1",
@@ -40315,7 +40787,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw241109_033317-v1",
@@ -40422,7 +40895,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230914_111401-v2",
@@ -40529,7 +41003,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230704_021211-v2",
@@ -40636,7 +41111,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230606_004305-v2",
@@ -40743,7 +41219,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190602_175927-v2",
@@ -40850,7 +41327,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw241230_084504-v1",
@@ -40957,7 +41435,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw241009_220455-v1",
@@ -41064,7 +41543,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240902_143306-v1",
@@ -41171,7 +41651,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230920_071124-v2",
@@ -41278,7 +41759,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190620_030421-v2",
@@ -41385,7 +41867,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240531_040326-v1",
@@ -41492,7 +41975,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231008_142521-v2",
@@ -41599,7 +42083,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw191222_033537-v1",
@@ -41706,7 +42191,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190727_060333-v2",
@@ -41813,7 +42299,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw250119_025138-v1",
@@ -41920,7 +42407,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240908_082628-v1",
@@ -42027,7 +42515,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231029_111508-v2",
@@ -42134,7 +42623,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190929_012149-v2",
@@ -42241,7 +42731,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190803_022701-v2",
@@ -42348,7 +42839,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw250101_011205-v1",
@@ -42455,7 +42947,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240630_101703-v1",
@@ -42562,7 +43055,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231206_233134-v2",
@@ -42669,7 +43163,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230927_043729-v2",
@@ -42776,7 +43271,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190926_050336-v1",
@@ -42883,7 +43379,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230708_053705-v2",
@@ -42990,7 +43487,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190521-v4",
@@ -43097,7 +43595,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190413_052954-v2",
@@ -43204,7 +43703,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190731_140936-v2",
@@ -43311,7 +43811,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw250109_010541-v1",
@@ -43418,7 +43919,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw241102_144729-v1",
@@ -43525,7 +44027,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231113_122623-v2",
@@ -43632,7 +44135,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230609_064958-v2",
@@ -43739,7 +44243,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw200219_094415-v1",
@@ -43846,7 +44351,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw200209_085452-v1",
@@ -43953,7 +44459,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw200128_022011-v1",
@@ -44060,7 +44567,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw191127_050227-v1",
@@ -44167,7 +44675,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230805_034249-v2",
@@ -44274,7 +44783,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230708_230935-v2",
@@ -44381,7 +44891,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230608_205047-v2",
@@ -44488,7 +44999,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw200322_091133-v1",
@@ -44595,7 +45107,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw241210_120900-v1",
@@ -44702,7 +45215,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240930_234614-v1",
@@ -44809,7 +45323,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190706_222641-v2",
@@ -44916,7 +45431,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240924_000316-v1",
@@ -45023,7 +45539,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240705_053215-v1",
@@ -45130,7 +45647,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230601_224134-v2",
@@ -45237,7 +45755,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190719_215514-v2",
@@ -45344,7 +45863,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw250108_152221-v1",
@@ -45451,7 +45971,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240515_005301-v1",
@@ -45558,7 +46079,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231129_081745-v2",
@@ -45665,7 +46187,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231102_071736-v2",
@@ -45772,7 +46295,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231005_091549-v2",
@@ -45879,7 +46403,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw200216_220804-v1",
@@ -45986,7 +46511,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190413_134308-v2",
@@ -46093,7 +46619,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190514_065416-v2",
@@ -46200,7 +46727,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw241007_082943-v1",
@@ -46307,7 +46835,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240923_204006-v1",
@@ -46414,7 +46943,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240615_160735-v1",
@@ -46521,7 +47051,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240426_031451-v1",
@@ -46628,7 +47159,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231213_111417-v2",
@@ -46735,7 +47267,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230820_212515-v2",
@@ -46842,7 +47375,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230814_061920-v2",
@@ -46949,7 +47483,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw200220_124850-v1",
@@ -47056,7 +47591,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240531_075248-v1",
@@ -47163,7 +47699,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230819_171910-v2",
@@ -47270,7 +47807,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw200208_222617-v1",
@@ -47377,7 +47915,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231223_032836-v2",
@@ -47484,7 +48023,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231028_153006-v2",
@@ -47591,7 +48131,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231118_071402-v2",
@@ -47698,7 +48239,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw191230_180458-v1",
@@ -47805,7 +48347,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231026_130704-v2",
@@ -47912,7 +48455,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231004_232346-v2",
@@ -48019,7 +48563,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231001_140220-v2",
@@ -48126,7 +48671,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230707_124047-v2",
@@ -48233,7 +48779,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw241124_024914-v1",
@@ -48340,7 +48887,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240907_153833-v1",
@@ -48447,7 +48995,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240525_031210-v1",
@@ -48554,7 +49103,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231127_165300-v2",
@@ -48661,7 +49211,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190426_190642-v1",
@@ -48768,7 +49319,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231221_135041-v2",
@@ -48875,7 +49427,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw241125_010116-v1",
@@ -48982,7 +49535,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240908_125134-v1",
@@ -49089,7 +49643,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240505_133552-v1",
@@ -49196,7 +49751,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240501_033534-v1",
@@ -49303,7 +49859,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230824_033047-v2",
@@ -49410,7 +49967,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230709_122727-v2",
@@ -49517,7 +50075,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw250104_015122-v1",
@@ -49624,7 +50183,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240621_200935-v1",
@@ -49731,7 +50291,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230930_110730-v2",
@@ -49838,7 +50399,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230928_215827-v2",
@@ -49945,7 +50507,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230831_015414-v2",
@@ -50052,7 +50615,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230825_041334-v2",
@@ -50159,7 +50723,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190916_200658-v1",
@@ -50266,7 +50831,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230803_033412-v2",
@@ -50373,7 +50939,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240601_061200-v1",
@@ -50480,7 +51047,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw250116_015318-v1",
@@ -50587,7 +51155,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231113_150041-v2",
@@ -50694,7 +51263,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240824_205609-v1",
@@ -50801,7 +51371,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230630_125806-v2",
@@ -50908,7 +51479,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240618_071627-v1",
@@ -51015,7 +51587,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230806_204041-v2",
@@ -51122,7 +51695,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw241009_022835-v1",
@@ -51229,7 +51803,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231230_170116-v2",
@@ -51336,7 +51911,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw250118_023225-v1",
@@ -51443,7 +52019,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240107_013215-v2",
@@ -51550,7 +52127,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw200220_061928-v1",
@@ -51657,7 +52235,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190805_211137-v1",
@@ -51764,7 +52343,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240612_081540-v1",
@@ -51871,7 +52451,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231005_021030-v2",
@@ -51978,7 +52559,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240527_183429-v1",
@@ -52085,7 +52667,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230922_040658-v2",
@@ -52192,7 +52775,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw231119_075248-v2",
@@ -52299,7 +52883,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw241229_155844-v1",
@@ -52406,7 +52991,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw240621_214041-v1",
@@ -52513,7 +53099,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw241201_055758-v1",
@@ -52620,7 +53207,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw230704_212616-v2",
@@ -52727,7 +53315,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     },
     {
       "id": "gwosc-gw190403_051519-v1",
@@ -52834,7 +53423,8 @@
           "label": "GWOSC catalog attribution",
           "url": "https://gwosc.org/acknowledgement/"
         }
-      ]
+      ],
+      "evidenceTier": "A"
     }
   ]
 }

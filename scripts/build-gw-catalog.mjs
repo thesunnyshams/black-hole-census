@@ -12,6 +12,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { TIER_BY_METHOD } from "../js/physics.js";
 
 const CATALOG_URL = "https://gwosc.org/eventapi/json/GWTC/";
 const LY_PER_MPC = 3.26156e6;
@@ -126,6 +127,7 @@ function toRecord(event) {
     population: "gravitational-wave",
     detectionMethod: "gravitational-waves",
     detectionLabel: "Gravitational waves",
+    evidenceTier: TIER_BY_METHOD["gravitational-waves"],
     distanceLy,
     components,
     remnant: {

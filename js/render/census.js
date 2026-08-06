@@ -23,7 +23,9 @@ export function createCensus(dom, records, onSelect) {
   let cssW = 0, cssH = 0, dpr = 1;
   let plotted = [];
   let selectedId = null;
-  const filters = { method: "all", population: "all", confidence: "all" };
+  /* Tier C is a population estimate rather than a claim about any one object,
+     so it stays out of the default view and has to be asked for. */
+  const filters = { method: "all", population: "all", confidence: "all", tier: "AB" };
   const coverage = dom.coverage || document.getElementById("census-coverage");
   const methods = [...new Set(records.map(record => record.detectionMethod))];
 
@@ -72,7 +74,8 @@ export function createCensus(dom, records, onSelect) {
       const methodMatch = filters.method === "all" || record.detectionMethod === filters.method;
       const populationMatch = filters.population === "all" || record.population === filters.population;
       const confidenceMatch = filters.confidence === "all" || confidenceTier(record) === filters.confidence;
-      return methodMatch && populationMatch && confidenceMatch;
+      const tierMatch = filters.tier === "all" || filters.tier.includes(record.evidenceTier);
+      return methodMatch && populationMatch && confidenceMatch && tierMatch;
     });
   }
 
@@ -161,7 +164,12 @@ export function createCensus(dom, records, onSelect) {
     if (coverage) {
       const plottedRecordCount = new Set(plotted.map(point => point.record.id)).size;
       const unknownCount = visibleRecords.length - plottedRecordCount;
-      coverage.textContent = `${plottedRecordCount} of ${visibleRecords.length} exhibits plotted${unknownCount ? ` · ${unknownCount} omitted because distance is not published` : ""}`;
+      /* Say out loud how many exhibits the tier filter is holding back, so a
+         smaller census never looks like a smaller universe. */
+      const tierHidden = filters.tier === "all" ? 0 : records.filter(record => !filters.tier.includes(record.evidenceTier)).length;
+      coverage.textContent = `${plottedRecordCount} of ${visibleRecords.length} exhibits plotted`
+        + (unknownCount ? ` · ${unknownCount} omitted because distance is not published` : "")
+        + (tierHidden ? ` · ${tierHidden} outside the selected evidence tier` : "");
     }
 
     const selected = plotted.filter(point => point.record.id === selectedId);
@@ -237,6 +245,15 @@ export function createCensus(dom, records, onSelect) {
         <option value="all">All records</option>
         <option value="supported">Confirmed / supported</option>
         <option value="candidate">Candidate / upper limit</option>
+      </select>
+    </label>
+    <label>How the mass was found
+      <select data-filter-select="tier">
+        <option value="AB">Measured on the object (A + B)</option>
+        <option value="A">A · direct only</option>
+        <option value="B">B · calibrated only</option>
+        <option value="C">C · statistical only</option>
+        <option value="all">Everything, including estimates</option>
       </select>
     </label>`;
   dom.filters.addEventListener("click", event => {

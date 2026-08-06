@@ -16,6 +16,7 @@
       "population": "dormant",
       "detectionMethod": "astrometry-radial-velocity",
       "detectionLabel": "Astrometry + radial velocity",
+      "evidenceTier": "A",
       "distanceLy": {
         "value": 1565,
         "lower": 1532,
@@ -61,6 +62,7 @@
       "population": "dormant",
       "detectionMethod": "astrometry-radial-velocity",
       "detectionLabel": "Astrometry + radial velocity",
+      "evidenceTier": "A",
       "distanceLy": {
         "value": 1925,
         "display": "about 1,925 light-years",
@@ -103,6 +105,7 @@
       "population": "x-ray-binary",
       "detectionMethod": "x-ray-binary-dynamics",
       "detectionLabel": "X-rays + companion dynamics",
+      "evidenceTier": "A",
       "distanceLy": {
         "value": 3457,
         "lower": 3066,
@@ -148,6 +151,7 @@
       "population": "dormant",
       "detectionMethod": "astrometry-radial-velocity",
       "detectionLabel": "Astrometry + radial velocity",
+      "evidenceTier": "A",
       "distanceLy": {
         "value": 3783,
         "lower": 3718,
@@ -193,6 +197,7 @@
       "population": "x-ray-binary",
       "detectionMethod": "x-ray-binary-dynamics",
       "detectionLabel": "X-rays + companion dynamics",
+      "evidenceTier": "A",
       "distanceLy": {
         "value": 7240,
         "lower": 6686,
@@ -238,6 +243,7 @@
       "population": "x-ray-binary",
       "detectionMethod": "x-ray-binary-dynamics",
       "detectionLabel": "X-rays + companion dynamics",
+      "evidenceTier": "A",
       "distanceLy": {
         "value": 7796,
         "lower": 7340,
@@ -287,6 +293,7 @@
       "population": "supermassive",
       "detectionMethod": "stellar-orbits-eht",
       "detectionLabel": "Stellar orbits + horizon-scale imaging",
+      "evidenceTier": "A",
       "distanceLy": {
         "value": 26997,
         "lower": 26895,
@@ -333,6 +340,7 @@
       "population": "gravitational-wave",
       "detectionMethod": "gravitational-waves",
       "detectionLabel": "Gravitational waves",
+      "evidenceTier": "A",
       "distanceLy": {
         "value": 1435086400,
         "lower": 880621200,

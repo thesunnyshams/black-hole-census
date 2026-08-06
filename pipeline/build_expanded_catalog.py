@@ -178,6 +178,7 @@ def parse_blackcat() -> list[dict]:
             "population": "x-ray-binary",
             "detectionMethod": "x-ray-binary-dynamics",
             "detectionLabel": "X-ray transient + binary dynamics",
+            "evidenceTier": "A",
             "distanceLy": distance_measurement,
             "massSolar": mass_measurement,
             "spin": {
@@ -288,6 +289,7 @@ def gw_record(event: dict) -> dict | None:
         "population": "gravitational-wave",
         "detectionMethod": "gravitational-waves",
         "detectionLabel": "Gravitational waves",
+        "evidenceTier": "A",
         "distanceLy": distance,
         "components": [
             {"role": "primary", "nature": "confirmed-black-hole", "massSolar": primary},

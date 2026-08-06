@@ -63,6 +63,20 @@ All three supplemental sets are marked `reviewLevel: "catalog-thin"` and display
 
 The two rebuild scripts each own one tier of `data/expanded-records.json` and leave the others untouched, so either can run alone. `pipeline/build_expanded_catalog.py` is the original assembler that produced the BlackCAT tier. All of them run at build time, not at page load, and their output is committed. Re-running any of them requires network access to the upstream source.
 
+## Evidence tiers
+
+Every record carries an `evidenceTier` describing what kind of thing its mass number actually is. It answers a different question from `status` (is there a black hole there?) and from `reviewLevel` (how hard did this project look at the record?), and the three are deliberately independent.
+
+| Tier | Meaning | Methods | Records |
+|---|---|---|---|
+| **A** | Direct. The object was weighed by something it moves, or by a fit to its own gravitational-wave signal. | astrometry, X-ray binary dynamics, stellar orbits, galaxy-centre dynamics, megamaser disks, star-cluster dynamics, gravitational waves | 552 |
+| **B** | Calibrated. Something real was measured on this object, but converting it to a mass needs a factor calibrated across the whole population. | reverberation mapping | 46 |
+| **C** | Statistical. One property of the object is fed through a relation calibrated on tier B. Defensible for a population, weak for any single object. | single-epoch virial | 0 |
+
+The tier is **implied by the detection method, not chosen per record**. `TIER_BY_METHOD` in `js/physics.js` is the single source of truth, the builders read it, and `validate-data.mjs` fails if any record's tier contradicts its method. That is what stops a future bulk ingest from quietly promoting a line-width estimate into a direct measurement.
+
+Tier C is empty today and exists so the large quasar catalogs have somewhere honest to land. Roughly 750,000 single-epoch virial masses are published and machine-readable (Wu & Shen 2022 from SDSS DR16Q, and overlapping catalogs from DR7 and SDSS-III/IV). Each is that quasar's emission-line width run through a relation calibrated on the ~95 reverberation-mapped objects that make up tier B. They are excluded from the census by default and require an explicit filter change, so the count of "known" black holes always states which standard of knowing produced it.
+
 **This is a teaching snapshot, not a canonical catalog and not a representative sample.** Different detection methods have wildly different selection effects, so the distribution of objects here reflects how astronomers look, not what actually exists.
 
 ## How the 3D works

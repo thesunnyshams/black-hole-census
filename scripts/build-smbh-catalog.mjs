@@ -21,6 +21,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { TIER_BY_METHOD } from "../js/physics.js";
 
 const VIZIER = "https://vizier.cds.unistra.fr/viz-bin/asu-tsv";
 const CATALOG = "J/ApJ/831/134";
@@ -127,6 +128,8 @@ function humanDistance(ly) {
 
 /* --- evidence vocabulary ------------------------------------------------- */
 
+/* Tiers come from js/physics.js so the catalog and the interface cannot drift
+   apart about what counts as a direct measurement. */
 const METHODS = {
   star: { key: "galaxy-centre-dynamics", label: "Stellar dynamics" },
   stars: { key: "galaxy-centre-dynamics", label: "Stellar dynamics" },
@@ -290,6 +293,7 @@ function toRecord(row, { cluster, references }) {
     population,
     detectionMethod: method.key,
     detectionLabel: method.label,
+    evidenceTier: TIER_BY_METHOD[method.key],
     distanceLy,
     massSolar,
     spin: {

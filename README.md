@@ -30,6 +30,7 @@ It saved me a lot of time with the schema. Getting one record shape to hold a do
 - Take every black hole the sources will actually give up. The deadline version stopped at 846 because the supermassive population was missing; adding van den Bosch's compilation took it to 1,076 and finally put something in the six orders of magnitude above Sagittarius A*.
 - A ceiling is a result. Where the literature says "no black hole was detected, here is the most it could weigh", the exhibit says exactly that instead of quietly dropping the object.
 - A neutron star in a merger is not a black hole, and the interface has to say so rather than average it into a count.
+- Label the evidence instead of picking a cutoff. Every record declares whether its mass was measured directly (tier A), measured and then scaled by a population factor (tier B), or inferred from a relation calibrated on tier B (tier C). The tier follows from the detection method and the validator enforces it, so the ~750,000 published single-epoch quasar masses have somewhere honest to land without a single one of them ever passing as a dynamical measurement.
 
 ## Run it
 

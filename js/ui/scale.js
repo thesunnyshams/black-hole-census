@@ -244,6 +244,9 @@ export function createScale(dom, { onSelectRecord } = {}) {
   function bridge() {
     if (!records.length) return "";
     const closest = records.reduce((best, record) => {
+      /* Match the census default: the nearest real black hole should be one
+         somebody actually weighed, not the nearest of a million estimates. */
+      if (record.evidenceTier === "C") return best;
       const value = displayMass(record)?.value;
       if (!Number.isFinite(value)) return best;
       const massValue = value * SOLAR_MASS_KG;
