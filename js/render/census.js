@@ -1,4 +1,5 @@
 import { allMasses, confidenceTier, formatDistanceShort, isBlackHole, natureLabel } from "../physics.js";
+import { sigfmt } from "../util.js";
 
 const COLORS = {
   "astrometry-radial-velocity": "#79af92",
@@ -23,6 +24,8 @@ export function createCensus(dom, records, onSelect) {
   let cssW = 0, cssH = 0, dpr = 1;
   let plotted = [];
   let selectedId = null;
+  /* The point a finger has settled on: shown but not yet opened. */
+  let settledId = null;
   /* Tier C is a population estimate rather than a claim about any one object,
      so it stays out of the default view and has to be asked for. */
   const filters = { method: "all", population: "all", confidence: "all", tier: "AB" };
@@ -48,8 +51,14 @@ export function createCensus(dom, records, onSelect) {
     })).join("");
   }
 
-  const PAD = { l: 60, r: 25, t: 230, b: 68 };
-  const mobilePad = { l: 50, r: 16, t: 270, b: 72 };
+  /* `t` is only the chart's own breathing room above the highest gridline
+     label. It used to be 230 and 270, which was not breathing room at all but
+     a hard-coded guess at how far down the floating panel reached. pad() works
+     that out from where the panel actually is now, and only when the panel is
+     genuinely on top of the chart, so stacked on a phone this is all the top
+     margin there is rather than 270 pixels of nothing. */
+  const PAD = { l: 60, r: 25, t: 26, b: 68 };
+  const mobilePad = { l: 50, r: 16, t: 22, b: 72 };
   const massValues = records.flatMap(record => plottableMasses(record).map(item => item.measurement.value));
   const distanceValues = records.map(record => record.distanceLy?.value).filter(Number.isFinite);
   const x0 = Math.log10(Math.min(...massValues) * .7);
@@ -61,7 +70,17 @@ export function createCensus(dom, records, onSelect) {
     const base = cssW < 700 ? mobilePad : PAD;
     const canvasRect = dom.canvas.getBoundingClientRect();
     const overlayRect = dom.overlay?.getBoundingClientRect();
-    const overlayBottom = overlayRect ? overlayRect.bottom - canvasRect.top + 28 : base.t;
+    if (!overlayRect) return base;
+
+    /* Keep the plot clear of the panel, but only where the panel is actually
+       on top of it. On a phone the two are stacked in a column now, and
+       reserving room for something sitting above the canvas rather than over
+       it pushed the whole plot into the bottom third of its own box. */
+    const overlaps = overlayRect.bottom > canvasRect.top && overlayRect.top < canvasRect.bottom
+      && overlayRect.right > canvasRect.left && overlayRect.left < canvasRect.right;
+    if (!overlaps) return base;
+
+    const overlayBottom = overlayRect.bottom - canvasRect.top + 28;
     return { ...base, t: Math.min(Math.max(base.t, Math.ceil(overlayBottom)), Math.max(base.t, cssH - 240)) };
   }
   function plotW() { const p = pad(); return cssW - p.l - p.r; }
@@ -176,10 +195,18 @@ export function createCensus(dom, records, onSelect) {
     for (const point of selected) {
       ctx.beginPath(); ctx.arc(point.x, point.y, 9, 0, Math.PI * 2); ctx.strokeStyle = "#efe2ca"; ctx.lineWidth = 1.6; ctx.stroke();
     }
+    /* The point a tap has settled on, marked so the readout is visibly about
+       something rather than floating over a crowd of identical dots. */
+    for (const point of plotted.filter(point => point.record.id === settledId)) {
+      ctx.beginPath(); ctx.arc(point.x, point.y, 13, 0, Math.PI * 2); ctx.strokeStyle = "#d6ad67"; ctx.lineWidth = 1.4; ctx.stroke();
+    }
   }
 
-  function nearest(x, y) {
-    let best = null, bestDistance = 15 * 15;
+  /* A fingertip is not a cursor. Fifteen pixels is a fair reach for a mouse
+     the visitor can place exactly; a thumb covers rather more than that and
+     cannot see what is underneath it. */
+  function nearest(x, y, reach = 15) {
+    let best = null, bestDistance = reach * reach;
     for (const point of plotted) {
       const distance = (point.x - x) ** 2 + (point.y - y) ** 2;
       if (distance < bestDistance) { bestDistance = distance; best = point; }
@@ -193,24 +220,78 @@ export function createCensus(dom, records, onSelect) {
     return { x: source.clientX - rect.left, y: source.clientY - rect.top };
   }
 
-  dom.canvas.addEventListener("pointermove", event => {
-    if (!active) return;
-    const pos = pointerPosition(event), point = nearest(pos.x, pos.y);
-    if (!point) { dom.tooltip.style.display = "none"; dom.canvas.style.cursor = "default"; return; }
+  /* What a point says about itself. `settled` is a tap rather than a hover, so
+     it names the action instead of describing one the visitor cannot perform:
+     there is no such thing as hovering with a thumb. */
+  function describe(point, settled) {
     const measurement = point.item?.measurement;
     const comparator = measurement?.qualifier === "lower-limit" ? "> " : measurement?.qualifier === "upper-limit" ? "< " : "";
     const component = point.record.kind === "merger-event" ? `${point.item.label} · ` : "";
-    dom.tooltip.innerHTML = `<strong>${point.record.name}</strong>${component}Mass ${comparator}${measurement?.value ?? "?"} M☉ · ${formatDistanceShort(point.record)} · click to open`;
+    /* Several of these masses are limits recovered from a logarithm, so their
+       raw value carries a dozen decimal places that mean nothing. The readout
+       rounds to the significant figures the rest of the interface uses. */
+    const mass = measurement?.value == null ? "?" : sigfmt(measurement.value);
+    const detail = `${component}Mass ${comparator}${mass} M☉ · ${formatDistanceShort(point.record)}`;
+    return `<strong>${point.record.name}</strong>${detail}`
+      + (settled ? `<button type="button" class="census-tip-open">Open exhibit</button>` : " · click to open");
+  }
+
+  /* The tip is a sibling of the canvas, not a child of it, and on a phone the
+     canvas is no longer pinned to the corner of the stage, so its own offset
+     has to be added. On a laptop that offset is zero and this is what it always
+     was. */
+  function placeTip(pos, settled) {
     dom.tooltip.style.display = "block";
-    dom.tooltip.style.left = `${Math.min(cssW - 180, pos.x + 12)}px`;
-    dom.tooltip.style.top = `${Math.min(cssH - 70, pos.y + 12)}px`;
+    dom.tooltip.style.pointerEvents = settled ? "auto" : "none";
+    const width = settled ? 210 : 180, height = settled ? 108 : 70;
+    const x = Math.max(0, Math.min(cssW - width, pos.x + 12));
+    /* Above the finger where there is room, so the hand is not covering the
+       thing it just asked about. */
+    const y = settled && pos.y > height + 12 ? pos.y - height - 12 : Math.min(cssH - height, pos.y + 12);
+    dom.tooltip.style.left = `${dom.canvas.offsetLeft + x}px`;
+    dom.tooltip.style.top = `${dom.canvas.offsetTop + Math.max(0, y)}px`;
+  }
+
+  function clearTip() {
+    dom.tooltip.style.display = "none";
+    dom.tooltip.style.pointerEvents = "none";
+    if (settledId) { settledId = null; draw(); }
+  }
+
+  let coarse = false;
+  dom.canvas.addEventListener("pointerdown", event => { coarse = event.pointerType !== "mouse"; });
+
+  dom.canvas.addEventListener("pointermove", event => {
+    /* Hover only. A touch pointer emits this while dragging, and following it
+       would tear down the readout the tap just put up. */
+    if (!active || event.pointerType !== "mouse") return;
+    const pos = pointerPosition(event), point = nearest(pos.x, pos.y);
+    if (!point) { dom.tooltip.style.display = "none"; dom.canvas.style.cursor = "default"; return; }
+    dom.tooltip.innerHTML = describe(point, false);
+    placeTip(pos, false);
     dom.canvas.style.cursor = "pointer";
   });
-  dom.canvas.addEventListener("pointerleave", () => { dom.tooltip.style.display = "none"; });
+  dom.canvas.addEventListener("pointerleave", () => { if (!settledId) dom.tooltip.style.display = "none"; });
+
   dom.canvas.addEventListener("click", event => {
     if (!active) return;
-    const pos = pointerPosition(event), point = nearest(pos.x, pos.y);
-    if (point) onSelect(point.record);
+    const pos = pointerPosition(event), point = nearest(pos.x, pos.y, coarse ? 26 : 15);
+    if (!point) { clearTip(); return; }
+
+    /* A mouse can point at a thing and read it before deciding. A finger
+       cannot, so the first tap answers what is under it and the second acts on
+       that answer. Opening an exhibit on the first tap made 596 points into a
+       minefield where the only feedback was being somewhere else. */
+    if (!coarse || settledId === point.record.id) { onSelect(point.record); clearTip(); return; }
+    settledId = point.record.id;
+    dom.tooltip.innerHTML = describe(point, true);
+    placeTip(pos, true);
+    draw();
+  });
+
+  dom.tooltip.addEventListener("click", () => {
+    const point = plotted.find(item => item.record.id === settledId);
+    if (point) { onSelect(point.record); clearTip(); }
   });
 
   const labels = {
@@ -279,7 +360,12 @@ export function createCensus(dom, records, onSelect) {
   });
 
   if (dom.overlay && "ResizeObserver" in window) {
-    new ResizeObserver(() => { if (active) resize(); }).observe(dom.overlay);
+    /* The canvas is watched as well as the panel, because on a phone it is no
+       longer the size of the stage: it is a block in a column whose height
+       changes when the panel above it grows or folds away. */
+    const watcher = new ResizeObserver(() => { if (active) resize(); });
+    watcher.observe(dom.overlay);
+    watcher.observe(dom.canvas);
   }
 
   return {

@@ -464,6 +464,30 @@ a { color: var(--gold-300); }
      dropped; the panel scrolls, which it already did. */
   .census-overlay { max-height: min(42dvh, calc(100dvh - 22rem)); overflow-y: auto; padding-right: .35rem; }
 
+  /* On a phone the census stops being a backdrop with a panel floating over it
+     and becomes an ordinary column: read the panel, scroll down, there is the
+     chart. Pinning a full-bleed canvas behind a scrolling panel meant the
+     chart never moved with the page, so scrolling revealed more panel over the
+     same fixed top half of a chart, which is exactly what it looked like.
+
+     Only these two children leave absolute positioning, and the rest of the
+     stage is untouched: an absolutely positioned child of a flex container is
+     not a flex item, so the scene canvas, the hero and the drawers carry on
+     being placed exactly as they were. */
+  .stage.census-mode { display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; }
+  .stage.census-mode .census-overlay {
+    position: static; order: 1; max-height: none; overflow: visible; padding-right: 0;
+    margin: calc(7.4rem + env(safe-area-inset-top)) 1rem 0;
+  }
+  .stage.census-mode .census-canvas {
+    position: relative; inset: auto; order: 2; flex: 0 0 auto;
+    width: auto; height: 62dvh; min-height: 20rem;
+    margin: 1.25rem 1rem calc(2.5rem + env(safe-area-inset-bottom));
+  }
+  /* The tabs live inside the stage, so once it scrolls they would leave with
+     it, taking the way out of this mode with them. */
+  .stage.census-mode .modes { position: fixed; }
+
   /* The chart is the census. On a phone the panel explaining it was 460 pixels
      of a 812 pixel screen, and the chart was left a 180 pixel letterbox
      underneath: four decades of distance in the height of a paragraph, which
@@ -544,4 +568,14 @@ a { color: var(--gold-300); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* The readout the census pins under a tap. On a pointer it is a passing label
+   and stays untouchable; settled by a finger it becomes something you can
+   actually hit, so it carries a real target rather than an instruction to
+   click, which is not a thing a thumb does. */
+.census-tip-open {
+  display: block; width: 100%; min-height: 2.75rem; margin-top: .55rem;
+  border: 1px solid var(--gold-300); background: transparent; color: var(--gold-300);
+  padding: .45rem .6rem; font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; cursor: pointer;
 }
