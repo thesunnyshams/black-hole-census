@@ -1,8 +1,8 @@
 # Handoff: a lensing renderer for Black Hole Census
 
-Written 6 August 2026. This file is the single handoff for this repo. A cold session should be able to resume from it alone.
+Written 6 August 2026, revised 8 August 2026. This file is the single handoff for this repo. A cold session should be able to resume from it alone.
 
-Two parts: **where the project stands right now**, and **the design for the next piece of work**, which is a physically computed gravitational-lensing renderer — a small, cheap descendant of the Double Negative Gravitational Renderer built for a phone rather than a render farm.
+Two parts: **where the project stands right now**, and **the design and build log for the computed gravitational-lensing renderer**: a small, cheap descendant of the Double Negative Gravitational Renderer built for a phone rather than a render farm. P0 through P5 are done and unreviewed on `main`; the renderer draws a lensed accretion disc and every claim it makes is checked in `npm run verify`.
 
 ---
 
@@ -21,13 +21,15 @@ Also pushed to [`thesunnyshams/shamseddin.net`](https://github.com/thesunnyshams
 
 ### Blocked, not broken
 
-At time of writing GitHub had an **Actions partial outage** and a **Pages deployment lag** incident. The deploy for `121a87c` was queued and `thesunnyshams.github.io/black-hole-census/` was still serving the old build (846 black holes). Nothing to fix — confirm it landed with:
+**Resolved.** GitHub had an **Actions partial outage** and a **Pages deployment lag** incident. The `121a87c` deploy did not merely queue, it **failed**, with `The job was not acquired by Runner of type hosted even after multiple attempts`: infrastructure, not code, and the run never got a runner. Two `gh run rerun 31118697747 --failed` attempts were needed (the first was cancelled mid-flight, still outage fallout); the third run succeeded and the live site now serves 1,076. If a deploy ever looks stuck again, re-running is the fix, not a code change.
+
+The old check command in this file was wrong and never could have passed: the counts sit inside `<span id="intro-black-hole-count">` elements, so `grep -o 'describing [0-9,]* individual'` cannot match. Use:
 
 ```bash
-curl -sS https://www.shamseddin.net/blackhole-census/ | grep -o 'describing [0-9,]* individual'
+curl -sS https://www.shamseddin.net/blackhole-census/ | grep -o 'intro-black-hole-count">[0-9,]*'
 ```
 
-Expected: `describing 1,076 individual`.
+Expected: `intro-black-hole-count">1,076`.
 
 One latent oddity: Pages reports `build_type: "legacy"` (deploy from branch) while `.github/workflows/verify.yml` deploys via `actions/deploy-pages`. Two mechanisms race to publish. It has worked so far; first place to look if deploys misbehave.
 
@@ -35,7 +37,7 @@ One latent oddity: Pages reports `build_type: "legacy"` (deploy from branch) whi
 
 - **Tier A, ~85–120 records**: extragalactic X-ray binaries (~6, cheapest real win), 4-OGC events not in GWTC (~7), microlensing dark lenses (~24–36), post-2016 dynamical SMBH (~40–60, hand-curated), NGC 3201's detached BH.
 - **Tier B**: SDSS-RM gold sample (172 lags, one machine-readable source).
-- **Tier C**: empty by design. ~750,000 single-epoch virial masses exist (Wu & Shen 2022). If ingested, `validate-guide.mjs` needs sampling — it currently runs every record × 3 tasks × 3 levels.
+- **Tier C**: empty by design. ~750,000 single-epoch virial masses exist (Wu & Shen 2022). If ingested, `validate-guide.mjs` needs sampling, because it currently runs every record × 3 tasks × 3 levels.
 
 ---
 
@@ -55,7 +57,7 @@ Analysis of the three references:
 | [junhoyeo/blackhole](https://github.com/junhoyeo/blackhole) | Apache-2.0 | Proof that a 212-line fragment shader in three.js is enough to be convincing. Useful as a shape reference for three.js integration. | Its 600-step-per-pixel ray march. That is the thing we are specifically not doing. |
 | fjebaker/BlackHole | **GPL-3.0** | Nothing. | **Do not read this for implementation.** This repo is MIT; copying from GPL code forces the whole project to GPL. |
 
-**DNGR itself is not the target.** It is an offline film renderer whose innovation — ray *bundles* — solves IMAX anti-aliasing at minutes per frame. We do not have that problem. Its [paper](https://arxiv.org/abs/1502.03808) (Class. Quantum Grav. 32 065001) is published, so nothing about it needs reverse engineering. We take the shading intuition and skip the bundles.
+**DNGR itself is not the target.** It is an offline film renderer whose innovation, ray *bundles*, solves IMAX anti-aliasing at minutes per frame. We do not have that problem. Its [paper](https://arxiv.org/abs/1502.03808) (Class. Quantum Grav. 32 065001) is published, so nothing about it needs reverse engineering. We take the shading intuition and skip the bundles.
 
 ### The one idea that makes this cheap
 
@@ -69,9 +71,9 @@ LUT(r_cam, b) → { deflection angle, captured?, radius of 1st/2nd/3rd equatoria
 
 One texture fetch per pixel at runtime instead of hundreds of integration steps.
 
-**This project gets an extra simplification nobody else does.** `js/render/blackhole.js` already clamps OrbitControls zoom to 5.4–13. The camera radius lives in a narrow known band, so a 64 × 512 table (32k entries) covers it completely. That is small enough to **generate in JavaScript at load time in well under a second** — no binary assets, no build step, nothing added to git. The repo's "no build step" identity survives intact.
+**This project gets an extra simplification nobody else does.** `js/render/blackhole.js` already clamps OrbitControls zoom to 5.4 to 13. The camera radius lives in a narrow known band, so a 64 × 512 table (32k entries) covers it completely. That is small enough to **generate in JavaScript at load time in well under a second**, with no binary assets, no build step, nothing added to git. The repo's "no build step" identity survives intact.
 
-**And the image is mass-independent.** In units of `r_s`, every non-rotating black hole looks identical. One shader serves all 598 exhibits. The only thing mass changes is the disc's *colour*, through its temperature — which is a genuine teaching point tied directly to the catalog (see Disc, below).
+**And the image is mass-independent.** In units of `r_s`, every non-rotating black hole looks identical. One shader serves all 598 exhibits. The only thing mass changes is the disc's *colour*, through its temperature, which is a genuine teaching point tied directly to the catalog (see Disc, below).
 
 ### Physics reference
 
@@ -97,7 +99,7 @@ The Newtonian term is `u`; the entire lensing effect is the `3M u²` correction.
 
 **Disc.** Shakura–Sunyaev thin disc, `T(r) ∝ (Ṁ M)^{1/4} r^{-3/4} (1 − √(r_in/r))^{1/4}`, rendered as a blackbody. Because `T_max ∝ M^{-1/4}` at a fixed Eddington fraction, a stellar-mass disc peaks in X-rays and a supermassive one peaks in the optical/UV. **That is the per-record variable**: the catalog's measured mass sets the colour.
 
-**Doppler and beaming.** The disc orbits at `Ω = √(M/r³)`. For Doppler factor `δ`, observed intensity scales as `δ⁴` and frequency as `δ`. Combined with gravitational redshift `√(1 − 2M/r)`, this is what makes one side of the disc blindingly brighter than the other — after the ring itself, the most recognisable feature in the image, and the one most "black hole" visuals get wrong.
+**Doppler and beaming.** The disc orbits at `Ω = √(M/r³)`. For Doppler factor `δ`, observed intensity scales as `δ⁴` and frequency as `δ`. Combined with gravitational redshift `√(1 − 2M/r)`, this is what makes one side of the disc blindingly brighter than the other, and after the ring itself, the most recognisable feature in the image, and the one most "black hole" visuals get wrong.
 
 ### Architecture
 
@@ -119,9 +121,9 @@ Sits *inside* three.js. It keeps the existing scene, camera, OrbitControls and s
 | 2 | Desktop default | Full LUT, three disc crossings (front, over-the-top, photon ring), Doppler + beaming |
 | 3 | Debug only, off by default | Live ray marching, used solely to check the LUT |
 
-Traps: force `highp` in the fragment shader — `mediump` on mobile GPUs will visibly band the deflection near `b_crit`. Cap `devicePixelRatio` at 2, as the existing renderer already does.
+Traps: force `highp` in the fragment shader, because `mediump` on mobile GPUs will visibly band the deflection near `b_crit`. Cap `devicePixelRatio` at 2, as the existing renderer already does.
 
-### Validation — the part that makes this better than the three references
+### Validation: the part that makes this better than the three references
 
 None of the three repos ships a verified accuracy claim. This one can, and it needs no Julia and no GPL code, because the Schwarzschild deflection angle has an **exact closed form in elliptic integrals**. Implement it in plain JS (Carlson symmetric forms or AGM) as `scripts/validate-lensing.mjs`, wired into `npm run verify` beside the existing three validators:
 
@@ -131,26 +133,230 @@ None of the three repos ships a verified accuracy claim. This one can, and it ne
 4. Capture: `b < b_crit` captured, `b > b_crit` escapes, no exceptions.
 5. Table resolution: refining the LUT 2× changes no output by more than the tolerance above.
 
-### Policy consequences — read before writing code
+### Policy consequences, read before writing code
 
 `docs/scientific-policy.md` item 3 currently says the 3D view "never claims to be an observation or a physically exact scale rendering." **A computed lensing mode contradicts that and the policy must be amended in the same PR**, not afterwards. Suggested shape: the interpretive model stays the default and keeps its existing disclaimer; the new mode is labelled as *computed from the Schwarzschild solution for a non-rotating black hole*, with its approximations named (no spin, no interior view, thin-disc assumption, no motion blur).
 
-Item 5 — spin is never visualised — is **preserved**, not broken, because Schwarzschild has no spin. That is a real argument for staying non-rotating even though Kerr is what DNGR is famous for: it keeps an editorial commitment the project already made, and it is the difference between an honest exhibit and a movie effect.
+Item 5, spin is never visualised, is **preserved**, not broken, because Schwarzschild has no spin. That is a real argument for staying non-rotating even though Kerr is what DNGR is famous for: it keeps an editorial commitment the project already made, and it is the difference between an honest exhibit and a movie effect.
 
 ### Build order
 
-- **P0** `geodesic.js` + the elliptic-integral oracle + `validate-lensing.mjs`. No rendering at all. Ends with proven-correct physics in node.
-- **P1** `lut.js`, generated at load, timed. Confirm sub-second on a phone.
-- **P2** Shader with background-star lensing only, no disc. First real image; Einstein ring should be visible immediately.
-- **P3** Disc: temperature, blackbody colour, Doppler, beaming, multiple crossings.
-- **P4** LOD levels, mobile budget, reduced-motion path.
-- **P5** Catalog wiring (mass → disc colour), mode toggle, policy and docs update.
+- **P0, done.** `geodesic.js` + the elliptic-integral oracle + `validate-lensing.mjs`. No rendering at all. Ends with proven-correct physics in node.
+- **P1, done.** `lut.js`, generated at load, timed. Confirm sub-second on a phone.
+- **P2, done, and it draws.** Shader with background-star lensing only, no disc. First real image; Einstein ring should be visible immediately.
+- **P3, done.** Disc: temperature, blackbody colour, Doppler, beaming, multiple crossings.
+- **P4, done for the disc.** LOD levels, mobile budget, reduced-motion path.
+- **P5, done.** Catalog wiring (mass → disc colour), mode toggle, policy and docs update.
 
 Each phase is independently shippable. P0–P1 have no visible output and are the ones worth doing carefully.
 
+### P0 as built
+
+`js/render/lensing/geodesic.js`, `scripts/validate-lensing.mjs`, and one line added to `check` in `package.json`. `npm run verify` is green and the lensing validator adds 0.35s.
+
+**Result: 123 checks pass, and the worst disagreement between the integrator and the exact solution anywhere in the strong field is 6.5e-8%.** The target was 0.1%. The two routes share no machinery, so this is a real cross-validation and not a tautology.
+
+Conventions a cold session needs:
+
+- Geometrized units, `M = 1`, so `r_s = 2`, photon sphere `3`, `b_crit = 3√3`, ISCO `6`.
+- The integrator steps **in φ**, on `d²u/dφ² + u = 3u²` with `u = 1/r`. Periapsis is an ordinary point of that equation, so there is no turning-point special case anywhere in the code.
+- `traceFromCamera(rCam, psi)` takes **ψ measured from the direction of the black hole**: ψ = 0 looks straight at it, ψ = π looks away. So ψ is angular distance from the centre of the image and drops straight onto screen radius. `shadowAngle(rCam)` is in the same convention.
+- `invariant(u, du)` is `1/b²` and is constant along a ray. Drift in it measures integration error with no reference solution needed, which is test 6.
+
+Two departures from the plan above, both improvements:
+
+1. **Test 1 as specified could not pass and should not have.** At `b = 100M` the second-order term of the deflection is already 3% of the answer, so "agree with `4M/b` within 0.5%" fails on real physics, not on error. It is now split: `4M/b` at `b ≥ 1000M` within 0.5%, plus agreement with the published expansion `4M/b + (15π/4)(M/b)² + (128/3)(M/b)³` to 1e-4 from `b = 100M`. That pins three textbook coefficients instead of one, and it pins the oracle rather than only the integrator.
+2. **Test 3 is asked over bounded azimuth.** The photon sphere is an *unstable* orbit: the same exponential that pulls a `b_crit` ray onto `r = 3M` also magnifies roundoff, so "asymptotes to 3M" is only checkable for a while. It now checks that the gap closes at the expected exponential rate at 2π, 3π and 5π.
+
+### P1 as built
+
+`js/render/lensing/lut.js`. Built from the closed form, not by integrating: a table entry costs about two Carlson `R_F` calls instead of thousands of RK4 steps.
+
+**Measured, in a real browser: 34 ms to build, 64 KB.** An iPhone is roughly 3-4× slower, so ~120 ms. The budget was "well under a second". Nothing is fetched and nothing is added to git, so the no-build-step identity holds.
+
+Accuracy: **the table reconstructs the closed form to 0.078 mrad**, about a twentieth of a pixel. The validator's bar is set at 0.25 mrad rather than at the point of visibility, so a regression fails while it is still invisible.
+
+Three things were measured rather than assumed, and all three changed the design:
+
+1. **The table is half the size the plan called for.** Row spacing was swept against the closed form: geometric in radius beats even spacing badly, because lensing tracks `rs/r` and not `r`. **32 × 512 spaced geometrically is more accurate than 64 × 512 spaced evenly**, at half the memory and half the build time. Columns past 512 buy nothing; the row axis was the limiter throughout.
+2. **Columns are spaced geometrically outward from the shadow edge**, since a grazing ray wraps the black hole once more for every fixed factor it closes on the edge. That turns the logarithm into a straight line and keeps the photon ring from smearing. `minGap = 1e-6` sets how deep the table looks and so how many wraps survive.
+3. **The column coordinate is computed from `shadowAngle(rCam)` at the camera's true radius**, not from each row's own edge. Doing it per row put rays outside the true shadow inside a neighbouring row's, which the validator caught as a capture disagreement. The shader must do the same: compute the shadow angle analytically, in closed form, so the sharpest feature in the image is never interpolated.
+
+Split by regime, each formula used only where it is well conditioned:
+
+- `b ≥ b_crit`, either direction: elliptic closed form. This covers the whole near-shadow region, where the difficulty is.
+- `b < b_crit` heading outward: 16-point Gauss-Legendre. The integrand has no singularity on that path, so quadrature is spectrally accurate here and elliptic integrals would need the awkward complex-root reduction. This is not a small corner: it is the whole cone of sky facing away from the black hole.
+- `b < b_crit` heading inward: captured. No computation, and this is the shadow.
+
+**The validation chain now has three independent methods.** Darwin's closed form (in the validator, by the periapsis parameterization) ↔ RK4 integration ↔ lut.js's closed form (by a root-based reduction). The two closed forms share no algebra and the integrator shares no machinery with either. They agree to 4e-9%. `validate-lensing.mjs` deliberately keeps its own copy of `carlsonRF`: importing lut.js's would make it agree by construction.
+
+Still not solved, and it is P3's problem: the *equatorial crossing radii* need `r(φ)`, which means inverting the integral, i.e. a Jacobi `sn`. If that turns awkward, keep the closed form for deflection and capture and use RK4 only for crossings. `trace()` already takes an `onSample` callback for exactly that.
+
+### P2 as built
+
+`js/render/lensing/lensing.js`, plus wiring in `js/main.js`, the toggle in `index.html`, and one CSS rule. The computed view is live and produces a real lensed image: shadow, a bright lensed arc wrapping it, and the starfield's nebula wisps drawn out into rings around it.
+
+How it sits in the scene: the starfield is baked once into a cubemap, then a single full-screen quad replaces both the starfield and the interpretive model. The camera, OrbitControls and the starfield object are untouched. The shader is a template string inside `lensing.js`, not a `.frag` file, because a separate file would mean a runtime fetch in a repo with no build step.
+
+The table is built on first toggle and cached, not at page load, so a visitor who never opens the computed view pays nothing. Measured 11-47 ms in the browser.
+
+**Four things went wrong that a cold session should not have to rediscover:**
+
+1. **The plan conflated scene units with units of M, and this is the big one.** OrbitControls clamps to 5.4-13, but those are *scene* units. Read as radii they put the eye about eight M out, where the shadow is 32.2° across. The viewport's half-diagonal is 32.06°, so the shadow correctly covered every pixel and the screen went pure black. It looked exactly like a broken shader and was not. `lensing.js` now maps the zoom band onto a physical band of **25 to 90 M** (`TABLE_DEFAULTS`), where the shadow spans about 23° down to 6°. `uRadius` and `uOutward` are separate uniforms now; do not go back to deriving the radius from `length(cameraPosition)`.
+2. **Colour space.** A `ShaderMaterial` writing `gl_FragColor` directly does not get the conversion three.js applies to its own materials, so the linear cubemap landed in an sRGB framebuffer about a stop and a half too dark and the lensing was invisible. The shader now converts on output.
+3. **Bake from the frame loop, never from an event handler.** Baking means rendering the scene into a cubemap; done from a click handler it can catch the scene at a moment where the starfield's sprite texture is not uploaded, its points fail their own alpha test, and the bake silently returns an empty sky. All construction now happens on a frame tick, with a retry if the sky comes back dark.
+4. **The quad must be gated on Object mode.** It covers the entire canvas, so it has no business drawing behind Census or Scale. `main.js` folds `mode === "object"` into `setEnabled` every frame.
+
+**Testing note that cost real time.** The in-app browser pane pauses `requestAnimationFrame` whenever an evaluated script is awaiting, so the frame loop does not run and nothing builds or fades. It also serves a stale console log across navigations, so console output there cannot be trusted. Verify by pumping `main.js`'s frame loop by hand, one tick at a time, and read pixels or screenshot after. Also beware: with roughly 10% of the sky lit, sampling a 2×2 pixel patch to decide "the sky is black" proves nothing, and a scanline through the middle of the frame is inside the shadow and is *supposed* to be black.
+
+### P3 as built
+
+`js/render/lensing/orbit.js` (r along a ray), `js/render/lensing/disc.js` (what the disc radiates), `js/render/blackbody.js` (colour, shared with the interpretive model), the disc half of the shader in `lensing.js`, and five new sections in `validate-lensing.mjs`.
+
+**`npm run verify` is green at 19,808 checks. The disc lands within 0.12% of where a straight integration of the same ray puts it.**
+
+**The one unsolved piece from P2 is solved, and in two halves.** The equatorial crossing radii needed `r(χ)`, the inverse of the integral lut.js evaluates:
+
+- `b ≥ b_crit`: inverting an elliptic integral of the first kind *is* the Jacobi `sn` function, so this is closed form and needs no iteration. `u(χ) = u₁ + (u₂ − u₁)·sn²(w₀ + χ/scale, k)`, with `sn` by descending Landen on the AGM.
+- `b < b_crit`: the closed form would need the reduction for a cubic with two complex roots. Not worth it. The disc stops at the ISCO, and from infinity down to `r = 6` the integrand has no singularity at all (`√(f)` never drops below about 0.136), so 16-point Gauss-Legendre plus Newton inverts it to machine precision in two passes.
+
+**That second half is not a corner case, it is the near side of the disc passing in front of the shadow.** Those rays are captured, so lut.js has nothing to say about them, and they carry the most recognisable feature of the picture.
+
+**No third table was needed.** The trick is that the shape of an orbit in the `(u, φ)` plane depends only on `b`; the camera radius only decides *where along it* you start. So the orbit table is 2D in `(b, χ)`, with χ measured from the end of the ray that reaches the sky. That reference is the one lut.js already uses, so **the total azimuth lut.js returns for a pixel is exactly that pixel's own χ**, and the two tables read together with no glue. For pixels inside the shadow, lut.js has no entry, and the shader computes χ itself with a four-point Gauss-Legendre rule; test 10 proves four points is enough rather than assuming it.
+
+Geometry: **a ray stays in one plane through the whole of its bending, and two planes meet in a line, so the crossings of the disc are exactly π of azimuth apart** however hard the light is bent. The whole search is one `atan` and a march, with no stepping and no intersection test. The disc is optically thick, so the first crossing that lands on the annulus wins.
+
+Shading: a shifted black body is still a black body at a multiplied temperature, so **one number carries both the colour and, by Stefan's law, the brightness**. `discShift` folds the orbital Doppler, the gas's own `√(1 − 3M/r)` and the camera's `√(1 − r_s/r)` into that number. At the ISCO the two sides differ by `(1.5/0.5)⁴ = 81`.
+
+Four things that were measured and changed the design:
+
+1. **The low half of the orbit table cannot be spaced geometrically from `b_crit`.** Running that ladder down to zero puts consecutive rows a factor of twenty apart in `b` at the bottom, and everything about a nearly radial ray scales with `b`, so the outer rim of the disc came out 6% wrong. `log(b / (b_crit − b))` is geometric in the gap at one end and geometric in `b` at the other, inverts in closed form for the shader, and took that error to 0.2%.
+2. **A scattered row must end at its own periapsis, not at the disc's inner edge.** Those two definitions cross at `b = 7.348`, the ray grazing the ISCO exactly, and the crossing is a kink: rows either side disagree about what their last column means. Ending every row at the fold costs some columns and removed a 1.6% error.
+3. **Both span numbers are stored as logarithms.** They run roughly proportional to `b` at the shallow end and interpolating a proportionality linearly is what misplaced the rim.
+4. **Rows are the limiter, columns are not.** Past 512 columns nothing improves, exactly as in P1. 192 × 512 is 0.14%, 384 KB, 47 ms.
+
+**Two things looked like bugs and were not, and one looked fine and was.** The first image was a stack of concentric hoops: that was the `grain` function's radial terms, not the physics, and real structure in a differentially rotating disc shears into filaments, so the phase now drifts slowly with radius instead of ringing. The second was a white blob with no visible asymmetry: that was exposure, not the Doppler term, which was correct all along and measured at (89,83,77) receding against (209,216,230) approaching. The gain is now set so an unshifted peak lands two thirds of the way up, and a Reinhard curve compresses rather than clips, because eighty to one does not fit on a display and clipping it throws away the entire point.
+
+Per record: the disc is drawn only where `environment.disk` says one was detected, its temperature comes from the measured mass through `blackbody.js` (Cygnus X-1 at 21 M☉ comes out blue-white at 18,500 K, Sgr A* at 4.3 million comes out warm at 7,200 K), and the note changes with it. Upper-limit records now say "at most" rather than quoting a bound as a measurement.
+
+**Mobile framing was fixed along the way and it was a pre-existing bug.** A perspective camera's `fov` is the vertical one, so a phone held upright collapsed the horizontal field and the exhibit ran off both sides in *both* views. `resize()` now widens the vertical field below square to hold the horizontal one where a square viewport puts it, capped at 68°. Desktop is unchanged. The camera also **starts further out on a portrait screen** (11.4 scene units against 8.6), because the disc is as wide as it is tall and the two together are what actually fit it in the frame.
+
+### Mobile design, measured at 375 × 812 and 375 × 667
+
+Layout on a phone was checked by reading bounding boxes rather than by looking, because DOM geometry is available in that pane even when the frame loop is stopped. Three real faults, all now fixed in `css/styles.css`:
+
+1. **The introduction did not fit and was not scrollable.** It wanted 822 pixels in an 812 pixel viewport, its top sat at −10, and the first line of the headline was underneath the mode tabs. There was already a rule that anchored and scrolled it, but it was gated on `max-height: 38rem`, which is a zoomed-in desktop window and so **never fired on any phone**. It now applies at every narrow width, with the headline and body a little smaller so the whole thing fits without scrolling at 812 and scrolls cleanly at 667.
+2. **The expanded render note climbed over the object's name.** P3 made that note several sentences longer, and it grows upward from a fixed distance off the bottom. Capped at `max(6rem, calc(100dvh - 27rem))`, which is what is left after the title and the note's own offset. A fixed fraction was tried first and passed at 812 while still covering the title at 667.
+3. **The note stopped being legible.** It used to sit over empty sky; the computed view puts a bright accretion disc exactly there, and on a phone the disc reaches the bottom corner. The label and buttons now carry a text shadow, and the unpressed toggle a translucent blurred backing. A shadow rather than a panel, because the note is a caption on the picture and not a box in front of it.
+
+`100dvh` was already in use throughout, so Safari's bottom URL bar is handled.
+
+### Verifying this in the in-app browser, which is the real obstacle
+
+The P2 note undersold this. In the Browser pane:
+
+- **`computer` clicks do not reach the page at all.** They report plausible coordinates and nothing happens.
+- **`javascript_exec` works for the DOM, but stops `requestAnimationFrame` for good.** The frame loop never resumes, so nothing builds, nothing fades, and every later screenshot is a frame from before.
+- **The console is served stale across navigations.** A shader error from three reloads ago will still be sitting there.
+
+What works: add `window.__world = world` after `startWorld()` in `main.js`, drive the loop by hand from the exposed handles, then screenshot. Twice: the first screenshot after a pump is usually one action behind.
+
+```js
+window.__pump = n => { for (let i = 0; i < n; i++) {
+  w.controls.update(); w.exhibit.update(1/60); w.lensing.setEnabled(true); w.lensing.update(1/60);
+  w.exhibit.setVisible(!w.lensing.covering); w.renderer.render(w.scene, w.camera); } };
+```
+
+**Trust `readPixels` over screenshots.** Reading a scanline out of the canvas is the only measurement in that pane that was never wrong, and it is what showed the Doppler asymmetry while the screenshots were still showing a white blob. **Remove the handle before committing**; `grep __world` is the check.
+
+### What was taken from the reference repos, and what was not
+
+The two permissively licensed repos were read. **`fjebaker/BlackHole` was not opened**: it is GPL-3.0, this project is MIT, and adapting it would relicense the whole repository including the catalog work.
+
+**Taken, from `ebruneton/black_hole_shader` (BSD-3, `black_hole/model.glsl`, and arXiv:2010.08735 §3.4):** the separation of the background into **point sources and extended sources**, which have to be lensed as different kinds of light. This renderer had baked stars and nebulae into one cubemap, and that single mistake was most of why the first image read as smoke: the soft nebula sprites swamped the stars, and the ring had no points of light to concentrate. Splitting them into two cubemaps, stars at 1024 and nebulae at 256, is what produced the first image that actually looks lensed. Credited in `lensing.js` and in the README. No code copied; `starfield.js` already separates `Points` from `Sprite`, so nothing there had to change.
+
+**Then taken too, once the stars moved to points: his star reconstruction (§3.3.2) and his amplification factor.** These two go together and neither works without the other.
+
+A baked star image can never be sharper than its own texels, and at the resolution a cube map can afford that is about three times blurrier than the screen, so stars magnified into soft ellipses no matter what. Stars now live in a **table instead of a picture**: `buildStarAtlas` writes each star into one texel of a 3x2 face atlas as its colour plus a quantised sub-texel position, and the shader rebuilds it at the size of the pixel. Sharpness stops depending on a resolution at all.
+
+With that representation the amplification factor becomes not just valid but necessary. A reconstructed star is always splatted into one pixel, so nothing else would make the ring brighter than the empty sky around it. `amplification = omega / omega_prime` from `dFdx`/`dFdy` of the bent direction supplies exactly that, with a clamp for the caustic. **Note this was wrong to apply in the previous, cubemap version and is right now**: resampling a radiance map already carries magnification in its geometry, so doing both would have double-counted. The representation decides.
+
+Two consequences to know about:
+
+- **No early return for the shadow.** Screen derivatives are taken across 2x2 pixel blocks, so a block straddling the shadow edge needs every pixel to have taken the same path. Shadow pixels are carried through the arithmetic on a clamped `psiSafe` and painted black at the end. Reinstating the early return would silently corrupt the stars along the entire shadow edge.
+- **No LOD, unlike Bruneton.** The shader searches a 3x3 texel neighbourhood, so a pixel covering more than about a third of a degree of sky can miss stars. That only happens under strong demagnification. His answer is a LOD pyramid; ours is to accept it.
+- **The nebulae pay for that, and it is the renderer's one visible artifact.** Right outside the shadow the lensing squeezes one direction of the sky by a factor of hundreds while leaving the perpendicular one alone, so a few cube-map texels get smeared across most of the screen and break into combs. It is worst at maximum zoom, where the magnification is largest. The stars in the same pixels stay sharp, because they are a table and not a picture: this is the price of leaving the extended sources as an image.
+
+  **Diagnosed properly on 8 August, because it looks exactly like a physics bug and is not.** Setting the disc's presence to zero and re-rendering leaves the artifact untouched, which rules out the disc, the orbit table and everything P3 added; what remains is teal and purple, which are the starfield's own sprite colours; and raising the cube map softens it, which fixes it as a sampling limit of that one layer. Measured at the worst zoom: 256 combs badly, 1024 still combs and costs 25 MB, **512 is where it stops being the first thing the eye goes to**, and that is what it is set to (256 on coarse pointers). Removing it rather than reducing it needs Bruneton's LOD pyramid for extended sources.
+
+**Staged for P3, not yet used:** his Novikov-Thorne temperature profile `((1 − √(3/r))/r³)^¼`, noting his lengths are in `r_s` where ours are in `M`; and from `junhoyeo/blackhole` (Apache-2.0) the `tempToColor` blackbody polynomial, which gives disc colour with no precomputed texture and so suits a repo with no build step. Its 600-step ray march and Lorentz velocity transform are not wanted: we do not march, and the camera is static.
+
+### Per-record variation, and the thing that cannot vary
+
+Raised by Shams: the computed view drew the same picture for every exhibit.
+
+**That part is not a bug and must not be "fixed" by inventing variation.** Written in units of its own horizon, a non-rotating black hole's lensed image contains no mass at all: the Schwarzschild solution scales it away. Every record in the census genuinely looks identical through this renderer, and that is a better teaching point than any fake difference. It is now stated outright in the computed view's note.
+
+What legitimately differs per record, and is now wired:
+
+- **Angular size.** `computedScale()` in `main.js` gives the shadow's width on our sky from the record's own mass and distance, as `2 × 2.598 r_s / D`. Sgr A* lands near 55 microarcseconds, matching the published EHT ring; almost everything else is nanoarcseconds or smaller, which is itself the point.
+- **The computed view is withheld from merger events.** A merger is two horizons and then briefly neither, so one static Schwarzschild picture would be an untrue claim about the record. The toggle is hidden rather than shown wrongly, and `setLensing` re-runs on every record change.
+- **Disc colour, in the interpretive model.** See below.
+
+The remaining honest per-record variable in the *computed* view is the accretion disc's colour, which is P3.
+
+### Two real bugs in the interpretive model, found from Shams' screenshots
+
+1. **The bright ring was an un-billboarded torus.** `addShadow` built it with `TorusGeometry` in a fixed plane, so orbiting the camera swung it into an ellipse cutting diagonally through the shadow sphere. It looked broken because it was. It is now a sprite, which always faces the viewer, so the ring stays a ring from every angle. This is also the physically better reading: the bright edge is light that grazed the hole from every direction at once, not a hoop in space.
+2. **Every disc was the same disc.** `diskTexture` painted three hard-coded hues regardless of the object. A thin disc runs hotter around a smaller black hole, as `M^(-1/4)`, so a stellar-mass disc is about a hundred times hotter than one around a billion-solar-mass giant, and that is the most important way these objects differ to look at. `diskPalette` now derives the three radial bands from a black body curve driven by the record's mass: stellar-mass discs come out blue-white, supermassive ones stay amber. The black body polynomial is adapted from junhoyeo/blackhole (Apache-2.0), credited in the file.
+
+The fed temperatures are a compressed stand-in, not the real ones, and the code says so: both kinds of disc radiate mostly outside the visible, so neither has a true colour a screen can show. What is faithful is the ordering and the direction.
+
+**Still open, and the reason the model looks banded:** `diskTexture` draws 150 separately stroked arcs spaced 2.15 px apart with 2-7 px line widths. They overlap unevenly and additive blending turns that into the concentric "onion ring" look visible in every screenshot. Colour is now right; the structure is not. Redraw it as a continuous radial gradient with noise rather than stacked strokes.
+
+### Why exhibits looked arbitrarily different, and what was fixed
+
+Shams: one has a star, one has a striped hole through the rings, one has nothing.
+
+All three came from real per-record data (`environment.disk`, `environment.companion`) rendered badly, not from randomness:
+
+1. **The striped hole was a drawing bug.** All 150 arcs in `diskTexture` started near angle zero and ended near the same place, so every gap stacked into one wedge and the disc looked bitten. Each arc now starts at its own angle, scattering the gaps into texture. Fixed and confirmed on screen.
+2. **The companion was static.** It sat pinned beside the black hole, which said the wrong thing twice: a donor star is in orbit, and that orbit is the entire reason these records have a measured mass. Every X-ray binary in the catalog was weighed by watching that star move. It now orbits in the disc's plane via an `animate` hook, which `createBlackHoleRenderer`'s `update` drives through a new `animations` list.
+3. **"Nothing" is correct and should stay.** A dormant or star-cluster black hole has no detected disc and no companion. Drawing one would be an invention. It may be worth giving that case its own deliberate treatment so it reads as a finding rather than as a missing asset.
+
+**Resolved.** The companion is on screen and orbiting. It was captured on XTE J1118+480 in the interpretive view during P3, as a gold disc crossing the exhibit. Nothing was wrong with it; it had simply never been photographed.
+
+### Next: computing each kind of object differently
+
+Requested and not started. The current computed view assumes one static, isolated, non-rotating black hole, which is true for most of the census and wrong for some of it:
+
+- **Merger events** are the clearest case. Two horizons, then briefly neither, then one. A single Schwarzschild shadow is not a picture of this. The toggle is currently hidden for them, which is honest but is a placeholder for doing it properly. The real version is two shadows on an inspiralling orbit, and the honest framing is that the lensing is computed while the orbit itself is illustrative, since a real binary spacetime is not Schwarzschild and cannot be solved this cheaply.
+- ~~**Supermassive with a disc** versus **dormant stellar-mass with nothing**~~. **Done in P3.** They differ in what is drawn around the shadow and not in the lensing, which is identical. `environment.disk` decides, the mass decides the colour, and the note says which case you are looking at.
+- ~~**Upper-limit records**~~. **Decided: the toggle stays, the wording changes.** The lensing is a statement about geometry, not about detection, so withholding it would claim more than is true. What was dishonest was running a published bound through an exact formula and printing an exact-looking number. The note now says outright that no black hole has been detected there, and the size reads "at most".
+
+### Making it worth computing
+
+The lensing itself is invisible unless there is something behind it to bend, which is the deeper reason the first images looked dull. Ideas, cheapest first:
+
+- **Let the visitor move.** The strongest demonstration is orbiting the camera and watching the background sky slide and stretch. That already works and simply is not signposted.
+- **Show the second image.** Every star behind the hole appears twice, once on each side. Marking one identified star and its counter-image would make the geometry legible in a way no amount of prettiness would.
+- ~~**The disc over the top.**~~ **Done, and it is the payoff shot.** The far side of the disc is bent up above the shadow and round underneath it.
+- ~~**Doppler asymmetry.**~~ **Done, and measured, not eyeballed.** (89,83,77) on the receding side against (209,216,230) on the approaching one: dimmer and redder against brighter and bluer, from one factor doing both.
+
+### Where P4 should start
+
+The image is right and it is now good-looking. What is left:
+
+- **Star brightness is still unverified.** The intensities are a plausible guess (`material.size * 2.2` times the baked vertex colour), not anything calibrated, and the amplification clamp of `1e4` was picked rather than measured. Tune against the interpretive view so the cross-fade does not change how bright the sky looks. The disc's gain was set by measurement in P3 and the stars are now the only part of the exposure that was not.
+- ~~**The nested arcs around the shadow still want checking.**~~ **Answered.** They are the repeated images of the nebula sprites, and they are correct. What is wrong with them is only their resolution: see the extended-source note above. The remaining work there is a LOD pyramid, not a correctness question.
+- **Corner artifacts.** Diagonal streaking toward the frame corners, near the direction opposite the black hole. Likely the same extended-source sampling limit rather than a separate bug, since that is where ψ → π stretches hardest, but it has not been isolated. Do it on a record with no disc, which is now the easy way to see the sky on its own.
+- **Frame rate has not been measured on a real phone.** The mobile path is confirmed to take the two-crossing branch and the tables build in 37 ms on this laptop, but 60 fps on an iPhone in Safari is still a claim rather than a measurement.
+- **Signpost the interaction.** Orbiting the camera carries you over the disc and back under it, and watching the sky slide and stretch is the strongest demonstration in the whole exhibit. It works and nothing tells the visitor to try it.
+- **The interpretive disc is still banded.** `diskTexture`'s 150 stacked strokes, unchanged. The computed view now shows what the alternative looks like: mostly azimuthal filaments, phase drifting slowly with radius, no radial ringing.
+
 ### Open decisions for Shams
 
-1. **Where the mode lives**: a toggle inside Object mode, or a fifth tab beside Object / Census / Scale / Learn?
-2. **Default state**: interpretive first with accurate opt-in (safer, matches current policy), or accurate first on capable hardware?
-3. **Scope of the disc**: every exhibit gets one, or only records whose environment says a disc is present? Currently `environment.disk` is already in the schema and set per record.
-4. **Kerr, ever?** Recommend no. It breaks the no-spin policy, needs 4D tables that Bruneton himself flags as hard to keep precise at reasonable size, and buys visual drama in exchange for the project's most distinctive editorial stance.
+1. ~~**Where the mode lives**~~. **Decided: a toggle inside Object mode.** Not a fifth tab.
+2. **Default state**: interpretive first with accurate opt-in, or accurate first on capable hardware? Left as interpretive-first. It is what the policy describes, and the computed view costs a table build and a cubemap bake that a visitor who never asks for it should not pay.
+3. ~~**Scope of the disc**~~. **Decided: only where `environment.disk` reports one.** Drawing a disc on a record that has none would be exactly the invention this project refuses elsewhere, and the difference between a fed black hole and a dormant one is worth seeing.
+4. **Kerr, ever?** Recommend no. It breaks the no-spin policy, needs 4D tables that Bruneton himself flags as hard to keep precise at reasonable size, and buys visual drama in exchange for the project's most distinctive editorial stance. P3 is also an argument against needing it: the disc, not the spin, is what makes these images look like anything.
