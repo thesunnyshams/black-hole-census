@@ -1,10 +1,11 @@
 {
   "version": "0.0.1",
+  "autoPort": true,
   "configurations": [
     {
       "name": "static-serve",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["scripts/serve.mjs", "8322"],
+      "runtimeArgs": ["scripts/serve.mjs"],
       "port": 8322
     }
   ]

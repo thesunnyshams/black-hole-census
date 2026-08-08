@@ -180,6 +180,23 @@ a { color: var(--gold-300); }
 }
 .render-note > span { color: var(--bone-200); text-transform: uppercase; letter-spacing: .1em; }
 .render-note button { min-height: 2.75rem; margin-left: .5rem; border: 0; background: transparent; color: var(--gold-300); cursor: pointer; }
+/* This note used to sit over empty sky. The computed view puts a bright
+   accretion disc exactly where it is, and on a phone the disc reaches the
+   bottom corner, so the label and the controls need to hold their own against
+   a white background as well as a black one. A shadow rather than a panel:
+   the note is a caption on the picture, not a box in front of it. */
+.render-note > span, .render-note > button { text-shadow: 0 1px 4px oklch(4% .012 70 / .92); }
+/* The computed view is a claim about physics, not a decoration, so its control
+   sits inside the note that says what the picture is, and reads as pressed
+   rather than as a link when it is on. */
+.render-note .render-note-mode {
+  min-height: 2rem; padding: .3rem .6rem; border: 1px solid var(--line); text-transform: uppercase; letter-spacing: .06em; font-size: .62rem;
+  background: oklch(8% .012 70 / .55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.render-note .render-note-mode[aria-pressed="true"] { background: var(--gold-300); border-color: var(--gold-300); color: var(--ink-950); text-shadow: none; }
+/* Compact enough to sit inline where a pointer can hit it precisely, and back
+   to a full-size target on a finger. */
+@media (pointer: coarse) { .render-note .render-note-mode { min-height: 2.75rem; } }
 .render-note p { display: none; margin: .35rem 0 0; padding: .75rem; background: var(--surface-raised); border: 1px solid var(--line); line-height: 1.55; }
 .render-note.expanded p { display: block; }
 
@@ -408,16 +425,40 @@ a { color: var(--gold-300); }
   /* Cap the panel so the chart always keeps a usable share of a phone screen.
      Nothing is dropped; the copy scrolls inside the panel instead. */
   .census-overlay { max-height: calc(100dvh - 22rem); overflow-y: auto; padding-right: .35rem; }
-}
 
-/* Keep all text and controls reachable when desktop zoom produces a short CSS viewport. */
-@media (max-width: 47.99rem) and (max-height: 38rem) {
+  /* The introduction is a full page of reading, and centring it on a phone put
+     the first line of the headline underneath the mode tabs and the last
+     button past the bottom of the screen. Measured at 375 by 812: the panel
+     wanted 822 pixels in an 812 pixel viewport and its top sat at −10.
+
+     Anchoring it below the tabs and letting it scroll inside itself makes
+     every part of it reachable at any phone height rather than only on a tall
+     one. This used to apply only below 38rem of height, which is a desktop
+     window zoomed in, and so never fired on the phones it was written for. */
   .intro {
     top: calc(7.2rem + env(safe-area-inset-top)); bottom: max(.75rem, env(safe-area-inset-bottom));
-    left: 1rem; width: auto; max-height: none; overflow-y: auto;
+    left: 1rem; right: 1rem; width: auto; max-height: none; overflow-y: auto;
     transform: translateY(.5rem); padding: 1.4rem 1.5rem;
   }
   .intro.on { transform: translateY(0); }
+  /* Enough smaller that the whole introduction very nearly fits without
+     scrolling, and no smaller: it is still the largest thing on the screen. */
+  .intro h2 { font-size: clamp(1.95rem, 8vw, 2.6rem); }
+  .intro > p:not(.section-label) { font-size: .92rem; line-height: 1.55; }
+
+  /* The computed view's note runs to several sentences and grows upward from
+     the bottom of the screen, so on a phone it has to be allowed to run out of
+     room and scroll rather than climb over the object it is describing.
+
+     The cap is what is left after the object's name and the note's own
+     distance from the bottom, not a fixed fraction: a fraction that left the
+     title clear on a 812 pixel screen still covered it on a 667 pixel one. */
+  .render-note p { max-height: max(6rem, calc(100dvh - 27rem)); overflow-y: auto; }
+}
+
+/* Keep all text and controls reachable when desktop zoom produces a short CSS
+   viewport. The introduction is handled above now, at every narrow width. */
+@media (max-width: 47.99rem) and (max-height: 38rem) {
   .census-overlay {
     top: calc(7.4rem + env(safe-area-inset-top)); bottom: max(.75rem, env(safe-area-inset-bottom));
     overflow-y: auto; padding-right: .35rem;

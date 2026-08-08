@@ -10,7 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "..");
-const port = Number(process.argv[2]) || 8322;
+const port = Number(process.argv[2]) || Number(process.env.PORT) || 8322;
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",

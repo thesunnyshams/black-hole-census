@@ -1,9 +1,14 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { loadCensus } from "./data.js";
-import { blackHolesIn } from "./physics.js";
+import { blackHolesIn, displayMass, schwarzschildRadius } from "./physics.js";
+import { num } from "./util.js";
+
+/* Exact by the definition of the light year and the metre. */
+const LIGHT_YEAR_KM = 9.4607304725808e12;
 import { createStarfield } from "./render/starfield.js";
 import { createBlackHoleRenderer } from "./render/blackhole.js";
+import { createLensingRenderer } from "./render/lensing/lensing.js";
 import { createCensus } from "./render/census.js";
 import { createCatalog } from "./ui/list.js";
 import { renderDetail, renderHero } from "./ui/detail.js";
@@ -24,6 +29,7 @@ const dom = {
   detailHeading: $("detail-heading"), uncertainty: $("uncertainty-callout"), measurements: $("measurements"),
   radiusStory: $("radius-story"), evidence: $("evidence-summary"), matters: $("why-matters"), sources: $("source-links"),
   renderNote: $("render-note"), renderNoteToggle: $("render-note-toggle"),
+  renderNoteLabel: $("render-note-label"), renderNoteCopy: $("render-note-copy"), lensingToggle: $("lensing-toggle"),
   censusOverlay: $("census-overlay"), censusCoverage: $("census-coverage"), censusTableBody: $("census-table-body"), filters: $("filter-row"), lesson: $("lesson"),
   scale: $("scale"), scalePresets: $("scale-presets"), scaleAmount: $("scale-amount"), scaleUnit: $("scale-unit"),
   scaleSlider: $("scale-slider"), scaleHeadline: $("scale-headline"), scaleFigure: $("scale-figure"),
@@ -205,6 +211,97 @@ dom.renderNoteToggle.addEventListener("click", () => {
   dom.renderNoteToggle.setAttribute("aria-expanded", String(expanded));
 });
 
+/* Two views of the same object, and the label has to say which one is on
+   screen without the visitor having to ask. The interpretive model stays the
+   default: it is the one whose limits the project has always described, and
+   the computed view makes a stronger claim that deserves to be opted into.
+
+   Both descriptions name their own approximations. Neither claims to be a
+   photograph, because neither is. */
+/* The computed view's copy is per record, because the honest thing to say
+   about it changes from record to record.
+
+   The picture itself does not. A non-rotating black hole's lensed image is the
+   same image at every mass: written in units of the horizon radius, the
+   Schwarzschild solution has no mass left in it. That is not a shortcut in
+   this renderer, it is the physics, and it is a better fact than any invented
+   variation would be. What mass and distance really change is how large the
+   thing would appear from here, which the catalog can answer for each record
+   and which is the number below. */
+const RENDER_NOTES = {
+  interpretive: {
+    label: "Interpretive 3D model",
+    copy: () => "This is a teaching model, not a direct photograph. Its visible surroundings show the kind of evidence available; its apparent size is not to scale."
+  },
+  computed: {
+    label: "Computed · Schwarzschild",
+    copy: record => {
+      const scale = computedScale(record);
+      const shared = "Every pixel here is traced along a light path solved from the Schwarzschild solution, so the shadow, the Einstein ring and the distortion of the background stars are computed rather than drawn.";
+      const universal = " Written in units of its own horizon, the bending is identical for every non-rotating black hole in the census: mass changes the scale, never the shape.";
+      /* The disc is the one thing on screen that is this record's own, so what
+         the note says about it has to change with the record. Drawing one where
+         the catalog reports none would be an invention, and saying nothing
+         about the absence would let it read as an oversight. */
+      const disc = record?.environment?.disk
+        ? " The accretion disc is this record's own: its temperature comes from the measured mass, and one side is far brighter than the other because the gas orbiting towards us is doing so at a good fraction of the speed of light. Its far side is the arc bent up over the top of the shadow."
+        : " No accretion disc is drawn, because this record reports none detected.";
+      const named = " It is still not a photograph: the black hole is treated as non-rotating, the background stars as infinitely distant, the disc's extent and its temperature scale are illustrative, and there is no motion blur.";
+      const bound = record?.status === "mass-upper-limit"
+        ? ` No black hole has been detected here: the mass is a published upper limit, so the size below is a bound on one and not a measurement of one.`
+        : "";
+      return shared + universal + bound + (scale ? ` For ${record.name || "this record"}, that shadow would be ${scale} across from Earth.` : "") + disc + named;
+    }
+  }
+};
+
+/* The one thing in the computed view that is genuinely this record's own: how
+   wide its shadow would be on our sky, from the measured mass and distance.
+   The shadow's radius is 3√3 GM/c², which is 2.598 horizon radii.
+
+   Where the mass is a published upper limit rather than a detection, so is
+   this: the sentence has to say "at most", because a bound run through an
+   exact formula comes out an exact-looking number and stops looking like a
+   bound. Policy item 7. */
+function computedScale(record) {
+  const radius = schwarzschildRadius(displayMass(record));
+  const distanceLy = record.distanceLy?.value;
+  if (!radius || !Number.isFinite(distanceLy) || distanceLy <= 0) return null;
+  const microArcseconds = 2 * 2.598 * radius.value / (distanceLy * LIGHT_YEAR_KM) * 206264806247;
+  const bounded = record.status === "mass-upper-limit" ? "at most " : "about ";
+  if (microArcseconds >= 1) return `${bounded}${num(microArcseconds, microArcseconds < 10 ? 1 : 0)} microarcseconds`;
+  if (microArcseconds >= 1e-3) return `${bounded}${num(microArcseconds * 1e3, 0)} nanoarcseconds`;
+  return "far too small for any telescope built or planned";
+}
+
+/* A black hole that has not merged is one object with one horizon. A merger
+   event is two, and then briefly neither, so a single static Schwarzschild
+   picture would be a claim about it that is simply untrue. The computed view
+   is withheld there rather than shown wrongly. */
+function supportsComputedView(record) {
+  return !!record && record.kind !== "merger-event";
+}
+
+/* Which view the visitor asked for. The renderer is told separately, in the
+   frame loop, because the answer is also no whenever Object mode is not the
+   one on screen: the computed view draws over the whole canvas and has no
+   business doing that behind the census or the size sandbox. */
+let lensingWanted = false;
+
+function setLensing(on) {
+  lensingWanted = on && supportsComputedView(selected);
+  const note = RENDER_NOTES[lensingWanted ? "computed" : "interpretive"];
+  dom.renderNoteLabel.textContent = note.label;
+  dom.renderNoteCopy.textContent = note.copy(selected);
+  dom.lensingToggle.setAttribute("aria-pressed", String(lensingWanted));
+  dom.lensingToggle.textContent = lensingWanted ? "Interpretive view" : "Computed view";
+  dom.lensingToggle.hidden = !supportsComputedView(selected);
+}
+
+dom.lensingToggle.addEventListener("click", () => {
+  setLensing(dom.lensingToggle.getAttribute("aria-pressed") !== "true");
+});
+
 function selectRecord(record, options = {}) {
   selected = record;
   catalogController?.setSelected(record.id);
@@ -215,6 +312,10 @@ function selectRecord(record, options = {}) {
     radius: dom.radiusStory, evidence: dom.evidence, matters: dom.matters, sources: dom.sources
   });
   world?.exhibit.show(record);
+  /* The computed view is per record now, so switching records has to refresh
+     what it claims, and withdraw it entirely where it cannot be honest. */
+  world?.lensing.setDisc({ present: !!record.environment?.disk, massSolar: displayMass(record)?.value });
+  setLensing(lensingWanted);
   dom.guideResponse.classList.remove("on");
   dom.guideResponse.innerHTML = "";
   lastGuideTask = null;
@@ -255,7 +356,8 @@ function setMode(next) {
   dom.censusCanvas.setAttribute("aria-hidden", String(!censusOn));
   dom.renderNote.inert = !objectOn;
   dom.detailsTrigger.inert = !objectOn;
-  world?.exhibit.setVisible(objectOn);
+  /* The exhibit's visibility is set in the frame loop, which is the only
+     place that knows whether accurate mode is currently covering it. */
   if (censusOn) censusController?.activate(); else censusController?.deactivate();
   if (lessonOn || scaleOn) closeDetails({ restoreFocus: false });
 }
@@ -332,8 +434,21 @@ function startWorld() {
   renderer.toneMappingExposure = 1.05;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(42, 1, .05, 4000);
-  camera.position.set(0, .15, 8.6);
+  /* A perspective camera's field of view is the vertical one, so a phone held
+     upright leaves the horizontal field far narrower than the design assumes
+     and the exhibit runs off both sides. Below square, the vertical field
+     widens to hold the horizontal one where it sits on a square viewport. The
+     cap is the point past which the perspective itself starts to look wrong.
+
+     Both views follow this, the computed one because it rebuilds each pixel's
+     ray from the camera's own projection matrix. */
+  const BASE_FOV = 42;
+  const camera = new THREE.PerspectiveCamera(BASE_FOV, 1, .05, 4000);
+  /* Further out to begin with on a portrait screen. A phone held upright has
+     far less room across than down, and the exhibit is as wide as it is tall,
+     so the framing that suits a laptop puts the accretion disc off both sides
+     at once. The visitor can still zoom to either end of the same range. */
+  camera.position.set(0, .15, window.innerHeight > window.innerWidth ? 11.4 : 8.6);
   const controls = new OrbitControls(camera, dom.scene);
   controls.enableDamping = true; controls.dampingFactor = .08; controls.enablePan = false;
   controls.minDistance = 5.4; controls.maxDistance = 13; controls.rotateSpeed = .4; controls.zoomSpeed = .65;
@@ -344,10 +459,18 @@ function startWorld() {
   const starfield = createStarfield(THREE, scene);
   const exhibit = createBlackHoleRenderer(THREE, scene);
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const lensing = createLensingRenderer(THREE, {
+    renderer, scene, camera, starfield: starfield.group,
+    hideExhibit: hidden => exhibit.setVisible(!hidden)
+  });
 
   function resize() {
     const width = dom.stage.clientWidth, height = dom.stage.clientHeight;
-    renderer.setSize(width, height, false); camera.aspect = width / Math.max(height, 1); camera.updateProjectionMatrix();
+    renderer.setSize(width, height, false);
+    camera.aspect = width / Math.max(height, 1);
+    const halfBase = Math.tan(BASE_FOV * Math.PI / 360);
+    camera.fov = Math.min(68, 2 * Math.atan(halfBase / Math.min(1, camera.aspect)) * 180 / Math.PI);
+    camera.updateProjectionMatrix();
     censusController?.resize();
   }
   window.addEventListener("resize", resize);
@@ -360,11 +483,17 @@ function startWorld() {
     controls.update();
     exhibit.update(dt);
     if (!reduceMotion.matches) starfield.update(dt);
+    lensing.setEnabled(lensingWanted && mode === "object");
+    lensing.update(dt);
+    /* Accurate mode draws the whole frame itself, so once its quad is opaque
+       the starfield and the interpretive model behind it are wasted work. */
+    starfield.group.visible = !lensing.covering;
+    exhibit.setVisible(mode === "object" && !lensing.covering);
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-  return { renderer, scene, camera, controls, exhibit, resize };
+  return { renderer, scene, camera, controls, exhibit, lensing, resize };
 }
 
 async function boot() {

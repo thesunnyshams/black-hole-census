@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "serve": "node scripts/serve.mjs",
-    "check": "node scripts/validate-data.mjs && node scripts/validate-guide.mjs && node scripts/validate-physics.mjs",
+    "check": "node scripts/validate-data.mjs && node scripts/validate-guide.mjs && node scripts/validate-physics.mjs && node scripts/validate-lensing.mjs",
     "verify": "npm run check && node scripts/check-syntax.mjs"
   },
   "engines": {
