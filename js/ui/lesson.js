@@ -172,7 +172,7 @@ export function createLesson(dom) {
     const exampleText = answerRevealed && step.answer ? `${step.example}\n\n${step.answer}` : step.example;
     dom.example.hidden = !exampleText;
     dom.example.textContent = exampleText;
-    dom.sources.innerHTML = lesson.sources.map(source => `<a href="${source.url}" target="_blank" rel="noreferrer">${source.label} ↗</a>`).join("");
+    dom.sources.innerHTML = lesson.sources.map(source => `<a href="${source.url}" target="_blank" rel="noreferrer">${source.label}</a>`).join("");
 
     dom.back.disabled = topicIndex === 0 && stepIndex === 0;
     dom.back.style.visibility = dom.back.disabled ? "hidden" : "visible";

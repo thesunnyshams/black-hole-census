@@ -134,8 +134,11 @@
         <div class="census-copy">
           <p class="section-label">The incomplete census</p>
           <h2>Mass across a seemingly impossible scale</h2>
-          <p id="census-description">Each dot is a sourced exhibit, with its horizontal bars showing its mass uncertainty, one-sided arrows marking limits and pointing toward the possible true mass. Distance is on a logarithmic scale because the nearest and furthest black holes can't share a linear scale. The data table provides the same mass-distance relationship.</p>
-          <div class="census-key" aria-label="Chart legend"><span><i class="point-key"></i>Estimate</span><span><i class="interval-key"></i>Uncertainty interval</span><span><i class="limit-key">→</i>Lower limit; true mass lies right</span><span><i class="limit-key">←</i>Upper limit; true mass lies left, or there is no black hole</span></div>
+          <button type="button" class="census-brief-toggle" id="census-brief-toggle" aria-expanded="true" aria-controls="census-brief">How to read this chart</button>
+          <div class="census-brief" id="census-brief">
+            <p id="census-description">Each dot is a sourced exhibit, with its horizontal bars showing its mass uncertainty, one-sided arrows marking limits and pointing toward the possible true mass. Distance is on a logarithmic scale because the nearest and furthest black holes can't share a linear scale. The data table provides the same mass-distance relationship.</p>
+            <div class="census-key" aria-label="Chart legend"><span><i class="point-key"></i>Estimate</span><span><i class="interval-key"></i>Uncertainty interval</span><span><i class="limit-key">→</i>Lower limit; true mass lies right</span><span><i class="limit-key">←</i>Upper limit; true mass lies left, or there is no black hole</span></div>
+          </div>
           <p class="census-coverage" id="census-coverage" role="status"></p>
           <details class="census-data" id="census-data">
             <summary id="census-data-summary">Browse the filtered census as a data table</summary>
@@ -206,7 +209,7 @@
       </section>
 
       <button class="details-trigger" id="details-trigger" type="button" aria-controls="detail-panel" aria-expanded="false">
-        <span>Open evidence & measurements</span><span aria-hidden="true">↗</span>
+        <span>Open evidence &amp; measurements</span>
       </button>
     </main>
 

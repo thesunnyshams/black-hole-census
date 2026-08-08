@@ -277,6 +277,10 @@ a { color: var(--gold-300); }
 .census-copy { display: grid; align-content: start; gap: .55rem; }
 .census-overlay h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(1.8rem, 3.1vw, 3.15rem); line-height: 1.02; }
 .census-overlay p:not(.section-label) { max-width: 54ch; margin: 0; color: var(--bone-400); font-size: .75rem; line-height: 1.48; }
+/* On anything wider than a phone the chart has room to spare, so the reading
+   instructions are simply present and the control that would hide them is not
+   rendered at all. */
+.census-brief-toggle { display: none; }
 .census-key { display: flex; flex-wrap: wrap; gap: .45rem 1rem; margin-top: .55rem; color: var(--bone-300); font-size: .67rem; }
 .census-key span { display: inline-flex; align-items: center; gap: .35rem; }
 .census-key i { display: inline-block; color: var(--gold-300); font-style: normal; }
@@ -452,7 +456,30 @@ a { color: var(--gold-300); }
   .census-overlay p:not(.section-label) { font-size: .72rem; }
   /* Cap the panel so the chart always keeps a usable share of a phone screen.
      Nothing is dropped; the copy scrolls inside the panel instead. */
-  .census-overlay { max-height: calc(100dvh - 22rem); overflow-y: auto; padding-right: .35rem; }
+  /* A firm share of the screen for the panel, and the rest is the chart's.
+     The old cap reserved 22rem for the chart, but the panel's own content ran
+     past it in every state, so the panel always took its maximum and the chart
+     always got the leftovers: a 180 pixel letterbox holding four decades of
+     distance. Capping the panel instead of the chart inverts that. Nothing is
+     dropped; the panel scrolls, which it already did. */
+  .census-overlay { max-height: min(42dvh, calc(100dvh - 22rem)); overflow-y: auto; padding-right: .35rem; }
+
+  /* The chart is the census. On a phone the panel explaining it was 460 pixels
+     of a 812 pixel screen, and the chart was left a 180 pixel letterbox
+     underneath: four decades of distance in the height of a paragraph, which
+     is why it stopped reading as a chart at all.
+
+     The instructions fold away instead. Nothing is removed, and the filters,
+     the coverage count and the data table all stay where they were, because
+     those are the parts you operate rather than read once. */
+  .census-brief-toggle {
+    display: inline-flex; align-items: center; min-height: 2.75rem;
+    margin: 0; padding: 0; border: 0; background: transparent;
+    color: var(--gold-300); font-size: .72rem; text-align: left; cursor: pointer;
+  }
+  .census-brief-toggle::after { content: "+"; margin-left: .45rem; font-family: var(--font-data); }
+  .census-brief-toggle[aria-expanded="true"]::after { content: "−"; }
+  .census-brief[hidden] { display: none; }
 
   /* The introduction is a full page of reading, and centring it on a phone put
      the first line of the headline underneath the mode tabs and the last

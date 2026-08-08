@@ -30,7 +30,7 @@ const dom = {
   radiusStory: $("radius-story"), evidence: $("evidence-summary"), matters: $("why-matters"), sources: $("source-links"),
   renderNote: $("render-note"), renderNoteToggle: $("render-note-toggle"),
   renderNoteLabel: $("render-note-label"), renderNoteCopy: $("render-note-copy"), lensingToggle: $("lensing-toggle"),
-  censusOverlay: $("census-overlay"), censusCoverage: $("census-coverage"), censusTableBody: $("census-table-body"), filters: $("filter-row"), lesson: $("lesson"),
+  censusOverlay: $("census-overlay"), censusBrief: $("census-brief"), censusBriefToggle: $("census-brief-toggle"), censusCoverage: $("census-coverage"), censusTableBody: $("census-table-body"), filters: $("filter-row"), lesson: $("lesson"),
   scale: $("scale"), scalePresets: $("scale-presets"), scaleAmount: $("scale-amount"), scaleUnit: $("scale-unit"),
   scaleSlider: $("scale-slider"), scaleHeadline: $("scale-headline"), scaleFigure: $("scale-figure"),
   scaleFacts: $("scale-facts"), scaleBridge: $("scale-bridge"),
@@ -210,6 +210,30 @@ dom.renderNoteToggle.addEventListener("click", () => {
   const expanded = dom.renderNote.classList.toggle("expanded");
   dom.renderNoteToggle.setAttribute("aria-expanded", String(expanded));
 });
+
+/* How to read the census chart: shown outright on a laptop, folded away on a
+   phone, where the panel explaining the chart was taking more of the screen
+   than the chart.
+
+   The starting state follows the viewport rather than being remembered,
+   because the reason to fold it is the size of the screen and nothing else. A
+   visitor who opens it and then rotates the phone keeps it open, since by then
+   the choice is theirs rather than the layout's. */
+function syncCensusBrief() {
+  if (!dom.censusBrief || dom.censusBrief.dataset.touched) return;
+  const fold = isMobile();
+  dom.censusBrief.hidden = fold;
+  dom.censusBriefToggle?.setAttribute("aria-expanded", String(!fold));
+}
+dom.censusBriefToggle?.addEventListener("click", () => {
+  const shown = dom.censusBrief.hidden;
+  dom.censusBrief.hidden = !shown;
+  dom.censusBrief.dataset.touched = "1";
+  dom.censusBriefToggle.setAttribute("aria-expanded", String(shown));
+  censusController?.resize();
+});
+window.addEventListener("resize", syncCensusBrief);
+syncCensusBrief();
 
 /* Two views of the same object, and the label has to say which one is on
    screen without the visitor having to ask. The interpretive model stays the

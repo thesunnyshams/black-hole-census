@@ -93,7 +93,7 @@ export function renderDetail(record, dom) {
   dom.radius.innerHTML = fact ? `<p class="section-label">${fact.label}</p><div class="radius-value">${formatRadius(radius)}</div><p>${fact.text}</p><p><small>${radiusCaveat}</small></p>` : "";
   dom.evidence.textContent = record.evidenceSummary;
   dom.matters.textContent = record.whyItMatters;
-  dom.sources.innerHTML = (record.sources || []).map(source => `<a class="source-link" href="${source.url}" target="_blank" rel="noreferrer"><span>${source.label}${source.year ? ` · ${source.year}` : ""}</span><span>Open ↗</span></a>`).join("");
+  dom.sources.innerHTML = (record.sources || []).map(source => `<a class="source-link" href="${source.url}" target="_blank" rel="noreferrer"><span>${source.label}${source.year ? ` · ${source.year}` : ""}</span><span>Open</span></a>`).join("");
 }
 
 export function renderHero(record, dom) {
