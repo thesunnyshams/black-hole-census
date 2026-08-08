@@ -392,10 +392,38 @@ a { color: var(--gold-300); }
 .scale-bridge small { color: var(--bone-600); font-family: var(--font-data); font-size: .68rem; }
 
 @media (max-width: 47.99rem) {
-  .scale { inset: 5.2rem .75rem .75rem; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); overflow-y: auto; }
+  /* The mode tabs end 7.25rem down, so a panel starting at 5.2rem had its own
+     first line underneath them. Measured on a phone: the panel's top edge sat
+     at 83 pixels and the tabs ran to 116. */
+  .scale {
+    inset: calc(7.6rem + env(safe-area-inset-top)) .75rem max(.75rem, env(safe-area-inset-bottom));
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); overflow-y: auto;
+  }
   .scale-controls { padding: 1.3rem 1.1rem; border-right: 0; border-bottom: 1px solid var(--line); }
   .scale-readout { padding: 1.3rem 1.1rem; }
   .scale-fact { grid-template-columns: minmax(0, 1fr); gap: .2rem; }
+
+  /* Side by side these are two columns that scroll independently, which is
+     right. Stacked on a phone they became two scrollers inside a third, so
+     setting a mass and then reaching the size it gives you meant finding the
+     correct one of them to drag. One column, one scroll, from the question
+     straight through to the answer. */
+  .scale { grid-template-rows: auto auto; }
+  .scale-controls, .scale-readout { overflow: visible; }
+
+  /* Learn had no phone layout at all. Its two columns held their widths at
+     375 pixels, so the contents list kept its 13.5rem and the lesson itself
+     was left with about 86: a headline at 34 pixels wrapping to one letter a
+     line, which is what the reader actually got. Same treatment as Scale: one
+     column, one scroll, contents then lesson. */
+  .lesson {
+    inset: calc(7.6rem + env(safe-area-inset-top)) .75rem max(.75rem, env(safe-area-inset-bottom));
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; overflow-y: auto;
+  }
+  .learn-index { padding: 1.3rem 1.1rem; border-right: 0; border-bottom: 1px solid var(--line); overflow: visible; }
+  .learn-reader { padding: 1.3rem 1.1rem; overflow: visible; }
+  .learn-reader h2 { max-width: none; font-size: clamp(1.8rem, 7.5vw, 2.4rem); }
+  .lesson-example { font-size: .95rem; }
 }
 
 @media (min-width: 48rem) {
@@ -445,6 +473,12 @@ a { color: var(--gold-300); }
      scrolling, and no smaller: it is still the largest thing on the screen. */
   .intro h2 { font-size: clamp(1.95rem, 8vw, 2.6rem); }
   .intro > p:not(.section-label) { font-size: .92rem; line-height: 1.55; }
+
+  /* Everything a finger has to hit gets a finger-sized target. These two were
+     the only controls left under 44 pixels once the phone layout was measured:
+     the size presets at 35 and the introduction's skip link at 36. */
+  .scale-presets button { min-height: 2.75rem; }
+  .intro-skip { min-height: 2.75rem; padding: .45rem 0; }
 
   /* The computed view's note runs to several sentences and grows upward from
      the bottom of the screen, so on a phone it has to be allowed to run out of
