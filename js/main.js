@@ -211,19 +211,17 @@ dom.renderNoteToggle.addEventListener("click", () => {
   dom.renderNoteToggle.setAttribute("aria-expanded", String(expanded));
 });
 
-/* How to read the census chart: shown outright on a laptop, folded away on a
-   phone, where the panel explaining the chart was taking more of the screen
-   than the chart.
+/* How to read the census chart: folded by default at every width. pad() sizes
+   the plot area to clear this panel, so the instructions cost the chart their
+   own height on a laptop as well as a phone. The legend is outside the fold,
+   so the marker shapes stay decodable while it is closed.
 
-   The starting state follows the viewport rather than being remembered,
-   because the reason to fold it is the size of the screen and nothing else. A
-   visitor who opens it and then rotates the phone keeps it open, since by then
-   the choice is theirs rather than the layout's. */
+   Once opened, it stays open: dataset.touched marks the choice as the
+   visitor's rather than the layout's. */
 function syncCensusBrief() {
   if (!dom.censusBrief || dom.censusBrief.dataset.touched) return;
-  const fold = isMobile();
-  dom.censusBrief.hidden = fold;
-  dom.censusBriefToggle?.setAttribute("aria-expanded", String(!fold));
+  dom.censusBrief.hidden = true;
+  dom.censusBriefToggle?.setAttribute("aria-expanded", "false");
 }
 dom.censusBriefToggle?.addEventListener("click", () => {
   const shown = dom.censusBrief.hidden;

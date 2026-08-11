@@ -14,7 +14,7 @@
        that are unstyled and do nothing. Changing the query makes them
        different URLs, which no cache can answer from a previous release.
        Bump it whenever css/styles.css or js/main.js changes. -->
-  <link rel="stylesheet" href="./css/styles.css?v=2026-08-08b">
+  <link rel="stylesheet" href="./css/styles.css?v=2026-08-08c">
   <script type="importmap">
   {
     "imports": {
@@ -143,8 +143,14 @@
           <h2>Mass across a seemingly impossible scale</h2>
           <button type="button" class="census-brief-toggle" id="census-brief-toggle" aria-expanded="true" aria-controls="census-brief">How to read this chart</button>
           <div class="census-brief" id="census-brief">
-            <p id="census-description">Each dot is a sourced exhibit, with its horizontal bars showing its mass uncertainty, one-sided arrows marking limits and pointing toward the possible true mass. Distance is on a logarithmic scale because the nearest and furthest black holes can't share a linear scale. The data table provides the same mass-distance relationship.</p>
-            <div class="census-key" aria-label="Chart legend"><span><i class="point-key"></i>Estimate</span><span><i class="interval-key"></i>Uncertainty interval</span><span><i class="limit-key">→</i>Lower limit; true mass lies right</span><span><i class="limit-key">←</i>Upper limit; true mass lies left, or there is no black hole</span></div>
+            <p id="census-description">Each mark is a sourced exhibit. Shape indicates the type of mass claim: a solid square is a mass measured on the object, a hollow square is a limit only, with the arrow pointing toward the possible true mass, and a diamond is a merger remnant. The bar behind each mark is the published uncertainty; its colour indicates the detection method. Distance uses a logarithmic scale, because the nearest and furthest black holes cannot share a linear one. The data table lists the same mass and distance figures.</p>
+          </div>
+          <div class="census-key" aria-label="Chart legend">
+            <span><i class="point-key"></i>Measured mass</span>
+            <span><i class="limit-square-key"></i>Limit only</span>
+            <span><i class="remnant-key"></i>Merger remnant</span>
+            <span><i class="interval-key"></i>Published uncertainty</span>
+            <span><i class="limit-key"><svg viewBox="0 0 44 10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square" aria-hidden="true"><path d="M20 1.5v7M20 5h-16M4 5l4-3M4 5l4 3M24 1.5v7M24 5h16M40 5l-4-3M40 5l-4 3"/></svg></i>Arrow points toward the true mass</span>
           </div>
           <p class="census-coverage" id="census-coverage" role="status"></p>
           <details class="census-data" id="census-data">
@@ -222,6 +228,6 @@
 
     <div class="scrim" id="scrim"></div>
   </div>
-  <script type="module" src="./js/main.js?v=2026-08-08b"></script>
+  <script type="module" src="./js/main.js?v=2026-08-08c"></script>
 </body>
 </html>

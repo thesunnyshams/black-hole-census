@@ -1,15 +1,19 @@
 import { searchText } from "../data.js";
 import { formatDistanceShort, populationLabel } from "../physics.js";
 
+/* The same scale the census chart uses, referenced rather than repeated. These
+   were a third copy of the method colours, already diverged from the ones the
+   chart drew with, so one object could show two colours depending on whether
+   you looked at the rail or the plot. The values live in styles.css. */
 const METHOD_COLORS = {
-  "astrometry-radial-velocity": "oklch(68% 0.075 151)",
-  "x-ray-binary-dynamics": "oklch(68% 0.115 71)",
-  "stellar-orbits-eht": "oklch(78% 0.105 78)",
-  "gravitational-waves": "oklch(64% 0.075 303)",
-  "galaxy-centre-dynamics": "oklch(70% 0.075 250)",
-  "megamaser-dynamics": "oklch(70% 0.075 190)",
-  "reverberation-mapping": "oklch(68% 0.065 20)",
-  "cluster-dynamics": "oklch(74% 0.055 105)"
+  "astrometry-radial-velocity": "var(--method-astrometry)",
+  "x-ray-binary-dynamics": "var(--method-xray)",
+  "stellar-orbits-eht": "var(--method-eht)",
+  "gravitational-waves": "var(--method-waves)",
+  "galaxy-centre-dynamics": "var(--method-galaxy)",
+  "megamaser-dynamics": "var(--method-maser)",
+  "reverberation-mapping": "var(--method-reverb)",
+  "cluster-dynamics": "var(--method-cluster)"
 };
 
 export function createCatalog(dom, onSelect) {

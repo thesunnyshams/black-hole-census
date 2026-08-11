@@ -15,11 +15,78 @@
   --sage-400: oklch(68% 0.075 151);
   --violet-400: oklch(64% 0.075 303);
   --danger-400: oklch(65% 0.16 25);
+  --info-400: oklch(62% 0.06 250);
+
+  /* Status families. Each base above already existed; what did not was a name
+     for the lighter tint used when the same status has to carry text on ink,
+     or the alpha used when it carries a border. Those were written inline at
+     the point of use, which let them drift off their own base: the rust tint
+     was hue 28 against a base of 38, the violet tint 300 against 303, and
+     "danger as text" existed twice at 82%/.08 and 80%/.09 for one intent. */
+  --sage-text: oklch(82% 0.075 151);
+  --sage-line: oklch(62% 0.07 151 / .6);
+  --danger-text: oklch(81% 0.085 25);
+  --violet-text: oklch(76% 0.08 303);
+  --rust-text: oklch(75% 0.1 38);
+  --rust-line: oklch(60% 0.1 38 / .45);
+  --info-text: oklch(74% 0.06 250);
+  --info-line: oklch(62% 0.06 250 / .6);
+  /* Detection-method scale. Previously eight hex values in census.js, outside
+     this file and outside oklch.
+
+     Lightness is an encoding axis here, not a constant: the eight sit on an
+     even ramp from 58% to 96%. Colour-vision deficiency collapses hue but
+     preserves lightness, and an earlier hue-led scale put gravitational waves
+     and galaxy-centre dynamics at dE 2.9 under simulated deuteranopia, which
+     is indistinguishable. Those are the two largest populations on the chart.
+
+     Hues are fixed by meaning; the assignment of hues to lightness levels was
+     solved for maximum minimum separation across normal, deuteranopic,
+     protanopic and tritanopic simulation, subject to two editorial
+     constraints: the galactic-centre anchor takes the brightest level, and
+     reverberation mapping keeps enough chroma to read as a hue. Worst pair is
+     now dE 17.8, against 2.9 before. Chroma is capped per hue to stay inside
+     sRGB at these lightnesses.
+
+     Eight categories still exceeds what colour alone can encode reliably, so
+     the scale is paired with marker shape, swatches on the evidence filters,
+     and the object name in the readout. */
+  --method-reverb: oklch(58% 0.13 18);
+  --method-waves: oklch(64% 0.14 300);
+  --method-maser: oklch(70% 0.11 195);
+  --method-astrometry: oklch(75.5% 0.12 155);
+  --method-xray: oklch(81% 0.134 62);
+  --method-galaxy: oklch(86.5% 0.068 250);
+  --method-cluster: oklch(91.5% 0.022 85);
+  --method-eht: oklch(96% 0.064 95);
+  --method-unknown: oklch(70% 0.012 82);
+
   --surface-panel: oklch(15% 0.013 78 / 0.94);
   --surface-raised: oklch(19% 0.014 76 / 0.96);
   --line: oklch(63% 0.025 78 / 0.17);
   --line-strong: oklch(72% 0.035 78 / 0.32);
   --focus: var(--gold-300);
+  /* Type scale. 84 font-size declarations previously used 36 distinct values
+     sitting on no grid: .68, .69 and .70 all appeared, as did .74, .75 and
+     .76, which is drift rather than design. Collapsed onto these ten steps,
+     which are anchored on the values that were already the most used, so the
+     scale reflects the roles the interface actually has.
+
+     Every value moved by 0.32px or less at a 16px root, except one .9rem
+     declaration that moved 0.64px. The six display sizes above 1.05rem and
+     every clamp() are deliberately left alone: those are per-surface
+     decisions, not scale steps. */
+  --text-micro: .58rem;
+  --text-mini: .62rem;
+  --text-xs: .68rem;
+  --text-sm: .72rem;
+  --text-base: .76rem;
+  --text-md: .8rem;
+  --text-lg: .86rem;
+  --text-xl: .94rem;
+  --text-2xl: 1rem;
+  --text-3xl: 1.05rem;
+
   --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --font-body: "Avenir Next", Avenir, "Segoe UI", sans-serif;
   --font-data: "SFMono-Regular", "Cascadia Mono", "Liberation Mono", monospace;
@@ -44,7 +111,7 @@ body {
   background: var(--ink-950);
   color: var(--bone-100);
   font-family: var(--font-body);
-  font-size: 1rem;
+  font-size: var(--text-2xl);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -103,14 +170,14 @@ a { color: var(--gold-300); }
 
 .brand { padding: 1.25rem 1.25rem 1rem; border-bottom: 1px solid var(--line); }
 .kicker, .section-label, .object-kind {
-  margin: 0; color: var(--gold-300); font-size: .68rem; line-height: 1.2; letter-spacing: .15em; text-transform: uppercase;
+  margin: 0; color: var(--gold-300); font-size: var(--text-xs); line-height: 1.2; letter-spacing: .15em; text-transform: uppercase;
 }
 .brand h1 { margin: .5rem 0 .75rem; font-family: var(--font-display); font-size: 2.15rem; line-height: .88; font-weight: 500; letter-spacing: -.04em; }
 .brand h1 em { color: var(--gold-300); font-weight: 400; }
-.brand-note { margin: 0; color: var(--bone-400); font-family: var(--font-display); font-size: .92rem; line-height: 1.45; max-width: 29ch; }
+.brand-note { margin: 0; color: var(--bone-400); font-family: var(--font-display); font-size: var(--text-xl); line-height: 1.45; max-width: 29ch; }
 
 .search-wrap { display: grid; gap: .45rem; padding: 1rem 1rem .75rem; }
-.search-wrap label { color: var(--bone-400); font-size: .69rem; letter-spacing: .1em; text-transform: uppercase; }
+.search-wrap label { color: var(--bone-400); font-size: var(--text-xs); letter-spacing: .1em; text-transform: uppercase; }
 .search-field { position: relative; }
 .search-field svg { position: absolute; left: .78rem; top: 50%; width: 1rem; transform: translateY(-50%); color: var(--bone-600); pointer-events: none; }
 .search-field input {
@@ -118,7 +185,7 @@ a { color: var(--gold-300); }
   background: var(--ink-925); color: var(--bone-100); padding: .65rem .8rem .65rem 2.35rem;
 }
 .search-field input::placeholder { color: var(--bone-400); opacity: 1; }
-.catalog-meta { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: 0 1.05rem .65rem; color: var(--bone-600); font-size: .7rem; text-transform: uppercase; letter-spacing: .07em; }
+.catalog-meta { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: 0 1.05rem .65rem; color: var(--bone-600); font-size: var(--text-sm); text-transform: uppercase; letter-spacing: .07em; }
 .text-button { min-height: 2.75rem; border: 0; background: transparent; color: var(--gold-300); cursor: pointer; padding: .5rem; }
 .object-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .object-row {
@@ -127,31 +194,38 @@ a { color: var(--gold-300); }
   transition: background-color 120ms linear;
 }
 .object-row:hover, .object-row[aria-selected="true"] { background: var(--ink-850); }
-.catalog-empty { display: grid; gap: .45rem; padding: 1.4rem 1.05rem; border-top: 1px solid var(--line); color: var(--bone-400); font-size: .76rem; line-height: 1.5; }
-.catalog-empty strong { color: var(--bone-200); font-family: var(--font-display); font-size: 1rem; font-weight: 400; }
+.catalog-empty { display: grid; gap: .45rem; padding: 1.4rem 1.05rem; border-top: 1px solid var(--line); color: var(--bone-400); font-size: var(--text-base); line-height: 1.5; }
+.catalog-empty strong { color: var(--bone-200); font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 400; }
 .object-row[aria-selected="true"] .row-marker { background: var(--gold-300); box-shadow: 0 0 1rem oklch(78% .105 78 / .55); }
 .row-marker { width: .42rem; height: .42rem; border-radius: 50%; background: var(--method-color, var(--bone-600)); }
 .object-row > span:nth-child(2) { min-width: 0; }
-.row-name { display: block; font-family: var(--font-display); font-size: 1rem; color: var(--bone-100); }
+.row-name { display: block; font-family: var(--font-display); font-size: var(--text-2xl); color: var(--bone-100); }
 .row-special .row-name { color: var(--gold-300); font-style: italic; }
-.row-meta { display: block; margin-top: .15rem; color: var(--bone-400); font-size: .72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.row-distance { color: var(--bone-400); font-family: var(--font-data); font-size: .7rem; white-space: nowrap; }
-.source-status { display: flex; gap: .55rem; align-items: center; border-top: 1px solid var(--line); padding: .75rem 1.05rem; color: var(--bone-600); font-size: .68rem; line-height: 1.35; }
+.row-meta { display: block; margin-top: .15rem; color: var(--bone-400); font-size: var(--text-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-distance { color: var(--bone-400); font-family: var(--font-data); font-size: var(--text-sm); white-space: nowrap; }
+.source-status { display: flex; gap: .55rem; align-items: center; border-top: 1px solid var(--line); padding: .75rem 1.05rem; color: var(--bone-600); font-size: var(--text-xs); line-height: 1.35; }
 .status-dot { width: .4rem; height: .4rem; flex: none; border-radius: 50%; background: var(--sage-400); box-shadow: 0 0 .75rem oklch(68% .075 151 / .45); }
 
 .mobile-bar {
   position: absolute; z-index: var(--z-overlay); top: 0; left: 0; right: 0; min-height: calc(3.5rem + env(safe-area-inset-top));
   padding: env(safe-area-inset-top) 1rem 0; display: flex; align-items: center; justify-content: space-between;
-  background: linear-gradient(to bottom, var(--ink-950), transparent); font-family: var(--font-display); font-size: .95rem;
+  background: linear-gradient(to bottom, var(--ink-950), transparent); font-family: var(--font-display); font-size: var(--text-xl);
 }
-.icon-label { min-height: 2.75rem; display: inline-flex; align-items: center; gap: .4rem; border: 0; background: transparent; color: var(--bone-200); padding: .5rem; font-size: .78rem; cursor: pointer; }
+.icon-label { min-height: 2.75rem; display: inline-flex; align-items: center; gap: .4rem; border: 0; background: transparent; color: var(--bone-200); padding: .5rem; font-size: var(--text-md); cursor: pointer; }
 .icon-label svg { width: 1rem; }
 
 .modes {
   position: absolute; z-index: var(--z-overlay); top: calc(4rem + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
-  display: flex; align-items: center; padding: .2rem; border: 1px solid var(--line); border-radius: 2rem; background: var(--ink-925);
+  display: flex; align-items: stretch; padding: 1px; border: 1px solid var(--line); background: var(--ink-925);
 }
-.modes button { min-height: 2.4rem; border: 0; border-radius: 1.6rem; background: transparent; color: var(--bone-400); padding: .55rem .78rem; font-size: .72rem; cursor: pointer; white-space: nowrap; }
+/* Squared to match the rest of the interface: chart markers, evidence
+   swatches, data table, readout. The pill was the only rounded element left. */
+.modes button {
+  min-height: 2.4rem; border: 0; background: transparent; color: var(--bone-400);
+  padding: .55rem .85rem; font-size: var(--text-sm); letter-spacing: .01em; cursor: pointer; white-space: nowrap;
+  transition: color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+}
+.modes button:hover:not(.active) { color: var(--bone-200); background: oklch(74% 0.02 80 / .07); }
 .modes button.active { background: var(--bone-100); color: var(--ink-950); }
 
 .loading {
@@ -159,7 +233,7 @@ a { color: var(--gold-300); }
   background: var(--ink-950); transition: opacity 520ms var(--ease-in), visibility 520ms;
 }
 .loading.gone { opacity: 0; visibility: hidden; pointer-events: none; }
-.loading p { color: var(--bone-400); font-family: var(--font-display); font-size: .85rem; letter-spacing: .08em; }
+.loading p { color: var(--bone-400); font-family: var(--font-display); font-size: var(--text-lg); letter-spacing: .08em; }
 .loading-orbit { position: relative; width: 3rem; height: 3rem; border: 1px solid var(--line-strong); border-radius: 50%; }
 .loading-orbit span { position: absolute; width: .45rem; height: .45rem; top: 50%; left: 50%; border-radius: 50%; background: var(--gold-300); transform-origin: -1.2rem 0; animation: loader 1.2s linear infinite; }
 @keyframes loader { to { transform: rotate(360deg); } }
@@ -172,11 +246,11 @@ a { color: var(--gold-300); }
 .hero-label h2 { margin: .35rem 0 .4rem; font-family: var(--font-display); font-weight: 400; font-size: clamp(2rem, 10vw, 4.6rem); line-height: .95; letter-spacing: -.045em; text-wrap: balance; }
 .hero-label h2.special { color: var(--gold-300); font-style: italic; letter-spacing: -.06em; }
 .sgra-star { display: inline-block; font-style: normal; font-size: .68em; vertical-align: .38em; margin-left: .05em; text-shadow: 0 0 1rem oklch(78% .105 78 / .5); }
-.object-subtitle { margin: 0 auto; max-width: 33rem; color: var(--bone-400); font-family: var(--font-display); font-style: italic; font-size: .9rem; line-height: 1.45; }
+.object-subtitle { margin: 0 auto; max-width: 33rem; color: var(--bone-400); font-family: var(--font-display); font-style: italic; font-size: var(--text-xl); line-height: 1.45; }
 
 .render-note {
   position: absolute; z-index: 9; left: 1rem; bottom: calc(5.5rem + env(safe-area-inset-bottom)); max-width: min(24rem, calc(100% - 2rem));
-  color: var(--bone-400); font-size: .7rem;
+  color: var(--bone-400); font-size: var(--text-sm);
 }
 .render-note > span { color: var(--bone-200); text-transform: uppercase; letter-spacing: .1em; }
 .render-note button { min-height: 2.75rem; margin-left: .5rem; border: 0; background: transparent; color: var(--gold-300); cursor: pointer; }
@@ -190,7 +264,7 @@ a { color: var(--gold-300); }
    sits inside the note that says what the picture is, and reads as pressed
    rather than as a link when it is on. */
 .render-note .render-note-mode {
-  min-height: 2rem; padding: .3rem .6rem; border: 1px solid var(--line); text-transform: uppercase; letter-spacing: .06em; font-size: .62rem;
+  min-height: 2rem; padding: .3rem .6rem; border: 1px solid var(--line); text-transform: uppercase; letter-spacing: .06em; font-size: var(--text-mini);
   background: oklch(8% .012 70 / .55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
 }
 .render-note .render-note-mode[aria-pressed="true"] { background: var(--gold-300); border-color: var(--gold-300); color: var(--ink-950); text-shadow: none; }
@@ -203,111 +277,172 @@ a { color: var(--gold-300); }
 .details-trigger {
   position: absolute; z-index: 12; left: 1rem; right: 1rem; bottom: max(1rem, env(safe-area-inset-bottom)); min-height: 3.25rem;
   display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--line-strong); background: var(--bone-100); color: var(--ink-950);
-  padding: .8rem 1rem; cursor: pointer; font-size: .8rem; letter-spacing: .03em;
+  padding: .8rem 1rem; cursor: pointer; font-size: var(--text-md); letter-spacing: .03em;
 }
 
 .panel-close { position: absolute; z-index: 2; top: max(.7rem, env(safe-area-inset-top)); right: .75rem; width: 2.75rem; height: 2.75rem; border: 0; background: transparent; color: var(--bone-400); font-size: 1.8rem; cursor: pointer; }
 .detail-scroll { height: 100%; overflow-y: auto; padding: 4.5rem 1.4rem max(2rem, env(safe-area-inset-bottom)); }
 .detail-heading h2 { margin: .4rem 0 .35rem; font-family: var(--font-display); font-size: 2.1rem; font-weight: 400; line-height: 1; }
-.detail-heading p { margin: 0; color: var(--bone-400); font-size: .78rem; line-height: 1.5; }
+.detail-heading p { margin: 0; color: var(--bone-400); font-size: var(--text-md); line-height: 1.5; }
 .status-badges { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .75rem; }
-.badge { display: inline-flex; align-items: center; min-height: 1.55rem; border: 1px solid var(--line-strong); padding: .2rem .5rem; color: var(--bone-200); font-size: .61rem; letter-spacing: .1em; text-transform: uppercase; }
-.badge.contested { border-color: var(--danger-400); color: oklch(82% .08 25); }
+.badge { display: inline-flex; align-items: center; min-height: 1.55rem; border: 1px solid var(--line-strong); padding: .2rem .5rem; color: var(--bone-200); font-size: var(--text-mini); letter-spacing: .1em; text-transform: uppercase; }
+.badge.contested { border-color: var(--danger-400); color: var(--danger-text); }
 .badge.special { border-color: var(--gold-400); color: var(--gold-300); }
 /* Evidence tier reads as a scale, not as good/bad: the further from a direct
    measurement, the cooler and quieter the badge. */
-.badge.tier-A { border-color: oklch(62% .07 151 / .6); color: var(--sage-400); }
-.badge.tier-B { border-color: oklch(62% .06 250 / .6); color: oklch(74% .06 250); }
+.badge.tier-A { border-color: var(--sage-line); color: var(--sage-400); }
+.badge.tier-B { border-color: var(--info-line); color: var(--info-text); }
 .badge.tier-C { border-color: var(--line-strong); color: var(--bone-600); }
-.uncertainty-callout { margin: 1.3rem 0 1rem; border-block: 1px solid var(--line); padding: .85rem 0; color: var(--bone-200); font-family: var(--font-display); font-size: .95rem; line-height: 1.55; }
+.uncertainty-callout { margin: 1.3rem 0 1rem; border-block: 1px solid var(--line); padding: .85rem 0; color: var(--bone-200); font-family: var(--font-display); font-size: var(--text-xl); line-height: 1.55; }
 .uncertainty-callout strong { color: var(--gold-300); font-weight: 500; }
 .measurements { margin: 0; }
 .measurement { display: grid; grid-template-columns: minmax(6rem, .85fr) 1.3fr; gap: .7rem; padding: .75rem 0; border-top: 1px solid var(--line); }
-.measurement dt { color: var(--bone-400); font-size: .73rem; }
-.measurement dd { margin: 0; color: var(--bone-100); font-family: var(--font-data); font-size: .75rem; line-height: 1.5; text-align: right; }
+.measurement dt { color: var(--bone-400); font-size: var(--text-sm); }
+.measurement dd { margin: 0; color: var(--bone-100); font-family: var(--font-data); font-size: var(--text-base); line-height: 1.5; text-align: right; }
 /* The caption is its own line: inline it collides with the provenance badge
    whenever the panel is narrow enough to stop it wrapping on its own. */
 .measurement dd small { display: block; margin-top: .35rem; }
-.provenance { display: inline-block; margin-left: .25rem; color: var(--sage-400); font-family: var(--font-body); font-size: .56rem; letter-spacing: .08em; text-transform: uppercase; }
+.provenance { display: inline-block; margin-left: .25rem; color: var(--sage-400); font-family: var(--font-body); font-size: var(--text-micro); letter-spacing: .08em; text-transform: uppercase; }
 .provenance.derived { color: var(--gold-300); }
 .uncertainty-bar { position: relative; height: .2rem; margin-top: .4rem; background: var(--ink-850); }
 .uncertainty-bar span { position: absolute; top: 0; bottom: 0; left: var(--low, 30%); right: calc(100% - var(--high, 70%)); background: var(--gold-400); }
 .radius-story { margin: 1.4rem 0; padding: 1rem 0 1rem 1rem; border-left: 1px solid var(--gold-400); }
 .radius-story .radius-value { margin: .35rem 0; color: var(--gold-300); font-family: var(--font-display); font-size: 1.65rem; }
-.radius-story p { margin: .35rem 0 0; color: var(--bone-200); font-family: var(--font-display); font-size: .94rem; line-height: 1.55; }
+.radius-story p { margin: .35rem 0 0; color: var(--bone-200); font-family: var(--font-display); font-size: var(--text-xl); line-height: 1.55; }
 .evidence-section, .matter-section { margin-top: 1.4rem; }
-.evidence-section > p:last-child, .matter-section > p:last-child { color: var(--bone-200); line-height: 1.65; font-size: .86rem; }
+.evidence-section > p:last-child, .matter-section > p:last-child { color: var(--bone-200); line-height: 1.65; font-size: var(--text-lg); }
 .source-links { display: grid; gap: .55rem; margin-top: 1.4rem; }
-.source-link { display: grid; grid-template-columns: 1fr auto; gap: .75rem; padding: .7rem 0; border-top: 1px solid var(--line); color: var(--bone-200); text-decoration: none; font-size: .76rem; line-height: 1.4; }
+.source-link { display: grid; grid-template-columns: 1fr auto; gap: .75rem; padding: .7rem 0; border-top: 1px solid var(--line); color: var(--bone-200); text-decoration: none; font-size: var(--text-base); line-height: 1.4; }
 .source-link span:last-child { color: var(--gold-300); }
 .guide-actions { margin-top: 1.7rem; padding-top: 1rem; border-top: 1px solid var(--line-strong); }
-.level-picker { display: grid; gap: .35rem; margin-top: .75rem; color: var(--bone-400); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; }
+.level-picker { display: grid; gap: .35rem; margin-top: .75rem; color: var(--bone-400); font-size: var(--text-xs); letter-spacing: .08em; text-transform: uppercase; }
 .level-picker select { min-height: 2.75rem; width: 100%; border: 1px solid var(--line-strong); border-radius: 0; background: var(--ink-925); color: var(--bone-100); padding: .55rem .7rem; }
-.guide-actions button { min-height: 2.75rem; margin: .6rem .35rem 0 0; border: 1px solid var(--line-strong); background: var(--ink-925); color: var(--bone-200); padding: .55rem .7rem; cursor: pointer; font-size: .72rem; }
-.guide-note { margin: .5rem 0 0; color: var(--bone-400); font-size: .7rem; line-height: 1.5; }
+.guide-actions button { min-height: 2.75rem; margin: .6rem .35rem 0 0; border: 1px solid var(--line-strong); background: var(--ink-925); color: var(--bone-200); padding: .55rem .7rem; cursor: pointer; font-size: var(--text-sm); }
+.guide-note { margin: .5rem 0 0; color: var(--bone-400); font-size: var(--text-sm); line-height: 1.5; }
 .guide-actions button[aria-pressed="true"] { border-color: var(--gold-400); color: var(--gold-300); }
-.guide-response { display: none; margin-top: .8rem; padding: .9rem 1rem; background: var(--ink-925); border-left: 1px solid var(--gold-400); color: var(--bone-200); font-family: var(--font-display); line-height: 1.6; font-size: .88rem; }
+.guide-response { display: none; margin-top: .8rem; padding: .9rem 1rem; background: var(--ink-925); border-left: 1px solid var(--gold-400); color: var(--bone-200); font-family: var(--font-display); line-height: 1.6; font-size: var(--text-lg); }
 .guide-response.on { display: block; }
 .guide-response p { margin: 0 0 .7rem; }
 .guide-response p:last-child { margin-bottom: 0; }
 .guide-response strong { color: var(--gold-300); font-weight: 500; }
-.guide-response small { color: var(--bone-400); font-family: var(--font-body); font-size: .68rem; line-height: 1.5; }
+.guide-response small { color: var(--bone-400); font-family: var(--font-body); font-size: var(--text-xs); line-height: 1.5; }
 
-.quiz-question { font-size: .95rem; }
+.quiz-question { font-size: var(--text-xl); }
 .quiz-options { display: grid; gap: .4rem; margin: 0 0 .7rem; }
 .quiz-option {
   width: 100%; min-height: 2.75rem; border: 1px solid var(--line); background: transparent; color: var(--bone-200);
-  padding: .6rem .7rem; text-align: left; font-family: var(--font-body); font-size: .74rem; line-height: 1.4; cursor: pointer;
+  padding: .6rem .7rem; text-align: left; font-family: var(--font-body); font-size: var(--text-base); line-height: 1.4; cursor: pointer;
   transition: background-color 120ms linear, border-color 120ms linear;
 }
 .quiz-option:hover:not(:disabled) { background: var(--ink-850); border-color: var(--line-strong); }
 .quiz-option:disabled { cursor: default; }
-.quiz-option.correct { border-color: var(--sage-400); color: oklch(82% .075 151); }
-.quiz-option.chosen-wrong { border-color: var(--danger-400); color: oklch(80% .09 25); }
+.quiz-option.correct { border-color: var(--sage-400); color: var(--sage-text); }
+.quiz-option.chosen-wrong { border-color: var(--danger-400); color: var(--danger-text); }
 /* Glyphs so the verdict never depends on colour alone. */
 .quiz-option.correct::after { content: " ✓"; font-weight: 700; }
 .quiz-option.chosen-wrong::after { content: " ✗"; font-weight: 700; }
-.quiz-verdict { margin: 0; padding-top: .6rem; border-top: 1px solid var(--line); font-size: .84rem; line-height: 1.6; }
+.quiz-verdict { margin: 0; padding-top: .6rem; border-top: 1px solid var(--line); font-size: var(--text-lg); line-height: 1.6; }
 
 .census-overlay {
   position: absolute; z-index: 8; inset: calc(7.4rem + env(safe-area-inset-top)) 1rem auto; opacity: 0; pointer-events: none;
   transition: opacity 240ms var(--ease-out); display: grid; gap: 1.5rem;
 }
 .census-overlay.on { opacity: 1; pointer-events: auto; }
-.census-copy { display: grid; align-content: start; gap: .55rem; }
-.census-overlay h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(1.8rem, 3.1vw, 3.15rem); line-height: 1.02; }
-.census-overlay p:not(.section-label) { max-width: 54ch; margin: 0; color: var(--bone-400); font-size: .75rem; line-height: 1.48; }
-/* On anything wider than a phone the chart has room to spare, so the reading
-   instructions are simply present and the control that would hide them is not
-   rendered at all. */
-.census-brief-toggle { display: none; }
-.census-key { display: flex; flex-wrap: wrap; gap: .45rem 1rem; margin-top: .55rem; color: var(--bone-300); font-size: .67rem; }
-.census-key span { display: inline-flex; align-items: center; gap: .35rem; }
-.census-key i { display: inline-block; color: var(--gold-300); font-style: normal; }
-.point-key { width: .42rem; height: .42rem; border-radius: 50%; background: var(--gold-300); }
-.interval-key { width: 1rem; height: 1px; background: var(--gold-300); }
-.limit-key { font-size: 1rem; line-height: .5; }
-.census-overlay .census-coverage { margin-top: .1rem; color: var(--gold-300); font-family: var(--font-data); }
-.filter-row { display: grid; grid-template-columns: repeat(2, minmax(8.5rem, 1fr)); align-content: end; gap: .65rem .8rem; padding-top: 1.15rem; border-top: 1px solid var(--line); }
+/* A grid item is as wide as its widest content unless told otherwise, and the
+   data table inside this one is a five-column table of 596 rows. Without this,
+   opening the table stretched the whole panel to 722 pixels inside a 375 pixel
+   phone and carried the filters off the side of the screen with it. The table
+   has its own scroller; this is what makes the panel let it use it. */
+.census-copy { display: grid; align-content: start; gap: .5rem; min-width: 0; }
+.census-copy > *, .filter-row { min-width: 0; }
+.census-table-wrap { max-width: 100%; }
+/* Reduced from 3.15rem. At that size the panel occupied the top third of the
+   stage, and since pad() clears the plot area below the panel, the chart was
+   left with a letterbox for seven decades of distance. */
+.census-overlay h2 {
+  margin: 0; font-family: var(--font-display); font-weight: 400;
+  font-size: clamp(1.55rem, 2.15vw, 2.2rem); line-height: 1.06; letter-spacing: -.03em;
+  max-width: 20ch; text-wrap: balance;
+}
+.census-overlay p:not(.section-label) { max-width: 62ch; margin: 0; color: var(--bone-300); font-size: var(--text-md); line-height: 1.58; }
+/* The brief folds at every width, not just on a phone. pad() clears the plot
+   area below this panel, so six lines of instructions cost the chart six lines
+   of height on a laptop too. The legend sits outside the fold, so the marker
+   shapes stay decodable while it is closed. */
+.census-brief-toggle {
+  display: inline-flex; align-items: center; justify-self: start;
+  min-height: 2rem; margin: 0; padding: 0; border: 0; background: transparent;
+  color: var(--gold-300); font-size: var(--text-sm); letter-spacing: .02em; text-align: left; cursor: pointer;
+}
+.census-brief-toggle::after { content: "+"; margin-left: .45rem; font-family: var(--font-data); }
+.census-brief-toggle[aria-expanded="true"]::after { content: "−"; }
+.census-brief-toggle:hover { color: var(--bone-100); }
+.census-brief[hidden] { display: none; }
+/* Legend marks mirror the canvas markers at roughly the same size. Moved out
+   of #census-brief so the shape vocabulary stays visible when the brief is
+   collapsed. */
+.census-key { display: flex; flex-wrap: wrap; gap: .5rem 1.15rem; margin-top: .65rem; color: var(--bone-300); font-size: var(--text-xs); line-height: 1.35; }
+.census-key span { display: inline-flex; align-items: center; gap: .42rem; }
+.census-key i { display: inline-block; flex: none; color: var(--gold-300); font-style: normal; }
+.point-key { width: .45rem; height: .45rem; background: var(--gold-300); }
+.limit-square-key { width: .45rem; height: .45rem; border: 1px solid var(--gold-300); }
+.remnant-key { width: .42rem; height: .42rem; background: var(--gold-300); rotate: 45deg; }
+.interval-key { width: 1.15rem; height: 3px; background: oklch(78% 0.105 78 / .5); }
+.limit-key { width: 2.3rem; height: .55rem; color: var(--gold-300); }
+.limit-key svg { display: block; width: 100%; height: 100%; }
+.census-overlay .census-coverage {
+  margin-top: .15rem; color: var(--gold-300); font-family: var(--font-data);
+  font-size: var(--text-sm); line-height: 1.5; font-variant-numeric: tabular-nums;
+}
+.filter-row { display: grid; grid-template-columns: repeat(2, minmax(8.5rem, 1fr)); align-content: start; gap: 1rem .8rem; padding-top: 1.15rem; border-top: 1px solid var(--line); }
 .filter-row fieldset { display: flex; flex-wrap: wrap; gap: .35rem; min-width: 0; margin: 0; padding: 0; border: 0; }
 .filter-row .method-filters { grid-column: 1 / -1; }
-.method-scroll { display: flex; flex-wrap: wrap; gap: .35rem; width: 100%; min-width: 0; }
-.filter-row legend, .filter-row label { color: var(--bone-600); font-size: .58rem; letter-spacing: .1em; text-transform: uppercase; }
-.filter-row legend { flex-basis: 100%; margin-bottom: .05rem; }
-.filter-row label { display: grid; gap: .25rem; }
-.filter-row button { min-height: 2.35rem; flex: 1 1 auto; border: 1px solid var(--line); background: var(--ink-925); color: var(--bone-400); padding: .4rem .6rem; font-size: .63rem; cursor: pointer; }
-.filter-row button.active { color: var(--ink-950); background: var(--bone-100); }
-.filter-row select { min-height: 2.35rem; width: 100%; border: 1px solid var(--line); background: var(--ink-925); color: var(--bone-200); padding: .4rem 1.8rem .4rem .55rem; font-size: .66rem; text-transform: none; }
-.census-tip { position: absolute; z-index: var(--z-tooltip); display: none; pointer-events: none; padding: .65rem .75rem; background: var(--surface-raised); border: 1px solid var(--line-strong); color: var(--bone-200); font-size: .7rem; line-height: 1.4; }
-.census-tip strong { display: block; color: var(--bone-100); font-family: var(--font-display); font-size: .9rem; }
+/* Was flex with `flex: 1 1 auto`, so each wrapped row stretched to fill its
+   own width and the eight buttons ended up at three different widths. A grid
+   gives them one column width. */
+.method-scroll { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.4rem, 1fr)); gap: .35rem; width: 100%; min-width: 0; }
+.filter-row legend, .filter-row label { color: var(--bone-600); font-size: var(--text-micro); letter-spacing: .1em; text-transform: uppercase; }
+.filter-row legend { flex-basis: 100%; margin-bottom: .15rem; }
+.filter-row label { display: grid; gap: .3rem; }
+.filter-row button {
+  display: inline-flex; align-items: center; gap: .45rem; min-height: 2.35rem; min-width: 0;
+  border: 1px solid var(--line); background: var(--ink-925); color: var(--bone-300);
+  padding: .4rem .6rem; font-size: var(--text-mini); line-height: 1.25; text-align: left; cursor: pointer;
+  transition: color 150ms var(--ease-out), border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+}
+/* Swatches make this rail double as the chart's colour key. The eight method
+   colours previously had no key anywhere in the interface. */
+.filter-row .method-filters button::before {
+  content: ""; flex: none; width: .5rem; height: .5rem;
+  background: var(--swatch, var(--bone-300));
+}
+/* The reset spans the row, which also leaves the eight methods as four even
+   pairs instead of four pairs and an orphan. */
+.filter-row .method-filters button[data-filter="all"] { grid-column: 1 / -1; }
+.filter-row button:hover { color: var(--bone-100); border-color: var(--line-strong); }
+.filter-row button.active { color: var(--ink-950); background: var(--bone-100); border-color: var(--bone-100); }
+.filter-row select { font-variant-numeric: tabular-nums; }
+.filter-row select { min-height: 2.35rem; width: 100%; border: 1px solid var(--line); background: var(--ink-925); color: var(--bone-200); padding: .4rem 1.8rem .4rem .55rem; font-size: var(--text-xs); text-transform: none; }
+.census-tip {
+  position: absolute; z-index: var(--z-tooltip); display: none; pointer-events: none;
+  padding: .6rem .75rem .65rem; background: var(--surface-raised);
+  /* Top rule carries the method colour of the marker being described. */
+  border: 1px solid var(--line-strong); border-top: 2px solid var(--tip-accent, var(--line-strong));
+  color: var(--bone-200); font-size: var(--text-sm); line-height: 1.45; font-variant-numeric: tabular-nums;
+}
+.census-tip strong { display: block; margin-bottom: .12rem; color: var(--bone-100); font-family: var(--font-display); font-size: var(--text-xl); line-height: 1.2; letter-spacing: -.01em; font-variant-numeric: normal; }
+.census-tip .tip-method { display: block; margin-top: .3rem; color: var(--bone-400); font-size: var(--text-micro); letter-spacing: .1em; text-transform: uppercase; }
+.census-tip .tip-hint { display: block; margin-top: .3rem; color: var(--gold-300); font-size: var(--text-micro); letter-spacing: .1em; text-transform: uppercase; }
 .census-data { margin-top: .4rem; border-top: 1px solid var(--line); color: var(--bone-200); }
-.census-data summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; color: var(--gold-300); font-size: .72rem; line-height: 1.4; }
+.census-data summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; color: var(--gold-300); font-size: var(--text-sm); line-height: 1.4; }
 .census-table-wrap { max-height: min(20rem, 42dvh); overflow: auto; border: 1px solid var(--line); background: var(--ink-925); }
-.census-table { width: 100%; min-width: 34rem; border-collapse: collapse; color: var(--bone-200); font-size: .68rem; line-height: 1.4; }
+.census-table { width: 100%; min-width: 34rem; border-collapse: collapse; color: var(--bone-200); font-size: var(--text-xs); line-height: 1.4; }
 .census-table th, .census-table td { padding: .55rem .6rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-.census-table th { position: sticky; top: 0; z-index: 1; background: var(--ink-850); color: var(--bone-100); font-size: .61rem; letter-spacing: .07em; text-transform: uppercase; }
-.census-table td:nth-child(3), .census-table td:nth-child(4) { font-family: var(--font-data); }
+.census-table th { position: sticky; top: 0; z-index: 1; background: var(--ink-850); color: var(--bone-100); font-size: var(--text-mini); letter-spacing: .07em; text-transform: uppercase; }
+.census-table td:nth-child(3), .census-table td:nth-child(4) { font-family: var(--font-data); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.census-table th[scope="row"] { font-family: var(--font-display); font-size: var(--text-md); font-weight: 400; letter-spacing: -.01em; color: var(--bone-100); }
 .census-table button { min-height: 2.75rem; border: 1px solid var(--line-strong); background: transparent; color: var(--gold-300); padding: .45rem .65rem; cursor: pointer; white-space: nowrap; }
+.census-table-empty { padding: 1.4rem .6rem; color: var(--bone-400); font-family: var(--font-display); font-style: italic; font-size: var(--text-md); text-align: center; }
 
 .intro {
   position: absolute; z-index: 18; left: 50%; top: 50%; width: min(44rem, calc(100% - 5rem));
@@ -333,24 +468,24 @@ a { color: var(--gold-300); }
 .lesson.on { opacity: 1; visibility: visible; transform: translateY(0); }
 .learn-index { padding: 2rem 1.35rem; overflow-y: auto; border-right: 1px solid var(--line); background: oklch(12.5% .012 82 / .72); }
 .learn-index h2 { margin: .65rem 0 .8rem; font-family: var(--font-display); font-size: 1.55rem; line-height: 1.05; font-weight: 400; }
-.learn-index > p:not(.section-label) { margin: 0; color: var(--bone-400); font-size: .74rem; line-height: 1.55; }
+.learn-index > p:not(.section-label) { margin: 0; color: var(--bone-400); font-size: var(--text-base); line-height: 1.55; }
 .learn-topics { display: grid; margin-top: 1.4rem; border-top: 1px solid var(--line); }
-.learn-topics button { display: grid; grid-template-columns: 1.4rem 1fr; gap: .6rem; width: 100%; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--bone-400); padding: .78rem .15rem; text-align: left; cursor: pointer; font-family: var(--font-display); font-size: .92rem; line-height: 1.2; }
-.learn-topics button span { color: var(--bone-600); font-family: var(--font-data); font-size: .62rem; padding-top: .18rem; }
+.learn-topics button { display: grid; grid-template-columns: 1.4rem 1fr; gap: .6rem; width: 100%; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--bone-400); padding: .78rem .15rem; text-align: left; cursor: pointer; font-family: var(--font-display); font-size: var(--text-xl); line-height: 1.2; }
+.learn-topics button span { color: var(--bone-600); font-family: var(--font-data); font-size: var(--text-mini); padding-top: .18rem; }
 .learn-topics button.active { color: var(--gold-300); }
 .learn-reader { overflow-y: auto; padding: clamp(2rem, 5vw, 4.5rem); padding-top: clamp(2rem, 4vw, 3.2rem); }
 .lesson-progress { height: .15rem; max-width: 36rem; background: var(--ink-850); margin-bottom: 1rem; }
 .lesson-progress span { display: block; height: 100%; width: 100%; background: var(--gold-300); transition: transform 320ms var(--ease-out); transform-origin: left; }
 .lesson-meta { display: flex; justify-content: space-between; align-items: center; gap: 1rem; max-width: 42rem; }
-.lesson-status { margin: 0; border: 1px solid var(--line-strong); padding: .25rem .5rem; color: var(--sage-400); font-size: .59rem; letter-spacing: .1em; text-transform: uppercase; }
+.lesson-status { margin: 0; border: 1px solid var(--line-strong); padding: .25rem .5rem; color: var(--sage-400); font-size: var(--text-micro); letter-spacing: .1em; text-transform: uppercase; }
 .lesson-status[data-tone="theory"] { color: var(--gold-300); }
-.lesson-status[data-tone="open"] { color: oklch(76% .08 300); }
-.lesson-status[data-tone="speculative"] { color: oklch(75% .1 28); border-color: oklch(60% .1 28 / .45); }
+.lesson-status[data-tone="open"] { color: var(--violet-text); }
+.lesson-status[data-tone="speculative"] { color: var(--rust-text); border-color: var(--rust-line); }
 .learn-reader h2 { max-width: 17ch; margin: .8rem 0 1rem; font-family: var(--font-display); font-size: clamp(2.1rem, 4.4vw, 4.2rem); line-height: .95; font-weight: 400; letter-spacing: -.035em; }
-.learn-reader > p { max-width: 52rem; color: var(--bone-200); line-height: 1.68; font-size: .94rem; }
-.lesson-example { max-width: 48rem; margin: 1.3rem 0; padding: 1rem 0; border-block: 1px solid var(--line); color: var(--gold-300); font-family: var(--font-display); font-size: 1.04rem; line-height: 1.6; white-space: pre-line; }
+.learn-reader > p { max-width: 52rem; color: var(--bone-200); line-height: 1.68; font-size: var(--text-xl); }
+.lesson-example { max-width: 48rem; margin: 1.3rem 0; padding: 1rem 0; border-block: 1px solid var(--line); color: var(--gold-300); font-family: var(--font-display); font-size: var(--text-3xl); line-height: 1.6; white-space: pre-line; }
 .lesson-sources { display: flex; flex-wrap: wrap; gap: .5rem 1rem; max-width: 48rem; }
-.lesson-sources a { color: var(--bone-400); font-size: .69rem; line-height: 1.4; }
+.lesson-sources a { color: var(--bone-400); font-size: var(--text-xs); line-height: 1.4; }
 .lesson-controls { display: flex; justify-content: space-between; gap: 1rem; max-width: 48rem; margin-top: 1.6rem; }
 .lesson-controls button { min-height: 2.75rem; border: 1px solid var(--line-strong); background: transparent; padding: .6rem 1rem; cursor: pointer; }
 .lesson-controls button:last-child { background: var(--bone-100); color: var(--ink-950); }
@@ -365,35 +500,35 @@ a { color: var(--gold-300); }
 .scale.on { opacity: 1; visibility: visible; transform: translateY(0); }
 .scale-controls { padding: 2rem 1.5rem; overflow-y: auto; border-right: 1px solid var(--line); background: oklch(12.5% .012 82 / .72); }
 .scale-controls h2 { margin: .6rem 0 .75rem; font-family: var(--font-display); font-size: 1.75rem; line-height: 1.02; font-weight: 400; }
-.scale-controls > p:not(.section-label) { margin: 0 0 1.5rem; color: var(--bone-400); font-size: .76rem; line-height: 1.6; }
+.scale-controls > p:not(.section-label) { margin: 0 0 1.5rem; color: var(--bone-400); font-size: var(--text-base); line-height: 1.6; }
 .scale-presets { display: flex; flex-wrap: wrap; gap: .35rem; margin: .6rem 0 1.6rem; }
-.scale-presets button { flex: 1 1 auto; min-height: 2.2rem; border: 1px solid var(--line); background: var(--ink-925); color: var(--bone-400); padding: .35rem .55rem; font-size: .66rem; cursor: pointer; transition: color 160ms var(--ease-out), background 160ms var(--ease-out); }
+.scale-presets button { flex: 1 1 auto; min-height: 2.2rem; border: 1px solid var(--line); background: var(--ink-925); color: var(--bone-400); padding: .35rem .55rem; font-size: var(--text-xs); cursor: pointer; transition: color 160ms var(--ease-out), background 160ms var(--ease-out); }
 .scale-presets button:hover { color: var(--bone-100); }
 .scale-presets button[aria-pressed="true"] { color: var(--ink-950); background: var(--bone-100); border-color: var(--bone-100); }
 .scale-input { display: grid; gap: .55rem; padding-top: 1.2rem; border-top: 1px solid var(--line); }
-.scale-input label { color: var(--bone-600); font-size: .58rem; letter-spacing: .1em; text-transform: uppercase; }
+.scale-input label { color: var(--bone-600); font-size: var(--text-micro); letter-spacing: .1em; text-transform: uppercase; }
 .scale-input-row { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
-.scale-input input[type="number"], .scale-input select { min-height: 2.4rem; width: 100%; border: 1px solid var(--line); background: var(--ink-925); color: var(--bone-100); padding: .4rem .55rem; font-family: var(--font-data); font-size: .74rem; }
+.scale-input input[type="number"], .scale-input select { min-height: 2.4rem; width: 100%; border: 1px solid var(--line); background: var(--ink-925); color: var(--bone-100); padding: .4rem .55rem; font-family: var(--font-data); font-size: var(--text-base); }
 .scale-input input[type="range"] { width: 100%; accent-color: var(--gold-300); }
-.scale-input-note { margin: 0; color: var(--bone-600); font-size: .64rem; }
-.scale-caveat { margin: 1.7rem 0 0; padding-top: 1.1rem; border-top: 1px solid var(--line); color: var(--bone-600); font-size: .68rem; line-height: 1.6; }
+.scale-input-note { margin: 0; color: var(--bone-600); font-size: var(--text-mini); }
+.scale-caveat { margin: 1.7rem 0 0; padding-top: 1.1rem; border-top: 1px solid var(--line); color: var(--bone-600); font-size: var(--text-xs); line-height: 1.6; }
 .scale-caveat .formula { color: var(--gold-300); font-family: var(--font-data); }
 
 .scale-readout { overflow-y: auto; padding: clamp(1.6rem, 3.5vw, 3rem); }
 .scale-headline .scale-value { margin: .3rem 0 .1rem; color: var(--gold-300); font-family: var(--font-display); font-size: clamp(2.4rem, 5vw, 4.4rem); line-height: 1; letter-spacing: -.03em; }
-.scale-headline .scale-compare { margin: 0; color: var(--bone-200); font-family: var(--font-display); font-size: 1.05rem; }
+.scale-headline .scale-compare { margin: 0; color: var(--bone-200); font-family: var(--font-display); font-size: var(--text-3xl); }
 .scale-figure { margin: 1.4rem 0 1.8rem; }
 .scale-figure svg { display: block; width: 100%; max-width: 34rem; height: auto; }
 .scale-figure .figure-label { fill: var(--bone-300); font-family: var(--font-body); font-size: 11px; }
 .scale-figure .figure-size { fill: var(--bone-600); font-family: var(--font-data); font-size: 10px; }
 .scale-facts { display: grid; gap: 0; max-width: 44rem; margin: 0; }
 .scale-fact { display: grid; grid-template-columns: minmax(7rem, .7fr) 1.6fr; gap: .8rem; padding: .8rem 0; border-top: 1px solid var(--line); }
-.scale-fact dt { color: var(--bone-400); font-size: .73rem; }
-.scale-fact dd { margin: 0; color: var(--bone-100); font-family: var(--font-data); font-size: .76rem; line-height: 1.5; }
-.scale-fact dd small { display: block; margin-top: .3rem; color: var(--bone-400); font-family: var(--font-body); font-size: .72rem; line-height: 1.55; }
-.scale-bridge { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem; max-width: 44rem; margin: 1.6rem 0 0; padding-top: 1.1rem; border-top: 1px solid var(--line); color: var(--bone-400); font-size: .74rem; }
-.scale-bridge button { border: 0; background: transparent; color: var(--gold-300); padding: 0; font-family: var(--font-display); font-size: 1rem; cursor: pointer; text-decoration: underline; text-underline-offset: .2em; }
-.scale-bridge small { color: var(--bone-600); font-family: var(--font-data); font-size: .68rem; }
+.scale-fact dt { color: var(--bone-400); font-size: var(--text-sm); }
+.scale-fact dd { margin: 0; color: var(--bone-100); font-family: var(--font-data); font-size: var(--text-base); line-height: 1.5; }
+.scale-fact dd small { display: block; margin-top: .3rem; color: var(--bone-400); font-family: var(--font-body); font-size: var(--text-sm); line-height: 1.55; }
+.scale-bridge { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem; max-width: 44rem; margin: 1.6rem 0 0; padding-top: 1.1rem; border-top: 1px solid var(--line); color: var(--bone-400); font-size: var(--text-base); }
+.scale-bridge button { border: 0; background: transparent; color: var(--gold-300); padding: 0; font-family: var(--font-display); font-size: var(--text-2xl); cursor: pointer; text-decoration: underline; text-underline-offset: .2em; }
+.scale-bridge small { color: var(--bone-600); font-family: var(--font-data); font-size: var(--text-xs); }
 
 @media (max-width: 47.99rem) {
   /* The mode tabs end 7.25rem down, so a panel starting at 5.2rem had its own
@@ -427,7 +562,7 @@ a { color: var(--gold-300); }
   .learn-index { padding: 1.3rem 1.1rem; border-right: 0; border-bottom: 1px solid var(--line); overflow: visible; }
   .learn-reader { padding: 1.3rem 1.1rem; overflow: visible; }
   .learn-reader h2 { max-width: none; font-size: clamp(1.8rem, 7.5vw, 2.4rem); }
-  .lesson-example { font-size: .95rem; }
+  .lesson-example { font-size: var(--text-xl); }
 }
 
 @media (min-width: 48rem) {
@@ -438,7 +573,7 @@ a { color: var(--gold-300); }
   .modes { top: 1rem; }
   .hero-label { top: 5.6rem; left: 3rem; right: 3rem; }
   .hero-label h2 { font-size: clamp(3.3rem, 6vw, 5.8rem); }
-  .object-subtitle { font-size: 1rem; }
+  .object-subtitle { font-size: var(--text-2xl); }
   .render-note { left: 1.5rem; bottom: 1.5rem; }
   .details-trigger { left: auto; right: 1.5rem; bottom: 1.5rem; width: 15rem; }
   .census-overlay { inset: 5.6rem 2rem auto; }
@@ -448,12 +583,15 @@ a { color: var(--gold-300); }
    pushing the chart off the screen, so they become one row that scrolls. */
 @media (max-width: 47.99rem) {
   .method-scroll {
-    flex-wrap: nowrap; overflow-x: auto; padding-bottom: .3rem;
+    display: flex; flex-wrap: nowrap; overflow-x: auto; padding-bottom: .3rem;
     scrollbar-width: none; -webkit-overflow-scrolling: touch;
   }
   .method-scroll::-webkit-scrollbar { display: none; }
   .method-scroll button { flex: 0 0 auto; }
-  .census-overlay p:not(.section-label) { font-size: .72rem; }
+  .census-overlay p:not(.section-label) { font-size: var(--text-base); line-height: 1.55; }
+  .census-overlay h2 { font-size: clamp(1.45rem, 6.4vw, 1.85rem); max-width: 16ch; }
+  /* Longest option text of the three, and half a phone width cuts it off. */
+  .filter-row label:last-of-type { grid-column: 1 / -1; }
   /* Cap the panel so the chart always keeps a usable share of a phone screen.
      Nothing is dropped; the copy scrolls inside the panel instead. */
   /* A firm share of the screen for the panel, and the rest is the chart's.
@@ -476,8 +614,15 @@ a { color: var(--gold-300); }
      being placed exactly as they were. */
   .stage.census-mode { display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; }
   .stage.census-mode .census-overlay {
-    position: static; order: 1; max-height: none; overflow: visible; padding-right: 0;
+    position: static; order: 1; max-height: none; overflow: visible;
     margin: calc(7.4rem + env(safe-area-inset-top)) 1rem 0;
+    /* Once the panel stops sitting on the census canvas it is left over the
+       scene, and the starfield reads straight through the copy. The canvas
+       paints its own backdrop; stacked, the panel has to paint one too. */
+    padding: 1.15rem 1rem 1.25rem;
+    border: 1px solid var(--line);
+    background: var(--surface-panel);
+    gap: 1.15rem;
   }
   .stage.census-mode .census-canvas {
     position: relative; inset: auto; order: 2; flex: 0 0 auto;
@@ -485,8 +630,15 @@ a { color: var(--gold-300); }
     margin: 1.25rem 1rem calc(2.5rem + env(safe-area-inset-bottom));
   }
   /* The tabs live inside the stage, so once it scrolls they would leave with
-     it, taking the way out of this mode with them. */
-  .stage.census-mode .modes { position: fixed; }
+     it, taking the way out of this mode with them.
+
+     Pinned, they pass over the panel, which now paints its own surface. The
+     shadow puts them on a layer above it rather than reading as a box that
+     collided with the filters. */
+  .stage.census-mode .modes {
+    position: fixed;
+    box-shadow: 0 6px 18px oklch(8% 0.01 82 / .55);
+  }
 
   /* The chart is the census. On a phone the panel explaining it was 460 pixels
      of a 812 pixel screen, and the chart was left a 180 pixel letterbox
@@ -496,14 +648,7 @@ a { color: var(--gold-300); }
      The instructions fold away instead. Nothing is removed, and the filters,
      the coverage count and the data table all stay where they were, because
      those are the parts you operate rather than read once. */
-  .census-brief-toggle {
-    display: inline-flex; align-items: center; min-height: 2.75rem;
-    margin: 0; padding: 0; border: 0; background: transparent;
-    color: var(--gold-300); font-size: .72rem; text-align: left; cursor: pointer;
-  }
-  .census-brief-toggle::after { content: "+"; margin-left: .45rem; font-family: var(--font-data); }
-  .census-brief-toggle[aria-expanded="true"]::after { content: "−"; }
-  .census-brief[hidden] { display: none; }
+  .census-brief-toggle { min-height: 2.75rem; font-size: var(--text-sm); }
 
   /* The introduction is a full page of reading, and centring it on a phone put
      the first line of the headline underneath the mode tabs and the last
@@ -523,7 +668,7 @@ a { color: var(--gold-300); }
   /* Enough smaller that the whole introduction very nearly fits without
      scrolling, and no smaller: it is still the largest thing on the screen. */
   .intro h2 { font-size: clamp(1.95rem, 8vw, 2.6rem); }
-  .intro > p:not(.section-label) { font-size: .92rem; line-height: 1.55; }
+  .intro > p:not(.section-label) { font-size: var(--text-xl); line-height: 1.55; }
 
   /* Everything a finger has to hit gets a finger-sized target. These two were
      the only controls left under 44 pixels once the phone layout was measured:
@@ -543,16 +688,32 @@ a { color: var(--gold-300); }
 
 /* Keep all text and controls reachable when desktop zoom produces a short CSS
    viewport. The introduction is handled above now, at every narrow width. */
-@media (max-width: 47.99rem) and (max-height: 38rem) {
+/* A short viewport, at any width. This used to also require a narrow one, and
+   a phone in landscape is short and wide: 812 by 375. So the rule never fired
+   where it was needed most, and the census panel stood 820 pixels tall in a
+   375 pixel viewport with no way to scroll it, which put every filter out of
+   reach. Height is the thing that matters here, so height is the only thing
+   asked about. */
+@media (max-height: 38rem) {
   .census-overlay {
     top: calc(7.4rem + env(safe-area-inset-top)); bottom: max(.75rem, env(safe-area-inset-bottom));
-    overflow-y: auto; padding-right: .35rem;
+    max-height: none; overflow-y: auto; padding-right: .35rem;
   }
 }
 
 @media (min-width: 64rem) {
   .app.details-open .stage { right: var(--detail-drawer-width); }
-  .census-overlay { grid-template-columns: minmax(20rem, 1.15fr) minmax(18rem, .85fr); align-items: end; gap: clamp(1rem, 2vw, 2.5rem); }
+  /* Was align-items: end, which left a growing gap above the filter rail and
+     pushed it down into the plot area that pad() has to clear. Aligning both
+     columns to the top also lines the rail's rule up with the panel label. */
+  .census-overlay { grid-template-columns: minmax(20rem, 1.05fr) minmax(19rem, .95fr); align-items: start; gap: clamp(1.25rem, 2.4vw, 2.75rem); }
+  /* Three selects across one row rather than two-then-one. pad() clears the
+     full height of this panel, so a row saved here is a row given to the plot,
+     and the rail is the taller of the two columns. */
+  /* The third select carries the longest option text, so it takes the wider
+     column; `end` bottom-aligns the three so a label that wraps to two lines
+     does not drop its own select below the other two. */
+  .filter-row { grid-template-columns: minmax(0, .82fr) minmax(0, .82fr) minmax(0, 1.36fr); align-items: end; padding-top: .95rem; }
 }
 
 @media (min-width: 72rem) {
@@ -577,5 +738,26 @@ a { color: var(--gold-300); }
 .census-tip-open {
   display: block; width: 100%; min-height: 2.75rem; margin-top: .55rem;
   border: 1px solid var(--gold-300); background: transparent; color: var(--gold-300);
-  padding: .45rem .6rem; font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; cursor: pointer;
+  padding: .45rem .6rem; font-size: var(--text-xs); letter-spacing: .06em; text-transform: uppercase; cursor: pointer;
+}
+
+/* Learn stays two columns for longer than it can afford to. Its contents list
+   holds 13.5rem whatever happens, so at 768 wide the lesson itself was left
+   about 92 pixels: the same collapse that made it one letter a line on a
+   phone, just less obvious on a tablet. It becomes one column wherever the
+   reader would get less than a readable measure. */
+@media (max-width: 61.99rem) {
+  .lesson { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .learn-index { border-right: 0; border-bottom: 1px solid var(--line); }
+  .learn-reader h2 { max-width: none; }
+}
+
+/* Controls a finger has to hit that were still under 44 pixels: the census
+   filter menus at 38, the citation links under each lesson at 30, and the
+   chart's own instructions toggle at 32 now that it is shown at every width
+   rather than only on a phone. */
+@media (pointer: coarse) {
+  .filter-row select { min-height: 2.75rem; }
+  .lesson-sources a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .census-brief-toggle { min-height: 2.75rem; }
 }

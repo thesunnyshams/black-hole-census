@@ -1,14 +1,65 @@
-# Handoff: a lensing renderer for Black Hole Census
+# Handoff: Black Hole Census
 
-Written 6 August 2026, revised 8 August 2026. This file is the single handoff for this repo. A cold session should be able to resume from it alone.
+Written 6 August 2026, revised 9 August 2026. This file is the single handoff for this repo. A cold session should be able to resume from it alone.
 
 Two parts: **where the project stands right now**, and **the design and build log for the computed gravitational-lensing renderer**: a small, cheap descendant of the Double Negative Gravitational Renderer built for a phone rather than a render farm. P0 through P5 are done and unreviewed on `main`; the renderer draws a lensed accretion disc and every claim it makes is checked in `npm run verify`.
+
+**Read the "Uncommitted right now" section first.** There is a working tree full of unreviewed design work and a strong chance a second session was writing to the same file.
 
 ---
 
 ## Part 1 · Where things stand
 
-### Shipped today (4 commits, pushed to `main`)
+### Uncommitted right now (9 August 2026): a design pass on the census
+
+Nothing below is committed. `npm run verify` passes and the Impeccable detector returns clean, but none of it has been reviewed.
+
+```
+ M css/styles.css        design tokens, census panel, filter rail, chrome
+ M index.html            legend markup, chart description copy
+ M js/main.js            census brief now folds at every width
+ M js/render/census.js   colour resolution, marker shapes, annotations, empty states
+?? DESIGN.md             new: the design system, written from this pass
+?? .impeccable/          new: design.json sidecar for DESIGN.md
+```
+
+**A second session was working here in parallel, and it has already committed.** Its work landed as `bf58d35` "Make the census a chart you can use with a thumb" (the mobile touch path, `PAD.t` 230 to 26, `mobilePad.t` 270 to 22, and a `sigfmt` import with a rewritten `describe()`). Those edits appeared underneath this session mid-flight, which is why earlier notes described them as unattributed. Nothing needs reconciling: the working tree above is purely this design pass, sitting on top of `bf58d35`, and it is one clean commit.
+
+**What changed and why it should not be undone:**
+
+- **The eight detection-method colours moved out of `census.js` into `--method-*` tokens in `styles.css`.** They had been hex, outside the stylesheet and outside oklch. `census.js` now reads them back through a probe that tests colour-syntax support, because assigning an unparseable colour to `ctx.fillStyle` is a no-op and would otherwise paint the chart in whatever fill was set last, which is black on black.
+- **Lightness in that scale is an encoding axis, not a constant.** The first re-derivation used one lightness band and hue for separation. Simulated deuteranopia put gravitational waves and galaxy-centre dynamics at dE 2.9, indistinguishable, and those are the two largest populations on the chart. Hand-tuning traded it for a `reverb/cluster` collision at dE 4.0. The shipped assignment was solved exhaustively over 8! orderings for maximum minimum separation across normal, deuteranopic, protanopic and tritanopic simulation, with two editorial constraints: `method-eht` takes the brightest level (Sgr A\* anchors the galaxy), and `method-reverb` keeps chroma enough to read as a hue. **Worst pair is now dE 17.6 normal, 18.3 deuteranopic, 17.7 protanopic, 18.4 tritanopic. Minimum marker contrast 4.34:1.** If you change a method colour, re-run that check.
+- **Markers are a shape vocabulary**, so colour is not the only channel: solid square is a measured mass, hollow square is a limit only, diamond is a merger remnant, and the uncertainty interval is a filled 3px rectangle rather than a hairline.
+- **The evidence filter buttons carry their own colour swatch**, which makes the filter rail the chart's legend. Before this there was no colour key anywhere in the interface for eight categorical colours.
+- **The plot got its screen back.** `pad()` clears the plot area below the panel, so panel height was costing the chart directly. The headline dropped from 3.15rem to a 2.2rem cap, the brief now folds at every width rather than desktop-only, the three selects share one row, and both columns top-align. Plot height went from roughly 250px to 425px at 1440x900.
+- **The mass bands are named at the median of the records actually plotted under them, and no dividing rule is drawn.** This is deliberate. No mass boundary constant exists anywhere in the project, and `docs/scientific-policy.md` item 9 states the census is not a representative sample, so a threshold line would assert a limit the data does not establish. Do not "finish" this by adding boundary rules.
+- **Sagittarius A\* is annotated directly on the chart**, in the display serif with a leader line. `.impeccable.md` names this as the project's signature and the census was the one surface ignoring it. Suppressed below 700px.
+- **Empty states exist** for both the chart and the data table. Every filter combination is reachable and several match nothing (tier C is empty in this snapshot). The message names the selected option responsible when there is exactly one, otherwise the count.
+- **Copy changed in one place.** The chart description said "Each dot is a sourced exhibit", which the new markers made false. Rewritten factually.
+
+**Style constraint given mid-session, applies going forward:** do not write in the humanised, essayistic voice the older comments in this repo use. Plain and factual. The exception Shams named is the Scale section, which keeps its voice and was not touched.
+
+**Verified, not asserted:** contrast measured in-page (text 4.62:1 to 9.79:1, markers 4.34:1 minimum), CVD simulated, touch path exercised (first tap settles with an Open button, second opens), filtering exercised (596/598 to 276/276, table 1150 to 828 rows, tier C reports 598 held back), mobile checked at 375x812 with no horizontal scroll. The mode tabs are global chrome and were squared in this pass, so all four views were checked afterwards: Object, Census, Scale and Learn all render correctly, and Scale's copy was deliberately left untouched.
+
+**One caveat on "the detector is clean".** It compares CSS against the documented design system, so before `DESIGN.md` existed it had nothing to compare against and returned empty. With `DESIGN.md` in place it reports 52 findings: 44 raw font-sizes and 8 one-off colours, all pre-existing, none introduced by this pass. See the note under Open work below.
+
+**Exact next steps:**
+
+1. Review the diff and commit it. One commit: the mobile touch work is already committed separately as `bf58d35`. Branch first, since `main` is the default.
+2. `PRODUCT.md` does not exist. `/impeccable init` is the interview that writes it; DESIGN.md is purely visual without it.
+3. Optional: the gravitational-wave cluster is still a dense blob. That is genuine in the data (275 GWOSC events), so it was left alone rather than inventing separation.
+
+**Token extraction, done:** the stylesheet now has a ten-step `--text-*` type scale and eight `--*-text` / `--*-line` status registers. 78 of 84 font-size declarations and all 7 one-off status colours were migrated. Detector findings went 52 to 15. Every type value moved 0.32px or less except one that moved 0.64px, and all five status text registers measure 8.6:1 to 11.7:1 on ink. Verified visually across Census, Learn and the detail drawer.
+
+Two things were deliberately left literal, and a linter will keep flagging them: the six static display sizes and nine `clamp()` headings, which belong to one surface each and have no shared intent, and the stage's atmospheric gradient stop.
+
+**Open work, sized honestly:** there is still no `--space-*` scale. Around 200 padding, margin and gap declarations use roughly 20 values, but unlike the type sizes they already sit on a clean 0.05rem grid, so they are consistent without being named. Snapping them to a conventional 4px base would move about 60 of them, which is a visible change to nearly every surface. That is a decision to take deliberately rather than as a side effect, so it was measured and left. Nothing here is urgent.
+
+**Fixed in passing:** `js/ui/list.js` held a third copy of the method colours, already diverged from the chart's, so one object could show two different colours depending on whether you looked at the rail or the plot. It now references the `--method-*` tokens.
+
+**Open decision:** on a 375px phone only two of the three mass-band labels fit. Recovering the third costs one of the other two. Currently the collision guard drops whichever does not fit, so a label is never wrong, only absent.
+
+### Shipped 8 August 2026 (4 commits, pushed to `main`)
 
 | Commit | What |
 |---|---|

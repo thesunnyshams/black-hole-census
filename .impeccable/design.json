@@ -1,0 +1,423 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-08-09T00:00:00Z",
+  "title": "Design System: Black Hole Census",
+  "extensions": {
+    "colorMeta": {
+      "ink-void": {
+        "role": "neutral",
+        "displayName": "Void",
+        "canonical": "oklch(10% 0.012 82)",
+        "tonalRamp": [
+          "oklch(15% 0.012 82)",
+          "oklch(26% 0.012 82)",
+          "oklch(37% 0.012 82)",
+          "oklch(48% 0.012 82)",
+          "oklch(59% 0.012 82)",
+          "oklch(70% 0.012 82)",
+          "oklch(83% 0.012 82)",
+          "oklch(95% 0.008 82)"
+        ]
+      },
+      "bone-bright": {
+        "role": "neutral",
+        "displayName": "Bone Bright",
+        "canonical": "oklch(93% 0.021 83)",
+        "tonalRamp": [
+          "oklch(15% 0.021 83)",
+          "oklch(26% 0.021 83)",
+          "oklch(37% 0.021 83)",
+          "oklch(48% 0.021 83)",
+          "oklch(59% 0.021 83)",
+          "oklch(70% 0.021 83)",
+          "oklch(83% 0.021 83)",
+          "oklch(95% 0.015 83)"
+        ]
+      },
+      "gold-voice": {
+        "role": "primary",
+        "displayName": "Lamplight Gold",
+        "canonical": "oklch(78% 0.105 78)",
+        "tonalRamp": [
+          "oklch(15% 0.06 78)",
+          "oklch(26% 0.08 78)",
+          "oklch(37% 0.095 78)",
+          "oklch(48% 0.105 78)",
+          "oklch(59% 0.105 78)",
+          "oklch(70% 0.105 78)",
+          "oklch(83% 0.1 78)",
+          "oklch(95% 0.06 78)"
+        ]
+      },
+      "rust": {
+        "role": "secondary",
+        "displayName": "Kiln Rust",
+        "canonical": "oklch(60% 0.13 38)",
+        "tonalRamp": [
+          "oklch(15% 0.07 38)",
+          "oklch(26% 0.1 38)",
+          "oklch(37% 0.12 38)",
+          "oklch(48% 0.13 38)",
+          "oklch(59% 0.13 38)",
+          "oklch(70% 0.12 38)",
+          "oklch(83% 0.09 38)",
+          "oklch(95% 0.045 38)"
+        ]
+      },
+      "sage": {
+        "role": "tertiary",
+        "displayName": "Verified Sage",
+        "canonical": "oklch(68% 0.075 151)",
+        "tonalRamp": [
+          "oklch(15% 0.04 151)",
+          "oklch(26% 0.055 151)",
+          "oklch(37% 0.07 151)",
+          "oklch(48% 0.075 151)",
+          "oklch(59% 0.075 151)",
+          "oklch(70% 0.075 151)",
+          "oklch(83% 0.065 151)",
+          "oklch(95% 0.035 151)"
+        ]
+      },
+      "violet": {
+        "role": "tertiary",
+        "displayName": "Inference Violet",
+        "canonical": "oklch(64% 0.075 303)",
+        "tonalRamp": [
+          "oklch(15% 0.045 303)",
+          "oklch(26% 0.06 303)",
+          "oklch(37% 0.07 303)",
+          "oklch(48% 0.075 303)",
+          "oklch(59% 0.075 303)",
+          "oklch(70% 0.075 303)",
+          "oklch(83% 0.065 303)",
+          "oklch(95% 0.035 303)"
+        ]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Alarm Red",
+        "canonical": "oklch(65% 0.16 25)",
+        "tonalRamp": [
+          "oklch(15% 0.08 25)",
+          "oklch(26% 0.11 25)",
+          "oklch(37% 0.14 25)",
+          "oklch(48% 0.16 25)",
+          "oklch(59% 0.16 25)",
+          "oklch(70% 0.15 25)",
+          "oklch(83% 0.11 25)",
+          "oklch(95% 0.05 25)"
+        ]
+      },
+      "method-reverb": {
+        "role": "tertiary",
+        "displayName": "Reverberation Mapping",
+        "canonical": "oklch(58% 0.13 18)",
+        "tonalRamp": []
+      },
+      "method-waves": {
+        "role": "tertiary",
+        "displayName": "Gravitational Waves",
+        "canonical": "oklch(64% 0.14 300)",
+        "tonalRamp": []
+      },
+      "method-maser": {
+        "role": "tertiary",
+        "displayName": "Megamaser Disks",
+        "canonical": "oklch(70% 0.11 195)",
+        "tonalRamp": []
+      },
+      "method-astrometry": {
+        "role": "tertiary",
+        "displayName": "Stellar Motion",
+        "canonical": "oklch(75.5% 0.12 155)",
+        "tonalRamp": []
+      },
+      "method-xray": {
+        "role": "tertiary",
+        "displayName": "X-ray Binaries",
+        "canonical": "oklch(81% 0.134 62)",
+        "tonalRamp": []
+      },
+      "method-galaxy": {
+        "role": "tertiary",
+        "displayName": "Galaxy-centre Dynamics",
+        "canonical": "oklch(86.5% 0.068 250)",
+        "tonalRamp": []
+      },
+      "method-cluster": {
+        "role": "tertiary",
+        "displayName": "Star Clusters",
+        "canonical": "oklch(91.5% 0.022 85)",
+        "tonalRamp": []
+      },
+      "method-eht": {
+        "role": "tertiary",
+        "displayName": "Galactic Center",
+        "canonical": "oklch(96% 0.064 95)",
+        "tonalRamp": []
+      },
+      "info": {
+        "role": "tertiary",
+        "displayName": "Calibrated Blue",
+        "canonical": "oklch(62% 0.06 250)",
+        "tonalRamp": []
+      },
+      "sage-text": {
+        "role": "tertiary",
+        "displayName": "Verified Sage / text",
+        "canonical": "oklch(82% 0.075 151)",
+        "tonalRamp": []
+      },
+      "danger-text": {
+        "role": "tertiary",
+        "displayName": "Alarm Red / text",
+        "canonical": "oklch(81% 0.085 25)",
+        "tonalRamp": []
+      },
+      "violet-text": {
+        "role": "tertiary",
+        "displayName": "Inference Violet / text",
+        "canonical": "oklch(76% 0.08 303)",
+        "tonalRamp": []
+      },
+      "rust-text": {
+        "role": "tertiary",
+        "displayName": "Kiln Rust / text",
+        "canonical": "oklch(75% 0.1 38)",
+        "tonalRamp": []
+      },
+      "info-text": {
+        "role": "tertiary",
+        "displayName": "Calibrated Blue / text",
+        "canonical": "oklch(74% 0.06 250)",
+        "tonalRamp": []
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Introduction and section openers only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Panel headings. Capped so it never outranks the data it introduces."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "An object's own name, in every context."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Explanatory prose, held to 62ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase field labels, kickers, and provenance tags."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "Any number that came from a paper. Tabular figures."
+      }
+    },
+    "shadows": [
+      {
+        "name": "pinned-chrome",
+        "value": "0 6px 18px oklch(8% 0.01 82 / .55)",
+        "purpose": "Fixed navigation passing over scrolling opaque content. The only shadow in the system."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Panels arriving, drawers opening, state settling. The default."
+      },
+      {
+        "name": "ease-in",
+        "value": "cubic-bezier(0.7, 0, 0.84, 0)",
+        "purpose": "Things leaving, such as the loading curtain."
+      },
+      {
+        "name": "duration-state",
+        "value": "150ms",
+        "purpose": "Hover and control state changes."
+      },
+      {
+        "name": "duration-panel",
+        "value": "240ms",
+        "purpose": "Panel and canvas cross-fades."
+      },
+      {
+        "name": "duration-drawer",
+        "value": "420ms",
+        "purpose": "The detail drawer pushing the stage."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone-max",
+        "value": "47.99rem"
+      },
+      {
+        "name": "tablet",
+        "value": "48rem"
+      },
+      {
+        "name": "desktop",
+        "value": "64rem"
+      },
+      {
+        "name": "wide",
+        "value": "72rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Mode Tab",
+      "kind": "nav",
+      "refersTo": "mode-tab",
+      "description": "Segmented view switcher. Squared housing, inverted active plate.",
+      "html": "<div class=\"ds-modes\"><button class=\"ds-mode\">Object</button><button class=\"ds-mode ds-mode-active\">Census</button><button class=\"ds-mode\">Scale</button></div>",
+      "css": ".ds-modes { display: inline-flex; align-items: stretch; padding: 1px; border: 1px solid var(--line, oklch(63% 0.025 78 / 0.17)); background: var(--ink-925, oklch(12.5% 0.012 82)); } .ds-mode { min-height: 2.4rem; border: 0; background: transparent; color: var(--bone-400, oklch(65% 0.018 78)); padding: .55rem .85rem; font: 400 .72rem 'Avenir Next', sans-serif; letter-spacing: .01em; cursor: pointer; transition: color 160ms cubic-bezier(0.16,1,0.3,1), background-color 160ms cubic-bezier(0.16,1,0.3,1); } .ds-mode:hover:not(.ds-mode-active) { color: var(--bone-200, oklch(84% 0.021 82)); background: oklch(74% 0.02 80 / .07); } .ds-mode-active { background: var(--bone-100, oklch(93% 0.021 83)); color: var(--ink-950, oklch(10% 0.012 82)); } .ds-mode:focus-visible { outline: 2px solid var(--gold-300, oklch(78% 0.105 78)); outline-offset: 3px; }"
+    },
+    {
+      "name": "Evidence Filter Chip",
+      "kind": "chip",
+      "refersTo": "filter-chip",
+      "description": "Categorical filter carrying its own colour swatch, so the filter rail doubles as the chart's colour key.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\"><i style=\"--swatch: oklch(64% 0.14 300)\"></i>Gravitational waves</button><button class=\"ds-chip ds-chip-active\"><i style=\"--swatch: oklch(81% 0.134 62)\"></i>X-ray binaries</button></div>",
+      "css": ".ds-chips { display: flex; gap: .35rem; } .ds-chip { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.35rem; border: 1px solid var(--line, oklch(63% 0.025 78 / 0.17)); background: var(--ink-925, oklch(12.5% 0.012 82)); color: var(--bone-300, oklch(74% 0.02 80)); padding: .4rem .6rem; font: 400 .63rem 'Avenir Next', sans-serif; line-height: 1.25; text-align: left; cursor: pointer; transition: color 150ms cubic-bezier(0.16,1,0.3,1), border-color 150ms cubic-bezier(0.16,1,0.3,1), background-color 150ms cubic-bezier(0.16,1,0.3,1); } .ds-chip i { flex: none; width: .5rem; height: .5rem; background: var(--swatch); } .ds-chip:hover { color: var(--bone-100, oklch(93% 0.021 83)); border-color: var(--line-strong, oklch(72% 0.035 78 / 0.32)); } .ds-chip-active { background: var(--bone-100, oklch(93% 0.021 83)); color: var(--ink-950, oklch(10% 0.012 82)); border-color: var(--bone-100, oklch(93% 0.021 83)); } .ds-chip:focus-visible { outline: 2px solid var(--gold-300, oklch(78% 0.105 78)); outline-offset: 3px; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one committing action on a surface. Solid bone plate on ink.",
+      "html": "<button class=\"ds-btn-primary\">Open the exhibit<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\"><path d=\"M3 8h9M9 5l3 3-3 3\"/></svg></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.25rem; border: 1px solid var(--line-strong, oklch(72% 0.035 78 / 0.32)); background: var(--bone-100, oklch(93% 0.021 83)); color: var(--ink-950, oklch(10% 0.012 82)); padding: .8rem 1rem; font: 400 .8rem 'Avenir Next', sans-serif; letter-spacing: .03em; cursor: pointer; } .ds-btn-primary:hover { background: #fff; } .ds-btn-primary:focus-visible { outline: 2px solid var(--gold-300, oklch(78% 0.105 78)); outline-offset: 3px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Every non-committing action. Hairline and gold text.",
+      "html": "<button class=\"ds-btn-ghost\">Browse as a data table</button>",
+      "css": ".ds-btn-ghost { min-height: 2.75rem; border: 1px solid var(--line-strong, oklch(72% 0.035 78 / 0.32)); background: transparent; color: var(--gold-300, oklch(78% 0.105 78)); padding: .45rem .65rem; font: 400 .72rem 'Avenir Next', sans-serif; white-space: nowrap; cursor: pointer; transition: color 150ms cubic-bezier(0.16,1,0.3,1), border-color 150ms cubic-bezier(0.16,1,0.3,1); } .ds-btn-ghost:hover { color: var(--bone-100, oklch(93% 0.021 83)); border-color: var(--bone-100, oklch(93% 0.021 83)); } .ds-btn-ghost:focus-visible { outline: 2px solid var(--gold-300, oklch(78% 0.105 78)); outline-offset: 3px; }"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "The only element in the system carrying a radius. Reads as a text well.",
+      "html": "<div class=\"ds-field\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\"><circle cx=\"7\" cy=\"7\" r=\"4.5\"/><path d=\"M10.5 10.5L14 14\"/></svg><input placeholder=\"Name, type, or method\"></div>",
+      "css": ".ds-field { position: relative; display: block; } .ds-field svg { position: absolute; left: .78rem; top: 50%; transform: translateY(-50%); color: var(--bone-600, oklch(58% 0.015 76)); pointer-events: none; } .ds-field input { width: 100%; min-height: 2.75rem; border: 1px solid var(--line, oklch(63% 0.025 78 / 0.17)); border-radius: .25rem; background: var(--ink-925, oklch(12.5% 0.012 82)); color: var(--bone-100, oklch(93% 0.021 83)); padding: .65rem .8rem .65rem 2.35rem; font: 400 1rem 'Avenir Next', sans-serif; } .ds-field input::placeholder { color: var(--bone-400, oklch(65% 0.018 78)); opacity: 1; } .ds-field input:focus-visible { outline: 2px solid var(--gold-300, oklch(78% 0.105 78)); outline-offset: 3px; }"
+    },
+    {
+      "name": "Chart Readout",
+      "kind": "custom",
+      "refersTo": null,
+      "description": "The signature component. Follows a mark on the census and carries that mark's method colour as a top rule.",
+      "html": "<div class=\"ds-readout\"><strong>Sagittarius A*</strong>Mass 4.3 million M☉ · 26,997 ly<span class=\"ds-readout-method\">Galactic center</span><span class=\"ds-readout-hint\">Click to open</span></div>",
+      "css": ".ds-readout { display: inline-block; padding: .6rem .75rem .65rem; background: var(--surface-raised, oklch(19% 0.014 76 / 0.96)); border: 1px solid var(--line-strong, oklch(72% 0.035 78 / 0.32)); border-top: 2px solid oklch(96% 0.064 95); color: var(--bone-200, oklch(84% 0.021 82)); font: 400 .7rem 'Avenir Next', sans-serif; line-height: 1.45; font-variant-numeric: tabular-nums; } .ds-readout strong { display: block; margin-bottom: .12rem; color: var(--bone-100, oklch(93% 0.021 83)); font: 400 .95rem 'Iowan Old Style', Palatino, Georgia, serif; line-height: 1.2; letter-spacing: -.01em; font-variant-numeric: normal; } .ds-readout-method { display: block; margin-top: .3rem; color: var(--bone-400, oklch(65% 0.018 78)); font-size: .58rem; letter-spacing: .1em; text-transform: uppercase; } .ds-readout-hint { display: block; margin-top: .3rem; color: var(--gold-300, oklch(78% 0.105 78)); font-size: .58rem; letter-spacing: .1em; text-transform: uppercase; }"
+    },
+    {
+      "name": "Catalogue Row",
+      "kind": "card",
+      "refersTo": null,
+      "description": "One exhibit in the left rail. Serif name, mono distance, method swatch.",
+      "html": "<button class=\"ds-row\"><i style=\"--swatch: oklch(75.5% 0.12 155)\"></i><span class=\"ds-row-main\"><span class=\"ds-row-name\">Gaia BH1</span><span class=\"ds-row-kind\">Dormant stellar-mass · Astrometry</span></span><span class=\"ds-row-distance\">1,565 ly</span></button>",
+      "css": ".ds-row { display: flex; align-items: center; gap: .6rem; width: 100%; border: 0; border-bottom: 1px solid var(--line, oklch(63% 0.025 78 / 0.17)); background: transparent; padding: .85rem 1rem; text-align: left; cursor: pointer; transition: background-color 150ms cubic-bezier(0.16,1,0.3,1); } .ds-row:hover { background: oklch(74% 0.02 80 / .05); } .ds-row i { flex: none; width: .45rem; height: .45rem; background: var(--swatch); } .ds-row-main { flex: 1; min-width: 0; } .ds-row-name { display: block; color: var(--bone-100, oklch(93% 0.021 83)); font: 400 1rem 'Iowan Old Style', Palatino, Georgia, serif; } .ds-row-kind { display: block; color: var(--bone-600, oklch(58% 0.015 76)); font: 400 .7rem 'Avenir Next', sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ds-row-distance { color: var(--bone-400, oklch(65% 0.018 78)); font: 400 .7rem 'SFMono-Regular', monospace; font-variant-numeric: tabular-nums; white-space: nowrap; } .ds-row:focus-visible { outline: 2px solid var(--gold-300, oklch(78% 0.105 78)); outline-offset: -2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Lit Vitrine",
+    "overview": "The hall is dark so the case can be bright. Ink carries roughly ninety percent of every screen, and light is spent only where there is evidence to look at. The subject sits in the middle of its own case while archival panels slide in around it; the interface recedes so the object does not have to compete with its own chrome. Gold is the single voice that says \"this is the thing\", and it is rationed hard enough that it still means something on the tenth screen.\n\nThe register is a science museum after hours rather than a dashboard or a game. It is quiet, exacting, and warm. Warmth comes from the ink itself: every neutral in the system carries a low chroma at a warm hue (76 to 83), so the darks read as aged paper and lamplight rather than as cold slate. Nothing here is neon, and nothing is playful for its own sake, because the subject is genuinely strange and the design does not need to add strangeness to it.\n\nThe system is built to show uncertainty rather than hide it. Every number keeps its interval, its provenance, and its evidence tier, and the visual language has to carry that: a mark that is a limit must not look like a mark that is a measurement. This is the constraint that most often decides a design question here, and it outranks elegance when the two disagree.",
+    "keyCharacteristics": [
+      "Near-black warm ground with light used as emphasis, not as surface",
+      "One accent voice (gold) with a strict rarity budget",
+      "Squared geometry throughout; radius is reserved for text fields and the mobile sheet",
+      "Three type roles with distinct jobs: serif for names, sans for prose, mono for measurement",
+      "Uncertainty is drawn, never rounded away",
+      "Depth from hairline borders and tonal layering, not from shadow"
+    ],
+    "rules": [
+      {
+        "name": "The One Voice Rule",
+        "body": "Gold marks the thing the visitor is looking at, and nothing else. If two elements on a screen are gold, one of them is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Warm Neutral Rule",
+        "body": "There is no grey in this system. Every neutral carries chroma 0.012 to 0.025 at hue 76 to 83. A neutral pulled from a generic palette will read as cold and foreign immediately.",
+        "section": "colors"
+      },
+      {
+        "name": "The Lightness-Carries-Meaning Rule",
+        "body": "In any categorical scale, vary lightness across the whole set before reaching for more hues. Hue is the channel that fails first, for the largest number of people. Verify by simulation, not by eye.",
+        "section": "colors"
+      },
+      {
+        "name": "The Measured-Is-Mono Rule",
+        "body": "If a number came from a paper, it is set in the data face with tabular figures. If it is prose, it is not. Mono is a claim about provenance here, never a costume for \"technical\".",
+        "section": "typography"
+      },
+      {
+        "name": "The Name-Is-Serif Rule",
+        "body": "An object's own name is always the display serif, at every size, in every context: catalogue row, table cell, chart annotation, drawer heading. It is the one thing that stays constant as the visitor moves between views.",
+        "section": "typography"
+      },
+      {
+        "name": "The Chart-Gets-The-Screen Rule",
+        "body": "On any view whose subject is a chart, the explanatory panel folds. The census brief collapses at every width, not just on phones, because the plot area is computed to clear the panel and every line of instructions costs the chart a line of height.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Reach for a tonal step or a hairline before reaching for a shadow. A shadow in this system is a statement that two things genuinely occupy different planes, and there is currently one place where that is true.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Squared Rule",
+        "body": "Radius is 0 unless the element accepts typed text or is a platform sheet. A rounded control in this system reads as borrowed from another product.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Shape-Says-What-Kind Rule",
+        "body": "In any data display, shape encodes the kind of claim and colour encodes its provenance. A limit must never look like a measurement, whatever colour it is.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Reach-For-A-Step Rule",
+        "body": "Interface type uses a --text-* token, never a literal rem value. A new literal is either a step that is missing from the ramp, which is a conversation, or drift, which is a bug.",
+        "section": "typography"
+      },
+      {
+        "name": "The Three Registers Rule",
+        "body": "A status colour exists as a base, as text on ink, and as a border. Reach for the register you need; never lighten a base inline, which is how the rust tint ended up at hue 28 against a base of 38.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do spend gold on exactly one thing per screen. If you need a second emphasis, use weight, size, or a hairline.",
+      "Do set every published measurement in the data face with tabular figures, and every object name in the display serif.",
+      "Do vary lightness across a categorical scale and verify it under deuteranopic and protanopic simulation before shipping. The target is a worst pair above dE 15.",
+      "Do give any data mark a shape that says what kind of claim it is. Colour alone is not an encoding.",
+      "Do fold explanatory copy on chart surfaces at every width, and keep the legend outside the fold.",
+      "Do paint an opaque surface on any panel that leaves the chart backdrop, or the starfield will read through the copy.",
+      "Do state boundaries with a 1px hairline at 17% or 32% alpha.",
+      "Do reach for a --text-* step for interface type. Display sizes above the ramp are per-surface and stay literal.",
+      "Do use a status family's own text or line register rather than lightening its base at the point of use."
+    ],
+    "donts": [
+      "Don't introduce a radius above 0 on anything that is not a text field or a platform bottom sheet.",
+      "Don't use a neutral without warm chroma. Grey is foreign to this system.",
+      "Don't add a shadow to a resting surface. There is one shadow, and it is for pinned chrome over scrolling content.",
+      "Don't let a headline outrank the data it introduces on an operate surface. The census headline is capped at 2.2rem for exactly this reason.",
+      "Don't round a published number to make it fit. Shorten the container or wrap it.",
+      "Don't draw a threshold line the data does not establish. The census names its mass bands at the median of the records actually plotted under them, and draws no dividing rule, because no mass boundary is defined anywhere in the project and the census is explicitly not a representative sample.",
+      "Don't leave a filtered view blank. Every reachable filter combination that matches nothing must name the selected value responsible and how to recover."
+    ]
+  }
+}
