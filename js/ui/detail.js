@@ -4,6 +4,7 @@ function originLabel(origin) {
   return ({
     "published-observation": "Published estimate",
     "model-inferred": "Model-inferred",
+    "derived-from-parallax": "Derived from parallax",
     derived: "Derived from mass"
   })[origin] || origin || "Published estimate";
 }

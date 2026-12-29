@@ -1,5 +1,6 @@
 import { displayMass } from "../physics.js";
 import { blackbodyRGB, displayKelvin } from "./blackbody.js";
+import { glowBlending } from "./glow.js";
 
 function radialTexture(THREE, stops, size = 512) {
   const canvas = document.createElement("canvas");
@@ -97,7 +98,7 @@ function addHalo(THREE, parent, radius, x = 0, y = 0, opacity = 1) {
     [.53, "rgba(145,79,38,.035)"],
     [1, "rgba(4,4,3,0)"]
   ]);
-  const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false, ...glowBlending(THREE) });
   const sprite = new THREE.Sprite(material);
   sprite.position.set(x, y, -.1);
   sprite.scale.setScalar(radius * 5.2);

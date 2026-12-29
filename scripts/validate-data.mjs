@@ -1,5 +1,6 @@
 import fs from "node:fs";
-import { EVIDENCE_TIERS, TIER_BY_METHOD, blackHolesIn, isBlackHole } from "../js/physics.js";
+import { EVIDENCE_TIERS, TIER_BY_METHOD, blackHolesIn, companionMass, isBlackHole } from "../js/physics.js";
+import { REASONS, VERDICT_LABELS, deal, drawable, explain, shortcut } from "../js/ui/judge-cases.js";
 
 const curated = JSON.parse(fs.readFileSync("data/blackholes.json", "utf8")).records;
 const expandedPayload = JSON.parse(fs.readFileSync("data/expanded-records.json", "utf8"));
@@ -36,7 +37,8 @@ if (new Set(all.map(record => record.id)).size !== all.length) issues.push("Exhi
 const sourceCounts = {
   blackcatCount: expandedPayload.records.filter(record => record.id.startsWith("blackcat-")).length,
   gwoscCount: expandedPayload.records.filter(record => record.kind === "merger-event").length,
-  vdb16Count: expandedPayload.records.filter(record => record.id.startsWith("vdb16-")).length
+  vdb16Count: expandedPayload.records.filter(record => record.id.startsWith("vdb16-")).length,
+  gaiaDr4Count: expandedPayload.records.filter(record => record.id.startsWith("gaia-bh")).length
 };
 if (expandedPayload.meta.curatedCount !== curated.length) issues.push(`Metadata curated count ${expandedPayload.meta.curatedCount} does not match ${curated.length}`);
 for (const [key, value] of Object.entries(sourceCounts)) {
@@ -107,6 +109,49 @@ for (const record of all) {
   if (record.spin?.assessment && !allowedSpinAssessments.has(record.spin.assessment)) issues.push(`${record.id}: invalid spin assessment ${record.spin.assessment}`);
 }
 
+/* The Judge cases. Every verdict shown there is the Gaia team's, so what has to
+   hold is that the file still matches the published table, that no case can
+   reach the page without an explanation, and that the 26 accepted systems are
+   exactly the ones the census exhibits. */
+const { meta: caseMeta, cases } = JSON.parse(fs.readFileSync("data/gaia-cases.json", "utf8"));
+if (new Set(cases.map(item => item.id)).size !== cases.length) issues.push("Gaia case IDs are not unique");
+for (const [verdict, expected] of Object.entries(caseMeta.counts)) {
+  const found = cases.filter(item => item.verdict === verdict).length;
+  if (found !== expected) issues.push(`Gaia cases: expected ${expected} ${verdict}, found ${found}`);
+}
+for (const item of cases) {
+  if (!VERDICT_LABELS[item.verdict]) issues.push(`${item.id}: unknown verdict ${item.verdict}`);
+  if (item.verdict !== "solid" && !REASONS[item.reason]) issues.push(`${item.id}: no explanation written for "${item.reason}"`);
+  if (/\b(?:NaN|undefined|null|Infinity)\b/.test(explain(item))) issues.push(`${item.id}: invalid value in explanation`);
+  if (item.wobbleMas != null) {
+    for (const key of ["wobbleError", "periodDays", "parallax", "eccentricity", "inclination", "argPeriastron", "ascendingNode"]) {
+      if (!Number.isFinite(item[key])) issues.push(`${item.id}: ${key} is missing, so its orbit cannot be drawn`);
+    }
+    if (item.eccentricity < 0 || item.eccentricity >= 1) issues.push(`${item.id}: eccentricity ${item.eccentricity} is not a closed orbit`);
+  }
+  if (item.verdict !== "solid") continue;
+  const exhibit = all.find(record => record.name === item.name);
+  if (!exhibit) { issues.push(`${item.name}: accepted by the Gaia team but missing from the census`); continue; }
+  const massFunction = item.solution === "AstroSpectroSB1"
+    ? item.massFunctionVelocity
+    : (item.wobbleMas / item.parallax) ** 3 / (item.periodDays / 365.25) ** 2;
+  if (Math.abs(companionMass(massFunction, item.starMass) / item.darkMass - 1) > .01) issues.push(`${item.name}: mass does not follow from its orbit`);
+}
+
+/* A round number is a promise that someone else will see the same ten. */
+for (let seed = 1000; seed < 10000; seed += 37) {
+  const round = deal(cases, seed);
+  const again = deal(cases, seed);
+  if (round.length !== 10 || new Set(round.map(item => item.id)).size !== 10) issues.push(`round ${seed} does not hold ten different cases`);
+  if (round.some((item, index) => item.id !== again[index].id)) issues.push(`round ${seed} is not repeatable`);
+  if (!["solid", "uncertain", "refuted"].every(verdict => round.some(item => item.verdict === verdict))) issues.push(`round ${seed} is missing a verdict`);
+}
+/* The tutorial teaches two checks. If a data update ever made them a poor
+   guide, the page would be teaching people to be wrong. */
+const agreed = drawable(cases).filter(item => shortcut(item) === item.verdict).length;
+if (agreed / drawable(cases).length < .75) issues.push(`the two Judge checks agree with only ${agreed} of ${drawable(cases).length} verdicts`);
+if (drawable(cases).length !== 119) issues.push(`expected 119 cases with a path on the sky, found ${drawable(cases).length}`);
+
 if (issues.length) {
   console.error(issues.join("\n"));
   process.exit(1);
@@ -115,5 +160,6 @@ const tierCounts = Object.keys(EVIDENCE_TIERS)
   .map(tier => `${tier}:${all.filter(record => record.evidenceTier === tier).length}`)
   .join(" ");
 
-console.log(`Validated ${all.length} sourced, radius-capable exhibits describing ${blackHoleCount} individual black holes and ${upperLimitCount} published upper limits (${curated.length} curated + ${sourceCounts.blackcatCount} BlackCAT + ${sourceCounts.gwoscCount} GWOSC + ${sourceCounts.vdb16Count} van den Bosch).`);
-console.log(`Evidence tiers — ${tierCounts}`);
+console.log(`Validated ${all.length} sourced, radius-capable exhibits describing ${blackHoleCount} individual black holes and ${upperLimitCount} published upper limits (${curated.length} curated + ${sourceCounts.blackcatCount} BlackCAT + ${sourceCounts.gwoscCount} GWOSC + ${sourceCounts.vdb16Count} van den Bosch + ${sourceCounts.gaiaDr4Count} Gaia DR4).`);
+console.log(`Validated ${cases.length} Gaia cases and recomputed all ${caseMeta.counts.solid} accepted masses from their orbits.`);
+console.log(`Evidence tiers: ${tierCounts}`);

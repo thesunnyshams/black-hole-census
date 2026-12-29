@@ -2,7 +2,7 @@
    There is no network call or model-generated prose; inserted values are already
    displayed and sourced elsewhere in the exhibit. */
 
-import { displayMass, formatRadius, populationLabel, schwarzschildRadius } from "../physics.js";
+import { displayMass, formatRadius, methodGroup, populationLabel, schwarzschildRadius } from "../physics.js";
 import { num } from "../util.js";
 
 /* Plain-language account of each detection route, keyed on the method rather
@@ -10,6 +10,10 @@ import { num } from "../util.js";
    have been found in completely different ways, and saying otherwise would be
    the one thing this exhibit cannot afford to get wrong. */
 const EVIDENCE_STORY = {
+  "astrometry": {
+    short: "watching a star's position wobble on the sky",
+    long: "The black hole emits nothing. Gaia measured the position of a visible star again and again for five and a half years and found it tracing a small ellipse. The size of the ellipse, the time it takes and the distance to the star together give the mass of the unseen companion, and that mass is too large for an ordinary star to go unnoticed."
+  },
   "astrometry-radial-velocity": {
     short: "watching a companion star wobble",
     long: "The black hole emits nothing. Its presence is inferred from a visible companion star that orbits an unseen mass: astrometry tracks the star's position on the sky, spectroscopy measures its velocity toward and away from us, and the orbit that fits both requires more mass than any non-collapsed object could hold."
@@ -149,6 +153,7 @@ function compareResponse(record, comparison, level) {
 /* ---------- Quiz me ---------- */
 
 const QUIZ_OPTION_TEXT = {
+  "astrometry": "A star whose position on the sky wobbles",
   "astrometry-radial-velocity": "A visible star orbiting an unseen mass",
   "x-ray-binary-dynamics": "X-rays from gas heated as it falls inward",
   "stellar-orbits-eht": "Stellar orbits and a horizon-scale radio image",
@@ -161,12 +166,14 @@ const QUIZ_OPTION_TEXT = {
 
 const QUIZ_KEYS = Object.keys(QUIZ_OPTION_TEXT);
 
-/* Eight detection routes, four buttons. The three wrong answers are drawn from
+/* Nine detection routes, four buttons. The three wrong answers are drawn from
    the record's own id so that an exhibit always asks the same question, and the
    correct one is not always in the same slot. */
 function quizKeys(record, answer) {
   const seed = Array.from(record.id || "x").reduce((total, character) => total + character.charCodeAt(0), 0);
-  const others = QUIZ_KEYS.filter(key => key !== answer);
+  /* The two stellar-motion routes would be near-identical answers, so one is
+     never offered as a wrong answer to the other. */
+  const others = QUIZ_KEYS.filter(key => methodGroup(key) !== methodGroup(answer));
   const distractors = [0, 1, 2].map(offset => others[(seed + offset) % others.length]);
   const keys = [...distractors];
   keys.splice(seed % (keys.length + 1), 0, answer);

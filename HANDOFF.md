@@ -8,6 +8,29 @@ Two parts: **where the project stands right now**, and **the design and build lo
 
 ---
 
+## Released 29 December 2026
+
+Built on branch `gaia-dr4`, pushed to `main`.
+
+**Done**
+- Data: 23 dormant black holes from Gaia DR4 and 66 mergers from GWTC-6.0. 687 exhibits, 1,297 black holes. Gaia BH1, BH2 and BH3 updated by hand.
+- Judge: a fifth view where visitors call real Gaia cases. Rebuilt on 2026-12-29 around a picture tutorial and two visual checks, because the first version was too hard and too wordy. See "How Judge works" in `docs/how-it-works.md`.
+- Links: `#census`, `#scale`, `#learn`, `#judge`, `#judge-4821`, `#gaia-bh21`. Routing is at the bottom of `setMode` in `js/main.js`.
+- Choosing an exhibit from the catalog now leaves Scale, Learn and Judge. Before, only the census gave way.
+- The hard grey edges in the sky came from additive sprites writing almost no alpha to a see-through canvas. `js/render/glow.js` explains and fixes it.
+- Checked in the built-in browser at 1440 by 900 and 375 by 812. Not yet checked on a physical iPhone.
+- Link preview: `og-image.jpg` and the matching head tags in `index.html`.
+
+**Next**
+1. Try Judge on a physical iPhone.
+2. The home page chart still says 1,076 black holes. Refresh it from this catalog.
+
+**Known and older than this release**
+- The computed view logs "the background sky baked dark four times" in the built-in browser. The previous release does the same.
+- Opening the Census view with the details drawer open cuts off the filters on the right.
+
+---
+
 ## Part 1 · Where things stand
 
 ### Uncommitted right now (9 August 2026): a design pass on the census

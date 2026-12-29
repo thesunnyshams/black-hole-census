@@ -23,6 +23,16 @@ export async function loadCensus() {
   return payload;
 }
 
+/* Fetched the first time Judge opens, not with the census: most visits never
+   need it. */
+export async function loadGaiaCases() {
+  const response = await fetch("./data/gaia-cases.json");
+  if (!response.ok) throw new Error(`The Gaia cases could not be loaded (${response.status}).`);
+  const payload = await response.json();
+  if (!Array.isArray(payload?.cases)) throw new Error("The Gaia case file has an invalid shape.");
+  return payload;
+}
+
 export function searchText(record) {
   return [
     record.name,

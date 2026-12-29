@@ -47,6 +47,42 @@ export function tidalStretch(massKg) {
   return 2 * G * massKg / horizonRadius(massKg) ** 3;
 }
 
+/* Mass of an unseen companion, in solar masses, from an orbit's mass function
+   and the mass of the star being pulled around. The mass function is
+   M2³ / (M1 + M2)², which has no tidy inverse, so it is solved by repeating
+   M2 = (f · (M1 + M2)²)^(1/3) until it stops moving. */
+export function companionMass(massFunction, starMass) {
+  let mass = massFunction + starMass;
+  for (let step = 0; step < 200; step += 1) mass = Math.cbrt(massFunction * (starMass + mass) ** 2);
+  return mass;
+}
+
+/* Where a star sits on the sky, relative to the point it and its companion
+   both circle, at `turns` through one lap counted from closest approach.
+   Uses the published orbit: size in milliarcseconds, eccentricity and three
+   angles in degrees. `scale` redraws the same orbit larger or smaller. */
+export function skyPosition(orbit, turns, scale = 1) {
+  const rad = Math.PI / 180;
+  const [i, w, o] = [orbit.inclination * rad, orbit.argPeriastron * rad, orbit.ascendingNode * rad];
+  const e = orbit.eccentricity, a = orbit.wobbleMas * scale;
+  /* Kepler's equation has no closed form. Halving the interval is slower than
+     Newton's method but cannot fail near a parabola, and one of these orbits
+     has an eccentricity of 0.99. */
+  const mean = (turns - Math.floor(turns)) * 2 * Math.PI;
+  let low = 0, high = 2 * Math.PI;
+  for (let step = 0; step < 48; step += 1) {
+    const middle = (low + high) / 2;
+    if (middle - e * Math.sin(middle) < mean) low = middle; else high = middle;
+  }
+  const x = Math.cos(low) - e, y = Math.sqrt(1 - e * e) * Math.sin(low);
+  return {
+    north: a * (x * (Math.cos(w) * Math.cos(o) - Math.sin(w) * Math.sin(o) * Math.cos(i))
+      - y * (Math.sin(w) * Math.cos(o) + Math.cos(w) * Math.sin(o) * Math.cos(i))),
+    east: a * (x * (Math.cos(w) * Math.sin(o) + Math.sin(w) * Math.cos(o) * Math.cos(i))
+      - y * (Math.sin(w) * Math.sin(o) - Math.cos(w) * Math.cos(o) * Math.cos(i)))
+  };
+}
+
 export function displayMass(record) {
   if (record.kind === "merger-event") return record.remnant?.massSolar || record.components?.[0]?.massSolar;
   return record.massSolar;
@@ -216,6 +252,7 @@ export const EVIDENCE_TIERS = {
    validator enforces the mapping so an ingest cannot quietly promote a
    catalog's estimates into direct measurements. */
 export const TIER_BY_METHOD = {
+  "astrometry": "A",
   "astrometry-radial-velocity": "A",
   "x-ray-binary-dynamics": "A",
   "stellar-orbits-eht": "A",
@@ -226,6 +263,13 @@ export const TIER_BY_METHOD = {
   "reverberation-mapping": "B",
   "single-epoch-virial": "C"
 };
+
+/* Astrometry with and without velocities are two different claims about how a
+   mass was obtained, so they stay separate in the data and in the study guide.
+   On the chart they are one kind of evidence, a star seen to move. */
+export function methodGroup(method) {
+  return method === "astrometry" ? "astrometry-radial-velocity" : method;
+}
 
 export function evidenceTier(record) {
   return EVIDENCE_TIERS[record.evidenceTier] || null;

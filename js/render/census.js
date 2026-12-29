@@ -1,4 +1,4 @@
-import { allMasses, confidenceTier, formatDistanceShort, isBlackHole, natureLabel } from "../physics.js";
+import { allMasses, confidenceTier, formatDistanceShort, isBlackHole, methodGroup, natureLabel } from "../physics.js";
 import { sigfmt } from "../util.js";
 
 /* Method token names plus an sRGB fallback for each. The scale is defined in
@@ -73,7 +73,7 @@ export function createCensus(dom, records, onSelect) {
      so it stays out of the default view and has to be asked for. */
   const filters = { method: "all", population: "all", confidence: "all", tier: "AB" };
   const coverage = dom.coverage || document.getElementById("census-coverage");
-  const methods = [...new Set(records.map(record => record.detectionMethod))];
+  const methods = [...new Set(records.map(record => methodGroup(record.detectionMethod)))];
   const palette = readPalette();
 
   function escapeHtml(value) {
@@ -140,7 +140,7 @@ export function createCensus(dom, records, onSelect) {
 
   function filteredRecords() {
     return records.filter(record => {
-      const methodMatch = filters.method === "all" || record.detectionMethod === filters.method;
+      const methodMatch = filters.method === "all" || methodGroup(record.detectionMethod) === filters.method;
       const populationMatch = filters.population === "all" || record.population === filters.population;
       const confidenceMatch = filters.confidence === "all" || confidenceTier(record) === filters.confidence;
       const tierMatch = filters.tier === "all" || filters.tier.includes(record.evidenceTier);
@@ -380,7 +380,7 @@ export function createCensus(dom, records, onSelect) {
       if (!Number.isFinite(distance)) continue;
       const masses = plottableMasses(record);
       if (!masses.length) continue;
-      const color = palette.methods[record.detectionMethod] || palette.unknown;
+      const color = palette.methods[methodGroup(record.detectionMethod)] || palette.unknown;
       const y = sy(distance);
       const positions = masses.map(item => ({ item, x: sx(item.measurement.value) }));
       if (record.kind === "merger-event" && positions.length > 1) {
@@ -452,7 +452,7 @@ export function createCensus(dom, records, onSelect) {
        rounds to the significant figures the rest of the interface uses. */
     const mass = measurement?.value == null ? "?" : sigfmt(measurement.value);
     const detail = `${component}Mass ${comparator}${mass} M☉ · ${formatDistanceShort(point.record)}`;
-    const method = labels[point.record.detectionMethod] || point.record.detectionMethod;
+    const method = labels[methodGroup(point.record.detectionMethod)] || point.record.detectionMethod;
     return `<strong>${escapeHtml(point.record.name)}</strong>${escapeHtml(detail)}`
       + `<span class="tip-method">${escapeHtml(method)}</span>`
       + (settled ? `<button type="button" class="census-tip-open">Open exhibit</button>` : `<span class="tip-hint">Click to open</span>`);

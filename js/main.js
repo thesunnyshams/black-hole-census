@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { loadCensus } from "./data.js";
+import { loadCensus, loadGaiaCases } from "./data.js";
 import { blackHolesIn, displayMass, schwarzschildRadius } from "./physics.js";
 import { num } from "./util.js";
 
@@ -14,12 +14,13 @@ import { createCatalog } from "./ui/list.js";
 import { renderDetail, renderHero } from "./ui/detail.js";
 import { createLesson } from "./ui/lesson.js";
 import { createScale } from "./ui/scale.js";
+import { createJudge } from "./ui/judge.js";
 import { renderGuide } from "./ui/guide.js";
 
 const $ = id => document.getElementById(id);
 const dom = {
   app: $("app"), stage: $("main-content"), scene: $("scene"), censusCanvas: $("census"), censusTip: $("census-tip"),
-  intro: $("intro"), startLesson: $("start-lesson"), exploreCensus: $("explore-census"), exploreObject: $("explore-object"),
+  intro: $("intro"), startLesson: $("start-lesson"), startJudge: $("start-judge"), exploreCensus: $("explore-census"), exploreObject: $("explore-object"),
   catalog: $("catalog"), openCatalog: $("open-catalog"), list: $("object-list"), search: $("search"),
   resultCount: $("result-count"), recordCount: $("record-count"), sort: $("sort-toggle"),
   introExhibitCount: $("intro-exhibit-count"), introBlackHoleCount: $("intro-black-hole-count"),
@@ -34,6 +35,7 @@ const dom = {
   scale: $("scale"), scalePresets: $("scale-presets"), scaleAmount: $("scale-amount"), scaleUnit: $("scale-unit"),
   scaleSlider: $("scale-slider"), scaleHeadline: $("scale-headline"), scaleFigure: $("scale-figure"),
   scaleFacts: $("scale-facts"), scaleBridge: $("scale-bridge"),
+  judge: $("judge"), judgeBoard: $("judge-board"),
   learnTopics: $("learn-topics"), lessonStatus: $("lesson-status"), lessonSources: $("lesson-sources"),
   lessonProgress: $("lesson-progress"), lessonStepLabel: $("lesson-step-label"), lessonTitle: $("lesson-title"),
   lessonCopy: $("lesson-copy"), lessonExample: $("lesson-example"), lessonBack: $("lesson-back"), lessonNext: $("lesson-next"),
@@ -343,8 +345,12 @@ function selectRecord(record, options = {}) {
   lastGuideTask = null;
   dom.guideActions?.querySelectorAll("[data-guide]").forEach(button => button.setAttribute("aria-pressed", "false"));
   if (isMobile()) closeCatalog({ restoreFocus: dom.catalog.classList.contains("open") });
-  if (mode === "census") setMode("object");
+  /* An exhibit chosen from the catalog is an exhibit asked for, whichever view
+     was open. Only the census used to give way, so the same click beside
+     Scale or Learn changed the exhibit behind the panel and looked dead. */
+  if (mode !== "object") setMode("object");
   if (options.openDetails) openDetails();
+  writeRoute();
 }
 
 function setMode(next) {
@@ -358,18 +364,20 @@ function setMode(next) {
   const censusOn = next === "census";
   const lessonOn = next === "lesson";
   const scaleOn = next === "scale";
+  const judgeOn = next === "judge";
   const objectOn = next === "object";
   dom.stage.classList.toggle("census-mode", censusOn);
-  dom.stage.classList.toggle("lesson-mode", lessonOn || scaleOn);
+  dom.stage.classList.toggle("lesson-mode", lessonOn || scaleOn || judgeOn);
   dom.censusCanvas.classList.toggle("on", censusOn);
   dom.censusOverlay.classList.toggle("on", censusOn);
   dom.lesson.classList.toggle("on", lessonOn);
   dom.scale.classList.toggle("on", scaleOn);
+  dom.judge.classList.toggle("on", judgeOn);
   dom.hero.classList.toggle("hidden", !objectOn);
   dom.renderNote.style.display = objectOn ? "block" : "none";
   dom.detailsTrigger.style.display = objectOn ? "flex" : "none";
 
-  for (const [element, active] of [[dom.hero, objectOn], [dom.censusOverlay, censusOn], [dom.lesson, lessonOn], [dom.scale, scaleOn]]) {
+  for (const [element, active] of [[dom.hero, objectOn], [dom.censusOverlay, censusOn], [dom.lesson, lessonOn], [dom.scale, scaleOn], [dom.judge, judgeOn]]) {
     element.setAttribute("aria-hidden", String(!active));
     element.inert = !active;
     if (active) element.removeAttribute("inert"); else element.setAttribute("inert", "");
@@ -381,8 +389,48 @@ function setMode(next) {
   /* The exhibit's visibility is set in the frame loop, which is the only
      place that knows whether accurate mode is currently covering it. */
   if (censusOn) censusController?.activate(); else censusController?.deactivate();
-  if (lessonOn || scaleOn) closeDetails({ restoreFocus: false });
+  if (judgeOn) judgeController.activate(wantedRound); else judgeController.deactivate();
+  wantedRound = null;
+  if (lessonOn || scaleOn || judgeOn) closeDetails({ restoreFocus: false });
+  writeRoute();
 }
+
+/* --- links --------------------------------------------------------------
+
+   Every view and every exhibit has an address, kept in the hash because the
+   site is static files with nothing behind them to answer a path:
+
+     #census  #scale  #learn  #judge  #judge-4821  #gaia-bh21
+
+   The address is replaced rather than pushed, so Back leaves the site as it
+   always has instead of stepping through every exhibit looked at. Nothing is
+   written until the visitor does something. */
+const ROUTE_OF_MODE = { census: "census", scale: "scale", lesson: "learn" };
+const MODE_OF_ROUTE = { census: "census", scale: "scale", learn: "lesson", judge: "judge" };
+let routing = false;
+let wantedRound = null;
+
+function writeRoute() {
+  if (!routing) return;
+  const route = mode === "judge" ? (judgeController.seed ? `judge-${judgeController.seed}` : "judge")
+    : ROUTE_OF_MODE[mode] || selected?.id;
+  if (route && location.hash !== `#${route}`) history.replaceState(null, "", `#${route}`);
+}
+
+function readRoute() {
+  const route = location.hash.slice(1);
+  const round = /^judge-(\d{4})$/.exec(route);
+  const next = round ? "judge" : Object.hasOwn(MODE_OF_ROUTE, route) ? MODE_OF_ROUTE[route] : null;
+  const record = next ? null : records.find(item => item.id === route);
+  /* Anything else, the skip link's own target included, is not ours. */
+  if (!next && !record) return false;
+  if (round) wantedRound = Number(round[1]);
+  if (dom.intro.classList.contains("on")) leaveIntro(next || "object");
+  else if (next) setMode(next);
+  if (record) selectRecord(record, { openDetails: true });
+  return true;
+}
+window.addEventListener("hashchange", () => { if (routing) readRoute(); });
 
 function leaveIntro(nextMode) {
   dom.intro.classList.remove("on");
@@ -394,6 +442,7 @@ function leaveIntro(nextMode) {
 }
 
 dom.startLesson.addEventListener("click", () => leaveIntro("lesson"));
+dom.startJudge.addEventListener("click", () => leaveIntro("judge"));
 dom.exploreCensus.addEventListener("click", () => leaveIntro("census"));
 dom.exploreObject.addEventListener("click", () => leaveIntro("object"));
 
@@ -421,6 +470,15 @@ const scaleController = createScale({
   headline: dom.scaleHeadline, figure: dom.scaleFigure, facts: dom.scaleFacts, bridge: dom.scaleBridge
 }, {
   onSelectRecord: record => { setMode("object"); selectRecord(record, { openDetails: true }); }
+});
+
+const judgeController = createJudge({ panel: dom.judge, board: dom.judgeBoard }, {
+  loadCases: loadGaiaCases,
+  onOpenExhibit: name => {
+    const record = records.find(item => item.name === name);
+    if (record) selectRecord(record, { openDetails: true });
+  },
+  onRoundChange: writeRoute
 });
 
 const lessonController = createLesson({
@@ -536,6 +594,8 @@ async function boot() {
     const initial = records.find(record => record.featuredRole === "milky-way-center") || records[0];
     selectRecord(initial);
     setMode("object");
+    readRoute();
+    routing = true;
     requestAnimationFrame(() => dom.loading.classList.add("gone"));
   } catch (error) {
     dom.loadingStatus.textContent = error?.message || "The exhibit could not start.";

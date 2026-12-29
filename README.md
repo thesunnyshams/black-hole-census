@@ -4,9 +4,11 @@
 
 We can't photograph black holes. Everything we know about them is inferred from something else: a wobbling binary star, gas that emits X-ray EM waves before it falls past the event horizon, a gravitational-wave ripple that stretches a four-kilometre laser by less than the width of a proton.
 
-I got inspired to build Black Hole Census around that idea as a museum exhibit. It currently holds 598 sourced exhibits describing 1,076 black holes, and it deliberately shows numbers only after telling the user how sure anyone actually is about them, in other words, with a necessary emphasis on uncertainties. It also carries 69 published upper limits: places astronomers looked for a black hole and found a ceiling instead of an object, which is a result worth showing rather than hiding.
+I got inspired to build Black Hole Census around that idea as a museum exhibit. It currently holds 687 sourced exhibits describing 1,297 black holes, and it deliberately shows numbers only after telling the user how sure anyone actually is about them, in other words, with a necessary emphasis on uncertainties. It also carries 69 published upper limits: places astronomers looked for a black hole and found a ceiling instead of an object, which is a result worth showing rather than hiding.
 
 The problem it solves in education is fragmentation. A student researching black holes will meet X-ray binaries in one place, dormant candidates in another, supermassive galaxy-centre giants in a third, gravitational-wave events in a fourth, and each with their own conventions and uncertainties. There aren't many interactive, modern platforms that put them side by side. Black Hole Census does, on a single logarithmic chart, without flattening the differences that made them hard to compare.
+
+It also has a game in it. In December 2026 the Gaia team published 126 stars that seem to circle something unseen. They accepted 26 as black holes, rejected 71 and left 29 open. **Judge** deals ten of those real cases, draws each star's published orbit, and asks for a verdict before showing the team's. A short tutorial teaches the two checks you need, no physics required. A round has a number, so `#judge-4821` deals the same ten to anyone.
 
 ## Building it with Codex
 
@@ -41,12 +43,13 @@ npm run serve     # http://localhost:8322
 npm run verify    # catalog, study guide, and syntax checks
 ```
 
-`npm run verify` checks the catalog, all 5,382 study-guide responses, and JavaScript syntax. It does not run browser tests.
+`npm run verify` checks the catalog, the 126 Gaia cases, all 6,183 study-guide responses, the physics, and JavaScript syntax. It does not run browser tests.
 
-The catalog tiers are rebuilt from upstream by two scripts, each of which owns its own slice of `data/expanded-records.json` and leaves the rest alone. Both need network access and both take a `--dry` flag.
+The catalog tiers are rebuilt from upstream by three scripts, each of which owns its own slice of `data/expanded-records.json` and leaves the rest alone. All need network access and all take a `--dry` flag. The first two retry when an archive is down and write nothing unless the whole download arrives.
 
 ```sh
 node scripts/build-gw-catalog.mjs      # gravitational-wave events, from GWOSC
+node scripts/build-gaia-catalog.mjs    # dormant black holes and the Judge cases, from Gaia DR4
 node scripts/build-smbh-catalog.mjs    # galaxy centres and star clusters, from VizieR
 ```
 
@@ -60,6 +63,7 @@ The public URL is `shamseddin.net/blackhole-census`, which is not a second deplo
 
 - Galactic X-ray binary data comes from the [BlackCAT catalog](https://www.sc.eso.org/~jcorral/BlackCAT/), compiled by Corral-Santana et al. (2016), *Astronomy & Astrophysics* 587, A61.
 - Gravitational-wave data comes from the [Gravitational Wave Open Science Center (GWOSC)](https://gwosc.org/). See the [GWOSC acknowledgements and data-use guidance](https://gwosc.org/acknowledgement/).
+- Dormant black holes and every Judge verdict come from Gaia Collaboration (2026), [arXiv:2612.04279](https://arxiv.org/abs/2612.04279), read from the table `gaiadr4.bh_two_body_orbit` in the [Gaia archive](https://gea.esac.esa.int/archive/).
 - Galaxy-centre and star-cluster black-hole masses come from van den Bosch (2016), *The Astrophysical Journal* 831, 134, retrieved from [VizieR catalog J/ApJ/831/134](https://vizier.cds.unistra.fr/viz-bin/VizieR-3?-source=J/ApJ/831/134) at the CDS, Strasbourg. Each record also links the original measurement papers that compilation cites.
 - The computed lensing view is solved from the Schwarzschild metric rather than ported from anyone's renderer: light paths come from the geodesic equation, the deflection from Darwin (1959), the lookup tables from Carlson symmetric elliptic integrals, and the radius along a ray from inverting the same integral with a Jacobi elliptic function. Its accuracy is checked against that exact solution on every run of `npm run check`, including where each ray meets the accretion disc, which is checked against a straight integration of the same ray.
 - The accretion disc follows Shakura & Sunyaev (1973), *Astronomy & Astrophysics* 24, 337, with its inner edge at the innermost stable circular orbit, so its temperature runs as `((1 − √(6M/r)) / r³)^¼`. What reaches the camera is shifted by the orbiting gas's motion and by the black hole's own potential together, and a shifted black body is still a black body, so one factor sets both the colour and, by Stefan's law, the brightness. That is why the approaching side is not slightly brighter but roughly eighty times brighter.

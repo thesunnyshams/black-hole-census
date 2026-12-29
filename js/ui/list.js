@@ -6,6 +6,7 @@ import { formatDistanceShort, populationLabel } from "../physics.js";
    chart drew with, so one object could show two colours depending on whether
    you looked at the rail or the plot. The values live in styles.css. */
 const METHOD_COLORS = {
+  "astrometry": "var(--method-astrometry)",
   "astrometry-radial-velocity": "var(--method-astrometry)",
   "x-ray-binary-dynamics": "var(--method-xray)",
   "stellar-orbits-eht": "var(--method-eht)",

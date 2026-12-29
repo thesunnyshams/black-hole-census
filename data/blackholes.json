@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "Black Hole Census curated starter set",
-    "version": "2026-07-20",
-    "retrievedAt": "2026-07-20",
+    "version": "2026-12-29",
+    "retrievedAt": "2026-12-29",
     "scopeNote": "A deliberately incomplete, provenance-first teaching sample. Persistent objects and merger events come from different selection processes and are not one statistically uniform population.",
     "schwarzschildKmPerSolarMass": 2.95325008
   },
@@ -11,21 +11,22 @@
       "id": "gaia-bh1",
       "kind": "single-object",
       "name": "Gaia BH1",
-      "aliases": ["Gaia DR3 4373465352415301632"],
+      "aliases": ["Gaia DR4 4373465352415301632"],
       "status": "confirmed-black-hole",
       "population": "dormant",
       "detectionMethod": "astrometry-radial-velocity",
       "detectionLabel": "Astrometry + radial velocity",
       "evidenceTier": "A",
       "distanceLy": {
-        "value": 1565,
-        "lower": 1532,
-        "upper": 1598,
-        "display": "about 1,565 light-years",
-        "qualifier": "approximate",
-        "origin": "published-observation",
-        "method": "Gaia parallax and orbital solution",
-        "sourceIds": ["gaia-bh1-discovery"]
+        "value": 1543,
+        "lower": 1533,
+        "upper": 1553,
+        "display": "0.473 ± 0.003 kpc · about 1,540 light-years",
+        "intervalLabel": "worked out here from Gaia's parallax and its 1σ error",
+        "qualifier": "estimate",
+        "origin": "derived-from-parallax",
+        "method": "One divided by the bias-corrected Gaia DR4 parallax",
+        "sourceIds": ["gaia-dr4-paper"]
       },
       "massSolar": {
         "value": 9.27,
@@ -45,10 +46,11 @@
         "sourceIds": ["gaia-bh1-followup"]
       },
       "environment": { "mode": "dormant", "companion": true, "disk": false },
-      "uncertaintySummary": "The black hole is dynamically secure, but its preferred mass changed after higher-precision follow-up. That revision is part of the scientific record, not an error to hide.",
+      "uncertaintySummary": "Two good measurements disagree. An independent follow-up gives 9.27 ± 0.10 solar masses, shown here. Gaia's fourth data release lists 8.69 ± 0.20, a value that follows the star's measured speeds. The size of the orbit in that same release works out to about 9.3.",
       "evidenceSummary": "Gaia measured a Sun-like star tracing an orbit around an unseen companion. Ground-based spectra measured the star's changing line-of-sight speed. The orbit requires a compact object far too massive to be a neutron star.",
-      "whyItMatters": "It is the nearest dynamically confirmed black hole currently known and the first secure dormant black hole found by Gaia.",
+      "whyItMatters": "It was the first secure dormant black hole found by Gaia, and the nearest one known until Gaia BH21 was announced in December 2026.",
       "sources": [
+        { "id": "gaia-dr4-paper", "label": "Gaia Collaboration · dormant black holes in DR4", "year": 2026, "url": "https://arxiv.org/abs/2612.04279" },
         { "id": "gaia-bh1-followup", "label": "ESPRESSO follow-up mass measurement", "year": 2024, "url": "https://doi.org/10.1088/1538-3873/ad1ba7" },
         { "id": "gaia-bh1-discovery", "label": "Gaia BH1 discovery and orbital solution", "year": 2023, "url": "https://academic.oup.com/mnras/article/518/1/1057/6794289" }
       ]
@@ -57,30 +59,33 @@
       "id": "gaia-bh3",
       "kind": "single-object",
       "name": "Gaia BH3",
-      "aliases": ["Gaia DR3 4318465066420528000"],
+      "aliases": ["Gaia DR4 4318465066420528000"],
       "status": "confirmed-black-hole",
       "population": "dormant",
       "detectionMethod": "astrometry-radial-velocity",
       "detectionLabel": "Astrometry + radial velocity",
       "evidenceTier": "A",
       "distanceLy": {
-        "value": 1925,
-        "display": "about 1,925 light-years",
-        "qualifier": "approximate",
-        "origin": "published-observation",
-        "method": "Preliminary Gaia astrometric solution",
-        "sourceIds": ["gaia-bh3-paper"]
+        "value": 1902,
+        "lower": 1887,
+        "upper": 1918,
+        "display": "0.583 ± 0.005 kpc · about 1,900 light-years",
+        "intervalLabel": "worked out here from Gaia's parallax and its 1σ error",
+        "qualifier": "estimate",
+        "origin": "derived-from-parallax",
+        "method": "One divided by the bias-corrected Gaia DR4 parallax",
+        "sourceIds": ["gaia-dr4-paper"]
       },
       "massSolar": {
-        "value": 32.7,
-        "lower": 31.88,
-        "upper": 33.52,
-        "display": "32.70 ± 0.82 M☉",
-        "intervalLabel": "published 1σ uncertainty",
+        "value": 31.11,
+        "lower": 30.5,
+        "upper": 31.73,
+        "display": "31.11 +0.62/−0.60 M☉",
+        "intervalLabel": "68% confidence interval (16th to 84th percentile)",
         "qualifier": "estimate",
         "origin": "model-inferred",
         "method": "Astrometric and radial-velocity orbital fit",
-        "sourceIds": ["gaia-bh3-paper"]
+        "sourceIds": ["gaia-dr4-paper"]
       },
       "spin": {
         "assessment": "unknown",
@@ -89,10 +94,11 @@
         "sourceIds": ["gaia-bh3-paper"]
       },
       "environment": { "mode": "dormant", "companion": true, "disk": false },
-      "uncertaintySummary": "The orbit is independently validated, but the discovery paper warns that the preliminary Gaia parallax may contain an unquantified bias. The distance therefore remains approximate.",
-      "evidenceSummary": "Gaia saw an old, metal-poor star wobble around an invisible massive companion. Follow-up radial velocities confirmed the orbit and a mass near 33 Suns.",
-      "whyItMatters": "It is the most massive stellar-origin black hole found in the Milky Way through stellar motion, a mass more familiar from gravitational-wave mergers.",
+      "uncertaintySummary": "This mass replaces the 32.70 ± 0.82 solar masses announced in 2024, which used an early version of the same Gaia data. One orbit takes about 12 years, longer than the five and a half years of Gaia observations behind it, so the numbers may still move.",
+      "evidenceSummary": "Gaia saw an old, metal-poor star wobble around an invisible massive companion. Follow-up radial velocities confirmed the orbit and a mass of about 31 Suns.",
+      "whyItMatters": "When it was announced in 2024 it was the heaviest stellar black hole known in the Milky Way. Gaia BH15, published in 2026, is heavier.",
       "sources": [
+        { "id": "gaia-dr4-paper", "label": "Gaia Collaboration · dormant black holes in DR4", "year": 2026, "url": "https://arxiv.org/abs/2612.04279" },
         { "id": "gaia-bh3-paper", "label": "Gaia Collaboration discovery paper", "year": 2024, "url": "https://arxiv.org/abs/2404.10486" }
       ]
     },
@@ -146,22 +152,22 @@
       "id": "gaia-bh2",
       "kind": "single-object",
       "name": "Gaia BH2",
-      "aliases": ["Gaia DR3 5870569352746779008"],
+      "aliases": ["Gaia DR4 5870569352746779008"],
       "status": "strongly-supported-black-hole",
       "population": "dormant",
       "detectionMethod": "astrometry-radial-velocity",
       "detectionLabel": "Astrometry + radial velocity",
       "evidenceTier": "A",
       "distanceLy": {
-        "value": 3783,
-        "lower": 3718,
-        "upper": 3848,
-        "display": "1.16 ± 0.02 kpc · about 3,780 light-years",
-        "intervalLabel": "published uncertainty",
+        "value": 3845,
+        "lower": 3801,
+        "upper": 3890,
+        "display": "1.179 ± 0.014 kpc · about 3,850 light-years",
+        "intervalLabel": "worked out here from Gaia's parallax and its 1σ error",
         "qualifier": "estimate",
-        "origin": "published-observation",
-        "method": "Gaia parallax",
-        "sourceIds": ["gaia-bh2-paper"]
+        "origin": "derived-from-parallax",
+        "method": "One divided by the bias-corrected Gaia DR4 parallax",
+        "sourceIds": ["gaia-dr4-paper"]
       },
       "massSolar": {
         "value": 8.9,
@@ -181,10 +187,11 @@
         "sourceIds": ["gaia-bh2-paper"]
       },
       "environment": { "mode": "dormant", "companion": true, "disk": false },
-      "uncertaintySummary": "The discovery paper calls the unseen companion very likely a black hole rather than absolutely certain; the interface preserves that careful wording.",
+      "uncertaintySummary": "The discovery paper calls the unseen companion very likely a black hole rather than absolutely certain. Gaia's fourth data release now places it in its most secure class, at 8.89 ± 0.15 solar masses. The size of the orbit alone works out lower, at about 8.3.",
       "evidenceSummary": "Gaia astrometry and repeated radial velocities map a giant star orbiting an unseen companion. Luminous alternatives are excluded, leaving a black hole as the strongly preferred explanation.",
       "whyItMatters": "Its wide orbit shows that a black hole can remain hidden without bright X-ray accretion.",
       "sources": [
+        { "id": "gaia-dr4-paper", "label": "Gaia Collaboration · dormant black holes in DR4", "year": 2026, "url": "https://arxiv.org/abs/2612.04279" },
         { "id": "gaia-bh2-paper", "label": "El-Badry et al. Gaia BH2 analysis", "year": 2023, "url": "https://academic.oup.com/mnras/article/521/3/4323/7093135" }
       ]
     },
@@ -356,17 +363,47 @@
         {
           "role": "primary",
           "nature": "confirmed-black-hole",
-          "massSolar": { "value": 35.6, "lower": 32.5, "upper": 40.3, "display": "35.6 +4.7/−3.1 M☉", "intervalLabel": "90% credible interval", "qualifier": "estimate", "origin": "model-inferred", "method": "Waveform parameter estimation", "sourceIds": ["gw150914-gwosc"] }
+          "massSolar": {
+            "value": 35.6,
+            "lower": 32.5,
+            "upper": 40.3,
+            "display": "35.6 +4.7/−3.1 M☉",
+            "intervalLabel": "90% credible interval",
+            "qualifier": "estimate",
+            "origin": "model-inferred",
+            "method": "Waveform parameter estimation",
+            "sourceIds": ["gw150914-gwosc"]
+          }
         },
         {
           "role": "secondary",
           "nature": "confirmed-black-hole",
-          "massSolar": { "value": 30.6, "lower": 26.2, "upper": 33.6, "display": "30.6 +3.0/−4.4 M☉", "intervalLabel": "90% credible interval", "qualifier": "estimate", "origin": "model-inferred", "method": "Waveform parameter estimation", "sourceIds": ["gw150914-gwosc"] }
+          "massSolar": {
+            "value": 30.6,
+            "lower": 26.2,
+            "upper": 33.6,
+            "display": "30.6 +3.0/−4.4 M☉",
+            "intervalLabel": "90% credible interval",
+            "qualifier": "estimate",
+            "origin": "model-inferred",
+            "method": "Waveform parameter estimation",
+            "sourceIds": ["gw150914-gwosc"]
+          }
         }
       ],
       "remnant": {
         "nature": "confirmed-black-hole",
-        "massSolar": { "value": 63.1, "lower": 60.1, "upper": 66.5, "display": "63.1 +3.4/−3.0 M☉", "intervalLabel": "90% credible interval", "qualifier": "estimate", "origin": "model-inferred", "method": "Waveform parameter estimation", "sourceIds": ["gw150914-gwosc"] }
+        "massSolar": {
+          "value": 63.1,
+          "lower": 60.1,
+          "upper": 66.5,
+          "display": "63.1 +3.4/−3.0 M☉",
+          "intervalLabel": "90% credible interval",
+          "qualifier": "estimate",
+          "origin": "model-inferred",
+          "method": "Waveform parameter estimation",
+          "sourceIds": ["gw150914-gwosc"]
+        }
       },
       "spin": {
         "assessment": "weakly-constrained",

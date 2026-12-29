@@ -3,6 +3,8 @@
    spread of sizes and colour temperatures, a few very faint nebula wisps, and
    a couple of distant galaxy smudges. Always visible, drifts slowly. */
 
+import { glowBlending } from "./glow.js";
+
 export function createStarfield(THREE, scene) {
   const group = new THREE.Group();
   scene.add(group);
@@ -61,7 +63,7 @@ export function createStarfield(THREE, scene) {
     g.fillStyle = grad; g.fillRect(0, 0, 256, 256);
     const tex = new THREE.CanvasTexture(c);
     const m = new THREE.SpriteMaterial({
-      map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+      map: tex, transparent: true, depthWrite: false, ...glowBlending(THREE)
     });
     const s = new THREE.Sprite(m);
     s.scale.set(sx || size, sy || size, 1);

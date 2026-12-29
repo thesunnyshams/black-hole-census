@@ -36,9 +36,12 @@ js/ui/
   detail.js           measurement panel
   lesson.js           the Learn library
   guide.js            study-guide responses
+  judge.js            the Judge view: dealing, drawing and scoring
+  judge-cases.js      the published reasons in plain words, and the two checks
 data/
   blackholes.json     8 deeply reviewed featured records
-  expanded-records.json  92 catalog-snapshot records
+  expanded-records.json  679 catalog-snapshot records
+  gaia-cases.json     126 Gaia DR4 systems with their verdicts, for Judge
 pipeline/             the build-time catalog assembler (Python)
 scripts/              validators run by npm run verify
 ```
@@ -47,21 +50,35 @@ State lives in module-scope variables in `main.js`. Rendering is direct DOM mani
 
 ## Where the data comes from
 
-The catalog is 598 exhibits describing 1,076 individual black holes, plus 69 published upper limits on black holes nobody has detected. It is assembled from four tiers with different levels of review. The counts differ because a gravitational-wave merger is one exhibit holding two components plus the inferred remnant, because a merger's lighter component is sometimes a neutron star, and because an upper limit is the absence of a detection rather than a weak one.
+The catalog is 687 exhibits describing 1,297 individual black holes, plus 69 published upper limits on black holes nobody has detected. It is assembled from five tiers with different levels of review. The counts differ because a gravitational-wave merger is one exhibit holding two components plus the inferred remnant, because a merger's lighter component is sometimes a neutron star, and because an upper limit is the absence of a detection rather than a weak one.
 
 **8 featured records** (`data/blackholes.json`) are hand-curated from primary literature and carry a `Deeply reviewed` badge. Each measurement links to the paper it came from. These include Sagittarius A\* (GRAVITY Collaboration 2022), Cygnus X-1 (Miller-Jones et al. 2021), GW150914 (GWTC-1 parameters), the three Gaia dormant black holes, A0620-00, and V404 Cygni.
 
 **26 Galactic X-ray binaries and candidates** come from the [BlackCAT catalog](https://www.sc.eso.org/~jcorral/BlackCAT/) of black hole X-ray transients (Corral-Santana et al. 2016, *A&A* 587, A61), filtered to records carrying usable dynamical mass information. That filter is what caps the tier: of BlackCAT's 73 objects, only 28 publish a mass at all.
 
-**275 gravitational-wave events** come from the [Gravitational Wave Open Science Center](https://gwosc.org/) cumulative event API, spanning GWTC-1 through GWTC-5.0. Masses are read from the `mass_1_source`, `mass_2_source`, and `final_mass_source` fields, which are source-frame rather than detector-frame values, and GWOSC's `_lower`/`_upper` fields are signed offsets from the median rather than absolute bounds.
+**23 dormant black holes from Gaia DR4** come from the table `gaiadr4.bh_two_body_orbit` in the [Gaia archive](https://gea.esac.esa.int/archive/), described in Gaia Collaboration (2026), [arXiv:2612.04279](https://arxiv.org/abs/2612.04279). They are the 26 systems the team called solid, minus Gaia BH1, BH2 and BH3, which are curated by hand. `scripts/build-gaia-catalog.mjs` recomputes each mass from the published orbit and refuses to write anything that is more than 1% off. Distances are one over the bias-corrected parallax and are labelled as worked out here. For the systems weighed with both positions and velocities, the two routes to the mass do not always agree: Gaia BH1 comes out at 9.27 Suns from the size of its orbit and 8.69 from its speeds. The exhibits for BH1 and BH2 say so. For Gaia BH4 the archive and the paper print different masses, and the exhibit says that too.
 
-`scripts/build-gw-catalog.mjs` rebuilds this tier. It admits an event only when all four required measurements carry intervals, the *heavier* component's 90% lower bound clears 3 M☉, any published astrophysical probability is at least 0.5, the remnant is lighter than the sum of its components, and the primary is the heavier body. The lighter component may be a neutron star: components are typed from where their 90% interval falls, as a black hole above 3 M☉, a neutron star below 2.5 M☉, and explicitly unidentified in between. Five events in the catalog are mixed pairs, and their non-black-hole component is excluded from the count, from the census chart, and from the derived-radius rows. The remaining ~110 GWOSC event versions carry no parameter estimation at all and cannot be shown.
+The other 100 systems in that table, 29 uncertain and 71 rejected, are not exhibits. All 126 are in `data/gaia-cases.json`, which only Judge reads.
+
+**341 gravitational-wave events** come from the [Gravitational Wave Open Science Center](https://gwosc.org/) cumulative event API, spanning GWTC-1 through GWTC-6.0. Masses are read from the `mass_1_source`, `mass_2_source`, and `final_mass_source` fields, which are source-frame rather than detector-frame values, and GWOSC's `_lower`/`_upper` fields are signed offsets from the median rather than absolute bounds.
+
+`scripts/build-gw-catalog.mjs` rebuilds this tier. It admits an event only when all four required measurements carry intervals, the *heavier* component's 90% lower bound clears 3 M☉, any published astrophysical probability is at least 0.5, the remnant is lighter than the sum of its components, and the primary is the heavier body. The lighter component may be a neutron star: components are typed from where their 90% interval falls, as a black hole above 3 M☉, a neutron star below 2.5 M☉, and explicitly unidentified in between. Five events in the catalog are mixed pairs, and their non-black-hole component is excluded from the count, from the census chart, and from the derived-radius rows. The other entries in the GWOSC list are older versions of the same events, or lack a measurement the exhibit needs, and are left out.
 
 **289 galaxy-centre and star-cluster records** come from van den Bosch (2016), *ApJ* 831, 134, read from [VizieR catalog J/ApJ/831/134](https://vizier.cds.unistra.fr/viz-bin/VizieR-3?-source=J/ApJ/831/134). This is the tier that gives the census its supermassive range, from about 10⁴ to 2×10¹⁰ M☉. Masses there are logarithmic with asymmetric dex uncertainties, and non-detections are encoded rather than flagged: when the lower uncertainty reaches log M = 0, the row is an upper limit and the number worth showing is `log + E`. `scripts/build-smbh-catalog.mjs` converts those into `upper-limit` measurements with a `mass-upper-limit` status, splits the tier by measurement method (stellar and gas dynamics, megamaser disks, reverberation mapping, star-cluster dynamics), and carries each row's original references through as ADS links. The 15 globular-cluster claims are included at the same status the literature gives them: contested, and mostly ceilings.
 
-All three supplemental sets are marked `reviewLevel: "catalog-thin"` and display a `Catalog snapshot` badge, so the interface never presents them as equal in review depth to the featured eight.
+All four supplemental sets are marked `reviewLevel: "catalog-thin"` and display a `Catalog snapshot` badge, so the interface never presents them as equal in review depth to the featured eight.
 
-The two rebuild scripts each own one tier of `data/expanded-records.json` and leave the others untouched, so either can run alone. `pipeline/build_expanded_catalog.py` is the original assembler that produced the BlackCAT tier. All of them run at build time, not at page load, and their output is committed. Re-running any of them requires network access to the upstream source.
+The three rebuild scripts each own one tier of `data/expanded-records.json` and leave the others untouched, so any of them can run alone. `pipeline/build_expanded_catalog.py` is the original assembler that produced the BlackCAT tier. All of them run at build time, not at page load, and their output is committed. Re-running any of them requires network access to the upstream source.
+
+## How Judge works
+
+`js/ui/judge.js`. A round is ten cases drawn from the 119 systems that have a published path on the sky. The seven found from velocities alone have nothing to draw. `deal()` turns a four-digit round number into the same ten every time, with two or three accepted systems, two or three uncertain ones, and the rest rejected, close to the real proportions.
+
+The path is computed by `skyPosition()` in `js/physics.js` from the published size, eccentricity and three angles, and it is checked against known answers in `scripts/validate-physics.mjs`. The star moves at the speed Kepler's laws give it, with one lap squeezed into seven seconds. The shaded band is the published error in the orbit's size. The catalog number is hidden until the visitor answers, because the team numbered its accepted systems 1 to 26.
+
+Judge is written for people with no physics. A four-step tutorial runs once, and "How to play" brings it back. It teaches two checks: is one lap longer than 150 days, and is the hidden thing at least twice as heavy as its star? `shortcut()` in `judge-cases.js` turns those into an answer, which matches the Gaia team on 98 of the 119 cases. The checks are this project's teaching shortcut, chosen after looking at the results, not the team's method. The tutorial says so, a case where they fail is marked as a tricky one after the answer, and `validate-data.mjs` fails if a data update drops the match below 75%. The measurements stay folded under "The numbers", after the answer.
+
+The rejection reasons come from the archive table. The archive gives no reason for "uncertain", so the build script applies the paper's own rules and stops if none fits.
 
 ## Evidence tiers
 
@@ -69,7 +86,7 @@ Every record carries an `evidenceTier` describing what kind of thing its mass nu
 
 | Tier | Meaning | Methods | Records |
 |---|---|---|---|
-| **A** | Direct. The object was weighed by something it moves, or by a fit to its own gravitational-wave signal. | astrometry, X-ray binary dynamics, stellar orbits, galaxy-centre dynamics, megamaser disks, star-cluster dynamics, gravitational waves | 552 |
+| **A** | Direct. The object was weighed by something it moves, or by a fit to its own gravitational-wave signal. | astrometry, X-ray binary dynamics, stellar orbits, galaxy-centre dynamics, megamaser disks, star-cluster dynamics, gravitational waves | 641 |
 | **B** | Calibrated. Something real was measured on this object, but converting it to a mass needs a factor calibrated across the whole population. | reverberation mapping | 46 |
 | **C** | Statistical. One property of the object is fed through a relation calibrated on tier B. Defensible for a population, weak for any single object. | single-epoch virial | 0 |
 

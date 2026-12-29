@@ -42,11 +42,13 @@ Served as static files. Live at `shamseddin.net/blackhole-census` through a Verc
 
 ## Capabilities and Constraints
 
-- 598 sourced exhibits describing 1,076 individual black holes, plus 69 published upper limits.
+- 687 sourced exhibits describing 1,297 individual black holes, plus 69 published upper limits.
+- Judge: 119 real Gaia DR4 cases to call before seeing the published verdict, in numbered rounds of ten, with a four-step tutorial that teaches two visual checks.
+- Every view and every exhibit has its own link, kept in the URL hash.
 - No application backend, no API key, no database. Data and the study guide are local static files.
 - No installed npm dependencies. Three.js is the only automatic external runtime dependency, loaded as an ES module from unpkg.
-- `npm run verify` is the correctness gate: catalog, 5,382 study-guide responses, derived physics against published references, lensing against the exact Schwarzschild solution, and JavaScript syntax. It does not run browser tests. Its lensing table budget is 100ms against a typical 83ms, so it can flake under load.
-- `docs/scientific-policy.md` is binding product truth, not documentation. Its ten items constrain what the interface is allowed to claim, including that spin is never encoded as animation speed, that a disc is drawn only where the record reports one, and that the census is explicitly not a representative sample of black holes in nature.
+- `npm run verify` is the correctness gate: catalog, the 126 Gaia cases, 6,183 study-guide responses, derived physics against published references, lensing against the exact Schwarzschild solution, and JavaScript syntax. It does not run browser tests. Its lensing table budget is 100ms against a typical 83ms, so it can flake under load.
+- `docs/scientific-policy.md` is binding product truth, not documentation. Its eleven items constrain what the interface is allowed to claim, including that spin is never encoded as animation speed, that a disc is drawn only where the record reports one, and that the census is explicitly not a representative sample of black holes in nature.
 - No mass boundary between stellar-mass, intermediate and supermassive is defined anywhere in the project, and none should be asserted without a source.
 - Tier C is empty in the current snapshot and is excluded from the census by default.
 
@@ -62,11 +64,12 @@ Served as static files. Live at `shamseddin.net/blackhole-census` through a Verc
 
 Real, machine-readable, legally usable catalogs, all local under `data/`:
 
-- GWOSC gravitational-wave events (275)
+- GWOSC gravitational-wave events (341)
+- Gaia DR4 dormant black holes (23, plus the 3 in the curated set), and all 126 systems the Gaia team judged
 - van den Bosch (2016) supermassive compilation via VizieR (289)
 - BlackCAT X-ray binaries (26)
 - Curated records including EHT and Sagittarius A\* (8)
-- 5,382 record-grounded study-guide responses
+- 6,183 record-grounded study-guide responses
 - Validators in `scripts/` that check every claim the renderers make
 
 Absences future work must not fabricate: there are no testimonials, no usage or traffic numbers, no institutional endorsement, no classroom deployments, and no peer review of this product. The scientific sources are real; claims about the product's reception are not available.

@@ -13,6 +13,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { TIER_BY_METHOD } from "../js/physics.js";
+import { fetchRetry } from "./fetch-retry.mjs";
 
 const CATALOG_URL = "https://gwosc.org/eventapi/json/GWTC/";
 const LY_PER_MPC = 3.26156e6;
@@ -192,9 +193,7 @@ function usable(event) {
   return true;
 }
 
-const response = await fetch(CATALOG_URL);
-if (!response.ok) throw new Error(`GWOSC returned ${response.status}`);
-const payload = await response.json();
+const payload = JSON.parse(await fetchRetry(CATALOG_URL, { label: "GWOSC" }));
 const events = Object.values(payload.events || {});
 console.log(`GWOSC cumulative catalog: ${events.length} event versions`);
 
@@ -211,6 +210,15 @@ const gwRecords = [...best.values()]
   .sort((a, b) => a.distanceLy.value - b.distanceLy.value);
 
 console.log(`usable, deduplicated events: ${gwRecords.length}`);
+
+/* A rebuild should only ever grow or revise the catalog. An event that was here
+   and is now gone means the archive answered with less than it holds. */
+const before = JSON.parse(fs.readFileSync(target, "utf8")).records.filter(r => r.kind === "merger-event");
+const now = new Set(gwRecords.map(r => r.name));
+const lost = before.filter(r => !now.has(r.name)).map(r => r.name);
+if (lost.length) throw new Error(`${lost.length} events already in the census are missing from this download: ${lost.slice(0, 5).join(", ")}`);
+const known = new Map(before.map(r => [r.name, r.id]));
+console.log(`new: ${gwRecords.filter(r => !known.has(r.name)).length}, revised version: ${gwRecords.filter(r => known.has(r.name) && known.get(r.name) !== r.id).length}`);
 
 const existing = JSON.parse(fs.readFileSync(target, "utf8"));
 const others = existing.records.filter(r => r.kind !== "merger-event");
