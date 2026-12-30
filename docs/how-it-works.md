@@ -107,25 +107,28 @@ Tier C is empty today and exists so the large quasar catalogs have somewhere hon
 
 ## How the 3D works
 
-`js/render/blackhole.js`, roughly 200 lines, built on Three.js.
+There are two pictures of a black hole, and each is labeled for what it is.
 
-**The scene.** A `WebGLRenderer` with alpha and antialiasing, pixel ratio capped at `min(devicePixelRatio, 2)` so retina displays do not render 4x the pixels. ACES Filmic tone mapping, sRGB output. A 42 degree perspective camera at `(0, 0.15, 8.6)` with `OrbitControls`: damped, zoom clamped between 5.4 and 13, panning disabled so the object stays centered.
+**The interpretive model** is `js/render/blackhole.js` and the parts in `js/render/exhibit/`. It is a teaching picture. What moves in it is the evidence, and each part is drawn only where the record supports it:
 
-**What is actually drawn.** Every object is assembled from primitives and canvas-generated textures. Nothing is a mesh imported from a modeling tool.
+- `merger.js`: two bodies circle, touch and become one, every 16 seconds. They close in as the fourth root of the time left, which is how two masses losing energy to gravitational waves really do it. Sizes follow the published masses. A neutron star is drawn bright, and a body nobody has identified is drawn as an empty outline.
+- `dormant.js`: the star that gave a Gaia black hole away, on the orbit Gaia published. Orbits measured from positions alone cannot say which half is nearer, so the picture shows one of the two.
+- `binary.js` and `disc.js`: the donor star, the gas it loses and the disc. The disc's inner parts turn faster than its outer ones, by Kepler's law.
+- `swarm.js`: the stars or clouds that weighed a heavy black hole. All of them are invented, and the way they move is not. Where only an upper limit was published there is no black hole in the picture, only a broken outline of the largest one there could be.
 
-- The shadow is a black `SphereGeometry` with a thin additive `TorusGeometry` ring at 1.07x its radius.
-- The halo is a `Sprite` with a radial gradient texture painted onto a 512px canvas.
-- The accretion disk is a `PlaneGeometry` carrying a 1024px canvas texture built from 150 stroked arcs, tinted through three color bands from pale gold at the inner edge to deep rust at the outer.
-- A companion star is a small emissive sphere plus a `PointLight`.
-- A merger event draws three shadows (primary, secondary, remnant), seven concentric torus rings standing in for the wave field, and canvas text sprites labeling each component.
+Speeds are changed so that they can be watched: a merger is slowed down, an orbit of months is hurried. Everything that circles the same hole keeps the same clock. Mass changes the size on screen by under 10 percent. Spin never touches the renderer (scientific policy rule 5). The invented stars are seeded from the record's id, so a given black hole always looks the same.
 
-**What drives the visuals.** Only two things. Mass sets the apparent size, and deliberately barely: `0.92 + min(0.42, log10(mass) * 0.075)`, so a stellar-mass object and a supermassive one differ in screen size by about 40 percent rather than by the six orders of magnitude that separate them physically. The rest is `record.environment`: a disk appears if `environment.disk` is set, a companion star if `environment.companion` is set. These are **evidence cues**, meaning they show what kind of observation identified the object, not what it looks like.
+**The computed view** is `js/render/lensing/`. It traces light paths from the exact solution for a black hole that does not spin. It opens the front page and is one button away on every exhibit except mergers.
 
-**Spin never touches the renderer.** This is scientific policy rule 5 and it holds in code: `blackhole.js` never reads `record.spin`. The disk's tilt is a fixed constant. The only animation in the entire exhibit is a 0.7 second entrance easing opacity and scale, so nothing spins at a rate a viewer could mistake for a measurement.
+**The fall.** Scrolling the front page moves the camera from 38 to 2.0 on a scale where the edge is at 2. `js/ui/fall.js` holds the route and the words, `js/render/lensing/fall.js` the light paths, one row of them worked out again for every frame. The view is that of someone hovering at each distance, so it is right wherever the page is stopped. "1 second here = 1.13 seconds on Earth" is the exact clock rate at that distance.
 
-**Determinism.** The disk texture is seeded with an FNV-1a hash of the record's id, so a given black hole always renders identically across reloads and machines.
+**Moving the cursor.** `js/render/drift.js` leans the view a little and carries a small black hole along under the cursor or the finger. It is invented, and it bends light the way any small mass does.
 
-**Memory.** Switching objects calls `dispose()` on the outgoing exhibit's geometries, materials, and textures before dropping the reference, so browsing the catalog does not leak GPU memory.
+**Less motion.** With "reduce motion" on, the exhibits hold still at a chosen moment, the front page fades between still views, and nothing follows the cursor.
+
+**Slow machines.** If frames take too long, `js/main.js` lowers the picture's resolution in steps, and puts it back if that did not help.
+
+**Memory.** Each part is made the first time a record needs it, then kept and re-aimed. Browsing the catalog builds nothing new and leaves nothing behind.
 
 ## How the census chart works
 
@@ -134,6 +137,8 @@ Tier C is empty today and exists so the large quasar catalogs have somewhere hon
 Each mark carries a horizontal whisker for its mass interval. One-sided limits draw as arrows pointing toward the possible true value rather than as symmetric error bars. Color encodes detection method and is always paired with a text label, so color is never the sole carrier of meaning.
 
 Records with no defensible published distance are **excluded from the plot but kept in the catalog**, with a visible count of how many were omitted. The alternative, assigning them a plausible-looking coordinate, would manufacture data.
+
+Opening the chart, marks arrive nearest first and their uncertainty bars open after them. A filter change fades marks out and in, and a soft light follows the mouse. Nothing moves toward the cursor, because position is data. When everything has arrived the picture is the same one as before, pixel for pixel, and drawing stops.
 
 The canvas is not keyboard accessible on its own, so the catalog list and a data table serve as its equivalent.
 

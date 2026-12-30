@@ -7,8 +7,8 @@
    to lean the other way, which showed the same thing upside down. */
 export const DISC_TILT = { x: -1.12, z: -.17 };
 
-/* How fast something circles at one hole radius, in radians a second. Nothing
-   real is this slow. Everything that circles the same hole takes its speed from
+/* How fast something circles at one hole radius, in radians a second. It is
+   not a real speed. Everything that circles the same hole takes its speed from
    this one number and Kepler's law, so what is compressed is the clock and never
    the comparison. */
 export const PACE = .97;

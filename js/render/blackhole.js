@@ -3,8 +3,8 @@
    A teaching picture, never a photograph and never to scale. What moves in it is
    the evidence: the two bodies of a merger, the star that gave a dormant hole
    away, the gas in a disc, the stars and clouds around a heavy one. Each is
-   drawn only where the record supports it. Speeds are slowed down for viewing,
-   by one amount within any one picture. Spin is never shown as movement.
+   drawn only where the record supports it. Speeds are changed so that they can be
+   watched: a merger is slowed down, an orbit of months is hurried. Spin is never shown as movement.
 
    The parts live in ./exhibit/. Each is made the first time a record needs it
    and then kept and re-aimed, so that leafing through the catalog builds nothing

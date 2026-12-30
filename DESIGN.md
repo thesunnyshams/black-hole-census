@@ -315,6 +315,16 @@ The census chart carries the same geometry down to the marks themselves, where s
 ### Chart Readout (signature)
 The tooltip that follows a mark on the census. Squared, on the raised surface, with a 2px top rule carrying the method colour of the mark it describes, so the readout is visibly the same object as the thing under the cursor. Stacks the object name in display serif, the figures in tabular data type, the method as an uppercase label, and the action as a gold uppercase hint. On touch it becomes a real target: the first tap settles it with an Open button, the second opens the exhibit.
 
+## Motion
+
+Slow and heavy. Things ease in, take their time and stop without bouncing. Nothing flashes, and nothing moves that does not mean something.
+
+- **What moves is the subject.** The black hole, the orbit, the marks on the chart. Panels, buttons and text only fade.
+- **Scrolling moves the camera, never the words.** Words sit still while they are read, and fade before the next ones come.
+- **The cursor leans the view and bends light. It never moves data.** A mark on the chart stays on its value.
+- **Everything that moves stops when nobody is looking**: when its view is closed, and when the chart has settled.
+- **Reduced motion is a designed version**, not the same thing cut short: still pictures at chosen moments, with fades between them.
+
 ## Do's and Don'ts
 
 ### Do:

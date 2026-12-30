@@ -261,7 +261,7 @@ syncCensusBrief();
 const RENDER_NOTES = {
   interpretive: {
     label: "Interpretive 3D model",
-    copy: () => "This is a teaching model, not a direct photograph. Its visible surroundings show the kind of evidence available; its apparent size is not to scale."
+    copy: record => `This is a teaching model, not a photograph, and not to scale. ${movingPart(record)}`
   },
   computed: {
     label: "Computed · Schwarzschild",
@@ -284,6 +284,23 @@ const RENDER_NOTES = {
     }
   }
 };
+
+/* What the moving picture shows, and which part of it is made up. The parts are
+   chosen in render/blackhole.js, and this has to say what it chose. */
+function movingPart(record) {
+  if (record?.kind === "merger-event") return "The two bodies close in the way gravitational waves make them, slowed down: the last turns really take a fraction of a second. Their sizes follow the published masses.";
+  const { disk, companion } = record?.environment || {};
+  if (companion && disk) return "The star circles the black hole and loses gas to it, which is how this one was found. The speeds are changed so you can watch.";
+  if (companion) return "The star is on the orbit Gaia measured, sped up. The black hole gives off no light, so its pull on this star is the evidence.";
+  if (record?.status === "mass-upper-limit") return "Nobody has found a black hole here. The broken circle is the largest one there could be, and the stars and gas around it are made up.";
+  switch (record?.detectionMethod) {
+    case "megamaser-dynamics": return "The bright points are clouds of water vapor. Radio telescopes timed clouds like these to weigh the black hole. Their places here are made up.";
+    case "reverberation-mapping": return "When the middle flares, the gas around it lights up a little later. That delay is how this one was weighed. The clouds here are made up.";
+    default: return disk
+      ? "Gas and stars close to the black hole move faster, and that is how this one was weighed. The ones here are made up."
+      : "Stars close to the black hole move faster, and that is how this one was weighed. The ones here are made up.";
+  }
+}
 
 /* The one thing in the computed view that is genuinely this record's own: how
    wide its shadow would be on our sky, from the measured mass and distance.
