@@ -683,6 +683,23 @@ function startWorld() {
     camera.updateMatrixWorld();
   }
 
+  /* Every exhibit is laid out to be seen from the starting place, and the front
+     page leaves the camera somewhere else. The first teaching model after it
+     brings the camera round, unless the visitor has already taken hold. */
+  let astray = false;
+  controls.addEventListener("start", () => { astray = false; });
+  const here = new THREE.Spherical(), there = new THREE.Spherical().setFromVector3(home);
+  function comeHome(dt) {
+    if (!astray || lensingWanted || mode !== "object") return;
+    const step = reduceMotion.matches ? 1 : 1 - Math.exp(-dt * 1.6);
+    here.setFromVector3(camera.position);
+    here.radius += (there.radius - here.radius) * step;
+    here.theta += (there.theta - here.theta) * step;
+    here.phi += (there.phi - here.phi) * step;
+    camera.position.setFromSpherical(here);
+    if (camera.position.distanceTo(home) < .01) { camera.position.copy(home); astray = false; }
+  }
+
   /* Back to the lens and the distances that the controls know about. */
   function settleOutside() {
     lensing.from(null);
@@ -697,11 +714,11 @@ function startWorld() {
     const dt = Math.max(0, Math.min(.05, elapsed / 1000)); last = now;
     easeOff(elapsed);
     drift.update(dt);
-    if (climbing && fall.out) { climbing = false; settleOutside(); camera.position.copy(openingAt); }
+    if (climbing && fall.out) { climbing = false; astray = true; settleOutside(); camera.position.copy(openingAt); }
     if (fading && !lensing.showing) { fading = false; settleOutside(); camera.position.copy(home); }
     const guided = opening || climbing;
     if (guided) fall.update(dt, drift);
-    else if (!fading) { controls.update(); leanFrom(); }
+    else if (!fading) { comeHome(dt); controls.update(); leanFrom(); }
     hold(dt);
     exhibit.update(dt);
     if (!reduceMotion.matches) starfield.update(dt);

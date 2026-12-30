@@ -120,9 +120,11 @@ export function createRoom(THREE) {
     width = size.x; height = size.y; slope = nowSlope; ratio = nowRatio;
     room.across = 1 / camera.projectionMatrix.elements[0];
     /* The title ends about 235 pixels down at every width. On a very short
-       window it overlaps the exhibit whatever this does. */
-    room.up = Math.max(.1, slope * (1 - 2 * 240 / height));
-    room.down = slope * (1 - 2 * (width < 768 ? 190 : 110) / height);
+       window it overlaps the exhibit whatever this does, and an exhibit behind
+       the title is better than one too small to see. */
+    const short = height < 520 ? .21 : 0;
+    room.up = Math.max(.1, short, slope * (1 - 2 * 240 / height));
+    room.down = Math.max(short, slope * (1 - 2 * (width < 768 ? 190 : 110) / height));
     room.reach = home * Math.sin(Math.atan(room.across));
     room.pixel = 2 * slope / height;
     room.points = height * ratio / (2 * slope);

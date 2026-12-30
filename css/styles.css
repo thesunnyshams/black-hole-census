@@ -473,7 +473,8 @@ a { color: var(--gold-300); }
 .intro-actions button { min-height: 3rem; border: 1px solid var(--bone-100); padding: .7rem 1rem; background: var(--bone-100); color: var(--ink-950); cursor: pointer; }
 .intro-actions button + button { border-color: var(--line-strong); background: oklch(10% .012 82 / .6); color: var(--bone-100); }
 .intro-first > .intro-note { margin-top: 1.1rem; color: var(--bone-400); font-size: var(--text-sm); }
-.intro-skip { border: 0; background: transparent; color: var(--gold-300); padding: .45rem .2rem; font-size: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: .2em; }
+/* A full-size target that does not push the two lines of the note apart. */
+.intro-skip { margin-block: -.8rem; border: 0; background: transparent; color: var(--gold-300); padding: .45rem .2rem; font-size: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: .2em; }
 .intro-first > .intro-cue { position: absolute; right: 3rem; bottom: 2.4rem; display: flex; align-items: flex-end; gap: .8rem; margin: 0; color: var(--bone-200); font-size: var(--text-lg); line-height: 1; }
 .intro-cue::after { content: ""; width: 1px; height: 4.5rem; background: linear-gradient(to bottom, transparent, var(--bone-100) 45%, transparent 90%) 0 0 / 100% 100% no-repeat; animation: falling 3.4s cubic-bezier(.55, 0, .7, 1) infinite; }
 @keyframes falling { from { background-position: 0 -4.5rem; } to { background-position: 0 4.5rem; } }
@@ -732,6 +733,8 @@ a { color: var(--gold-300); }
   .hero-label h2 { font-size: clamp(3.3rem, 6vw, 5.8rem); }
   .object-subtitle { font-size: var(--text-2xl); }
   .render-note { left: 1.5rem; bottom: 1.5rem; }
+  /* Opens upward, clear of the button in the other corner. */
+  .render-note p { position: absolute; bottom: 100%; left: 0; width: 100%; min-width: 19rem; margin: 0 0 .35rem; }
   .details-trigger { left: auto; right: 1.5rem; bottom: 1.5rem; width: 15rem; }
   .census-overlay { inset: 5.6rem 2rem auto; }
 }
@@ -868,6 +871,7 @@ a { color: var(--gold-300); }
 /* On its side, the note and the cue would meet in the corner. */
 @media (max-height: 38rem) and (min-width: 48rem) {
   .intro-first > .intro-note { max-width: calc(100% - 8.5rem); }
+  .render-note { bottom: 2rem; }
 }
 
 @media (min-width: 64rem) {

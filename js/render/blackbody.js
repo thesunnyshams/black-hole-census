@@ -1,7 +1,7 @@
 /* The colour of hot gas, shared by both views of it.
 
-   The interpretive model in blackhole.js paints its disc from a canvas
-   gradient and the computed view in lensing/ shades one per pixel, but they
+   The interpretive model's disc is in exhibit/disc.js and the computed view's
+   in lensing/. They are drawn in different ways, but they
    have to agree about what a black hole of a given mass looks like, or the
    cross-fade between them would read as two different objects. So the one
    thing they genuinely share, the temperature and the colour it implies,
