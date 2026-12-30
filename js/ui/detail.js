@@ -1,4 +1,5 @@
 import { allMasses, displayMass, evidenceTier, formatRadius, isBlackHole, natureLabel, populationLabel, radiusFact, schwarzschildRadius, statusLabel } from "../physics.js";
+import { story } from "./story.js";
 
 function originLabel(origin) {
   return ({
@@ -24,7 +25,7 @@ function measurementRow(label, measurement, record) {
     <dt>${label}</dt>
     <dd>${measurement.display || measurement.value} <span class="provenance">${originLabel(measurement.origin)}</span>
       ${hasRange ? `<div class="uncertainty-bar" title="${measurement.intervalLabel || "Published interval"}"><span style="--low:${low}%;--high:${high}%"></span></div>` : ""}
-      <small>${measurement.qualifier === "lower-limit" ? "Lower limit — the true value is larger" : measurement.qualifier === "upper-limit" ? "Upper limit — the true value is smaller" : measurement.intervalLabel || measurement.method || "Approximate value"} · ${sourceName(record, measurement)}</small>
+      <small>${measurement.qualifier === "lower-limit" ? "Lower limit: the true value is larger" : measurement.qualifier === "upper-limit" ? "Upper limit: the true value is smaller" : measurement.intervalLabel || measurement.method || "Approximate value"} · ${sourceName(record, measurement)}</small>
     </dd>
   </div>`;
 }
@@ -60,6 +61,7 @@ export function renderDetail(record, dom) {
       ${record.spin?.assessment === "contested" ? `<span class="badge contested">Spin methods disagree</span>` : ""}
       ${record.spin?.assessment === "weakly-constrained" ? `<span class="badge contested">Spin weakly constrained</span>` : ""}
     </div>`;
+  dom.story.textContent = story(record);
   dom.uncertainty.innerHTML = `<strong>Uncertainty is part of this exhibit.</strong> ${record.uncertaintySummary}`;
 
   const measurements = [];
@@ -94,6 +96,8 @@ export function renderDetail(record, dom) {
   dom.radius.innerHTML = fact ? `<p class="section-label">${fact.label}</p><div class="radius-value">${formatRadius(radius)}</div><p>${fact.text}</p><p><small>${radiusCaveat}</small></p>` : "";
   dom.evidence.textContent = record.evidenceSummary;
   dom.matters.textContent = record.whyItMatters;
+  /* Where this line is already the story at the top, once is enough. */
+  dom.matters.closest("section").hidden = story(record) === record.whyItMatters;
   dom.sources.innerHTML = (record.sources || []).map(source => `<a class="source-link" href="${source.url}" target="_blank" rel="noreferrer"><span>${source.label}${source.year ? ` · ${source.year}` : ""}</span><span>Open</span></a>`).join("");
 }
 

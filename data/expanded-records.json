@@ -110,7 +110,7 @@
         "disk": true
       },
       "reviewLevel": "catalog-thin",
-      "uncertaintySummary": "Only a dynamical mass-function lower bound is available here. The true mass—and therefore the true comparison radius—must be larger.",
+      "uncertaintySummary": "Only a dynamical mass-function lower bound is available here. The true mass, and so the true comparison radius, must be larger.",
       "evidenceSummary": "BlackCAT catalogs this Galactic X-ray transient or candidate. Its compact-object mass information comes from binary dynamics or a dynamical lower bound, not from seeing a black-hole surface.",
       "whyItMatters": "It helps reveal how the known Galactic population is assembled from many individually studied binary systems rather than one uniform survey.",
       "sources": [
@@ -163,7 +163,7 @@
         "disk": true
       },
       "reviewLevel": "catalog-thin",
-      "uncertaintySummary": "Only a dynamical mass-function lower bound is available here. The true mass—and therefore the true comparison radius—must be larger.",
+      "uncertaintySummary": "Only a dynamical mass-function lower bound is available here. The true mass, and so the true comparison radius, must be larger.",
       "evidenceSummary": "BlackCAT catalogs this Galactic X-ray transient or candidate. Its compact-object mass information comes from binary dynamics or a dynamical lower bound, not from seeing a black-hole surface.",
       "whyItMatters": "It helps reveal how the known Galactic population is assembled from many individually studied binary systems rather than one uniform survey.",
       "sources": [
@@ -803,7 +803,7 @@
         "disk": true
       },
       "reviewLevel": "catalog-thin",
-      "uncertaintySummary": "Only a dynamical mass-function lower bound is available here. The true mass—and therefore the true comparison radius—must be larger.",
+      "uncertaintySummary": "Only a dynamical mass-function lower bound is available here. The true mass, and so the true comparison radius, must be larger.",
       "evidenceSummary": "BlackCAT catalogs this Galactic X-ray transient or candidate. Its compact-object mass information comes from binary dynamics or a dynamical lower bound, not from seeing a black-hole surface.",
       "whyItMatters": "It helps reveal how the known Galactic population is assembled from many individually studied binary systems rather than one uniform survey.",
       "sources": [
@@ -1128,7 +1128,7 @@
         "disk": true
       },
       "reviewLevel": "catalog-thin",
-      "uncertaintySummary": "Only a dynamical mass-function lower bound is available here. The true mass—and therefore the true comparison radius—must be larger.",
+      "uncertaintySummary": "Only a dynamical mass-function lower bound is available here. The true mass, and so the true comparison radius, must be larger.",
       "evidenceSummary": "BlackCAT catalogs this Galactic X-ray transient or candidate. Its compact-object mass information comes from binary dynamics or a dynamical lower bound, not from seeing a black-hole surface.",
       "whyItMatters": "It helps reveal how the known Galactic population is assembled from many individually studied binary systems rather than one uniform survey.",
       "sources": [
@@ -1388,7 +1388,7 @@
         "disk": true
       },
       "reviewLevel": "catalog-thin",
-      "uncertaintySummary": "Only a dynamical mass-function lower bound is available here. The true mass—and therefore the true comparison radius—must be larger.",
+      "uncertaintySummary": "Only a dynamical mass-function lower bound is available here. The true mass, and so the true comparison radius, must be larger.",
       "evidenceSummary": "BlackCAT catalogs this Galactic X-ray transient or candidate. Its compact-object mass information comes from binary dynamics or a dynamical lower bound, not from seeing a black-hole surface.",
       "whyItMatters": "It helps reveal how the known Galactic population is assembled from many individually studied binary systems rather than one uniform survey.",
       "sources": [

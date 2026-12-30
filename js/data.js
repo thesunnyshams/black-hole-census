@@ -3,12 +3,15 @@
    re-downloaded the megabyte-scale supplemental catalog on every single page
    load and could never warm up. */
 export async function loadCensus() {
+  /* Asked for together: the second does not depend on the first. */
+  const supplement = fetch("./data/expanded-records.json");
+  supplement.catch(() => {});   // dealt with below, where it is awaited
   const response = await fetch("./data/blackholes.json");
   if (!response.ok) throw new Error(`The curated census could not be loaded (${response.status}).`);
   const payload = await response.json();
   if (!payload || !Array.isArray(payload.records)) throw new Error("The census file has an invalid shape.");
   try {
-    const expandedResponse = await fetch("./data/expanded-records.json");
+    const expandedResponse = await supplement;
     if (expandedResponse.ok) {
       const expanded = await expandedResponse.json();
       if (Array.isArray(expanded.records)) {

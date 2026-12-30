@@ -8,10 +8,16 @@
 
 import { skyPosition } from "../physics.js";
 import { num } from "../util.js";
-import { HEAVY_RATIO, QUICK_LAP_DAYS, VERDICT_LABELS, deal, drawable, explain, leastRatio, shortcut } from "./judge-cases.js";
+import { HEAVY_RATIO, QUICK_LAP_DAYS, VERDICT_LABELS, deal, drawable, explain, hasThickRing, leastRatio, shortcut } from "./judge-cases.js";
 
 const ROUND = 10;
-const LAP_SECONDS = 7;
+/* A real lap takes anything from two days to twelve years. On screen it takes
+   between these, squeezed onto the same scale as the first check, so a quick
+   lap looks quick before anyone has read a number. */
+const LAP_SECONDS = { quickest: 2.2, slowest: 15 };
+/* The answers carry their hint for the first few cases, and then stop. With it
+   always there, everyone who read the buttons got the same score. */
+const GUIDED = 3;
 const TRAIL = 16;
 const TAUGHT_KEY = "census-judge-taught";
 /* Each answer says which pair of checks points to it, so nobody has to hold
@@ -81,6 +87,11 @@ function spread(check, rows) {
     <div class="judge-spread-row"><span></span><div class="judge-ends" style="--line:${line.toFixed(1)}%"><span>${check.low}</span><b>${check.mark}</b><span>${check.high}</span></div></div></div>`;
 }
 
+function lapSeconds(item) {
+  const { quickest, slowest } = LAP_SECONDS;
+  return quickest + (slowest - quickest) * along(CHECKS.lap, item.periodDays) / 100;
+}
+
 /* --- the drawing ----------------------------------------------------------- */
 
 const BOX = { width: 420, height: 300, pad: 30 };
@@ -102,7 +113,7 @@ function plot(item) {
   const perMas = Math.min((BOX.width - 2 * BOX.pad) / (x1 - x0), (BOX.height - 2 * BOX.pad) / (y1 - y0));
   const place = ([x, y]) => [BOX.width / 2 + (x - (x0 + x1) / 2) * perMas, BOX.height / 2 + (y - (y0 + y1) / 2) * perMas];
   const path = points => `M${points.map(p => place(p).map(v => v.toFixed(1)).join(" ")).join("L")}Z`;
-  return { at, place, path, ring, outer, inner, middle };
+  return { at, place, path, ring, outer, inner, middle, seconds: lapSeconds(item) };
 }
 
 function figure(item, view) {
@@ -116,13 +127,20 @@ function figure(item, view) {
   </svg>`;
 }
 
+/* The same orbit, small and still, with the black hole drawn in. */
+function thumbnail(item) {
+  const view = plot(item), scale = -item.starMass / item.darkMass;
+  const dot = (point, name, r) => { const [x, y] = view.place(point); return `<circle class="${name}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/>`; };
+  return `<svg viewBox="0 0 ${BOX.width} ${BOX.height}" aria-hidden="true"><path class="judge-orbit" d="${view.path(view.middle)}"/>${dot(view.at(.15, 1), "judge-star", 13)}${dot(view.at(.15, scale), "judge-dark", 20)}</svg>`;
+}
+
 /* --- controller ------------------------------------------------------------ */
 
-export function createJudge(dom, { loadCases, onOpenExhibit, onRoundChange }) {
+export function createJudge(dom, { loadCases, findExhibit, countBlackHoles, onOpenExhibit, onGo, onRoundChange }) {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let cases = null, meta = null, loading = null;
   let seed = null, hand = [], index = 0, answers = [], view = null, revealed = false;
-  let active = false, frameId = 0, started = 0, step = 0;
+  let active = false, frameId = 0, started = 0, step = 0, scored = false;
   const seen = new Set();
 
   function newSeed() {
@@ -140,7 +158,7 @@ export function createJudge(dom, { loadCases, onOpenExhibit, onRoundChange }) {
   function start(nextSeed) {
     seed = nextSeed || newSeed();
     hand = deal(cases, seed, ROUND);
-    index = 0; answers = [];
+    index = 0; answers = []; scored = false;
     onRoundChange?.(seed);
   }
 
@@ -176,7 +194,7 @@ export function createJudge(dom, { loadCases, onOpenExhibit, onRoundChange }) {
       },
       {
         title: "Put them together",
-        copy: `This shortcut is ours, not the astronomers'. It gets ${right} of ${pool.length} right. The rest are the tricky ones.`,
+        copy: `This shortcut is ours, not the astronomers'. It gets ${right} of ${pool.length} right. To beat it, watch the ring: a thick one means a shaky measurement.`,
         picture: () => `<ul class="judge-recipe">
           <li><span>Quick lap</span><strong>${VERDICT_LABELS.refuted}</strong></li>
           <li><span>Slow lap, light</span><strong>${VERDICT_LABELS.uncertain}</strong></li>
@@ -224,13 +242,14 @@ export function createJudge(dom, { loadCases, onOpenExhibit, onRoundChange }) {
     view = plot(item);
     dom.board.innerHTML = `${progress()}
       <div class="judge-board">
-        <figure class="judge-figure">${figure(item, view)}<figcaption>A thicker ring means a shakier measurement.</figcaption></figure>
+        <figure class="judge-figure">${figure(item, view)}<figcaption>${hasThickRing(item) ? "Thick ring: a shaky measurement." : "Thin ring: a steady measurement."}</figcaption></figure>
         <div class="judge-side">
           ${checkCard(CHECKS.lap, item)}${checkCard(CHECKS.weight, item)}
           <div class="judge-answer" data-answer>
             <div class="judge-choices" role="group" aria-label="What is the star circling?">
-              ${ANSWERS.map(([key, hint]) => `<button type="button" data-choice="${key}"><strong>${VERDICT_LABELS[key]}</strong><span>${hint}</span></button>`).join("")}
+              ${ANSWERS.map(([key, hint]) => `<button type="button" data-choice="${key}"><strong>${VERDICT_LABELS[key]}</strong>${index < GUIDED ? `<span>${hint}</span>` : ""}</button>`).join("")}
             </div>
+            ${index === GUIDED ? `<p class="judge-unguided">You know the checks now, so no more hints.</p>` : ""}
           </div>
         </div>
       </div>`;
@@ -255,6 +274,24 @@ export function createJudge(dom, { loadCases, onOpenExhibit, onRoundChange }) {
       `<div class="scale-fact"><dt>${term}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl><a href="${escapeHtml(meta.paper)}" target="_blank" rel="noopener">Read the Gaia paper</a></details>`;
   }
 
+  /* One line on how it could have been told. Someone who followed the two
+     checks and was still wrong deserves to hear that the case was the odd one,
+     not them. Someone who missed what the checks said gets shown it, on the
+     case they just missed. */
+  function lookBack(item, choice, pointed) {
+    const agreed = choice === item.verdict, thick = hasThickRing(item);
+    if (pointed !== item.verdict) {
+      const said = `"${VERDICT_LABELS[pointed].toLowerCase()}"`;
+      if (!thick || item.verdict !== "refuted") return `Tricky one: the two checks pointed to ${said}.`;
+      return agreed ? `Sharp. The two checks pointed to ${said}, but the thick ring gives it away.`
+        : `Tricky one: the two checks pointed to ${said}. The clue was the thick ring.`;
+    }
+    if (agreed) return "";
+    if (thick && choice === "refuted") return `A thick ring is a warning, not proof. ${item.verdict === "solid" ? "This one held up." : "This one is still open."}`;
+    if (leastRatio(item) == null && pointed === "uncertain") return "How to spot it: slow lap, can't be weighed.";
+    return `How to spot it: ${ANSWERS.find(([key]) => key === pointed)[1].toLowerCase()}.`;
+  }
+
   function reveal(choice) {
     const item = hand[index];
     if (revealed || !item) return;
@@ -262,13 +299,7 @@ export function createJudge(dom, { loadCases, onOpenExhibit, onRoundChange }) {
     answers[index] = choice;
     const agreed = choice === item.verdict;
     const pointed = shortcut(item);
-    /* Someone who followed the two checks and was still wrong deserves to be
-       told that the case was the odd one, not them. Someone who missed what the
-       checks said gets shown it, on the case they just missed. */
-    const [, hint] = ANSWERS.find(([key]) => key === pointed);
-    const lookback = pointed !== item.verdict ? `Tricky one: the two checks pointed to "${VERDICT_LABELS[pointed].toLowerCase()}".`
-      : agreed ? "" : leastRatio(item) == null && pointed === "uncertain" ? "How to spot it: slow lap, can't be weighed."
-      : `How to spot it: ${hint.toLowerCase()}.`;
+    const lookback = lookBack(item, choice, pointed);
     dom.board.querySelector(".judge-progress").outerHTML = progress();
     dom.board.querySelector("[data-answer]").innerHTML = `
       <div class="judge-verdict" data-verdict="${item.verdict}" role="status">
@@ -279,7 +310,7 @@ export function createJudge(dom, { loadCases, onOpenExhibit, onRoundChange }) {
       </div>
       <div class="judge-next">
         <button type="button" class="judge-primary" data-next>${index + 1 < hand.length ? "Next case" : "See your score"}</button>
-        ${item.verdict === "solid" ? `<button type="button" data-exhibit="${escapeHtml(item.name)}">Open ${escapeHtml(item.name)}</button>` : ""}
+        ${item.verdict === "solid" ? `<button type="button" data-exhibit="${escapeHtml(item.name)}">Meet ${escapeHtml(item.name)}</button>` : ""}
       </div>
       ${numbers(item)}`;
     if (item.verdict === "solid") showCompanion(item);
@@ -298,13 +329,35 @@ export function createJudge(dom, { loadCases, onOpenExhibit, onRoundChange }) {
 
   function score() { return hand.filter((item, k) => answers[k] === item.verdict).length; }
 
+  function verdictOnScore() {
+    const mine = score(), byRule = hand.filter(item => shortcut(item) === item.verdict).length;
+    if (mine > byRule) return `You beat the two checks, which get ${byRule}.`;
+    const missedRing = hand.some((item, k) => item.verdict === "refuted" && answers[k] !== "refuted" && shortcut(item) !== "refuted" && hasThickRing(item));
+    return `${mine === byRule ? "The same as the two checks on their own." : `The two checks on their own get ${byRule}.`}${missedRing ? " To beat them, be suspicious of thick rings." : ""}`;
+  }
+
+  /* The way from the game into the rest of the site. Whoever got this far has
+     just weighed two or three real black holes without knowing which, so those
+     come first, and each has a page of its own to read. The numbers are read
+     from that page, so the two can never disagree. */
+  function meet() {
+    const real = hand.filter(item => item.verdict === "solid").map(item => ({ item, record: findExhibit(item.name) })).filter(({ record }) => record);
+    return `<section class="judge-meet" aria-labelledby="judge-meet-title">
+        <h3 id="judge-meet-title">Meet the ${real.length} real ones</h3>
+        <div class="judge-meet-row">${real.map(({ item, record }) => `<button type="button" data-exhibit="${escapeHtml(item.name)}">
+          ${thumbnail(item)}<span><strong>${escapeHtml(item.name)}</strong>About ${num(record.massSolar.value, 0)} Suns<br>About ${num(Number(record.distanceLy.value.toPrecision(2)), 0)} light-years away</span></button>`).join("")}</div>
+        <p class="judge-onward"><button type="button" data-go="lesson">How else do we find them?</button><button type="button" data-go="census">See all ${num(countBlackHoles(), 0)}</button></p>
+      </section>`;
+  }
+
   function showScore() {
-    const byRule = hand.filter(item => shortcut(item) === item.verdict).length;
+    scored = true;
     view = null;
     dom.board.innerHTML = `
       <p class="section-label">Round ${seed}</p>
       <h2 class="judge-score" tabindex="-1" data-score>You got ${score()} of ${hand.length}</h2>
-      <p class="judge-copy">The two checks alone would get ${byRule}.</p>
+      <p class="judge-copy">${verdictOnScore()}</p>
+      ${meet()}
       <div class="judge-next">
         <button type="button" class="judge-primary" data-share>Send these ten to a friend</button>
         <button type="button" data-again>Ten new cases</button>
@@ -323,7 +376,9 @@ export function createJudge(dom, { loadCases, onOpenExhibit, onRoundChange }) {
   }
 
   async function share() {
-    const url = `${location.origin}${location.pathname}#judge-${seed}`;
+    /* Not this page's own address: play.html carries the game's preview card,
+       which a site reading a shared link could not get from after a hash. */
+    const url = new URL(`play.html?round=${seed}`, location.href).href;
     const text = `Black hole or false alarm? I got ${score()} of ${hand.length}. Try the same ten:`;
     const said = dom.board.querySelector("[data-shared]");
     try {
@@ -356,7 +411,7 @@ export function createJudge(dom, { loadCases, onOpenExhibit, onRoundChange }) {
   function animate() {
     cancelAnimationFrame(frameId);
     if (!view) return;
-    paint(reduceMotion.matches ? .15 : (performance.now() - started) / 1000 / LAP_SECONDS);
+    paint(reduceMotion.matches ? .15 : (performance.now() - started) / 1000 / view.seconds);
     if (active && !reduceMotion.matches) frameId = requestAnimationFrame(animate);
   }
   reduceMotion.addEventListener("change", animate);
@@ -379,6 +434,7 @@ export function createJudge(dom, { loadCases, onOpenExhibit, onRoundChange }) {
     else if (has("again")) { start(); showCase(); toTop(); }
     else if (has("share")) share();
     else if (button.dataset.exhibit) onOpenExhibit(button.dataset.exhibit);
+    else if (button.dataset.go) onGo(button.dataset.go);
   });
 
   async function ensureCases() {
@@ -407,6 +463,8 @@ export function createJudge(dom, { loadCases, onOpenExhibit, onRoundChange }) {
       if (taught()) showCase(); else showLesson(0, { focus: false });
     },
     deactivate() { active = false; cancelAnimationFrame(frameId); },
-    get seed() { return seed; }
+    get seed() { return seed; },
+    /* What waits in the game for someone who left it to read. */
+    get waiting() { return scored ? "your score" : `case ${index + 1}`; }
   };
 }

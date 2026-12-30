@@ -114,9 +114,12 @@ function addDisk(THREE, parent, radius, record, opacity = 1) {
     depthWrite: false, blending: THREE.AdditiveBlending
   });
   const disk = new THREE.Mesh(geometry, material);
-  disk.rotation.x = 1.12;
-  disk.rotation.z = -.17;
-  disk.position.z = -.06;
+  disk.rotation.x = DISC_TILT.x;
+  disk.rotation.z = DISC_TILT.z;
+  /* After the black hole, not before it, so that the near side of the disc is
+     drawn across the front. The far side is still hidden: the sphere is nearer
+     there. */
+  disk.renderOrder = 1;
   parent.add(disk);
   return { disk, materials: [material], geometries: [geometry], textures: [texture] };
 }
@@ -130,8 +133,8 @@ function addDisk(THREE, parent, radius, record, opacity = 1) {
    star move. So it moves, in the same plane as the disc it is feeding. */
 function addCompanion(THREE, parent, radius) {
   const pivot = new THREE.Group();
-  pivot.rotation.x = 1.12;
-  pivot.rotation.z = -.17;
+  pivot.rotation.x = DISC_TILT.x;
+  pivot.rotation.z = DISC_TILT.z;
   parent.add(pivot);
 
   const geometry = new THREE.SphereGeometry(radius * .24, 40, 40);
@@ -164,7 +167,7 @@ function addWaveField(THREE, parent, scale) {
     const geometry = new THREE.TorusGeometry(scale * (1.45 + i * .27), scale * .008, 8, 96);
     const material = new THREE.MeshBasicMaterial({ color: 0x8d789e, transparent: true, opacity: .14 - i * .012, depthWrite: false });
     const ring = new THREE.Mesh(geometry, material);
-    ring.rotation.x = 1.12;
+    ring.rotation.x = DISC_TILT.x;
     ring.position.z = -.8;
     parent.add(ring);
     materials.push(material); geometries.push(geometry);
@@ -194,6 +197,12 @@ function addMergerLabels(parent, THREE, scale) {
 }
 
 function flatten(parts, key) { return parts.flatMap(part => part[key] || []); }
+
+/* How the disc leans, in both views, so that switching between them never
+   swings it. Leaning away from the camera: we look down on it from above, and
+   the far side is the one that bends up over the top of the black hole. It used
+   to lean the other way, which showed the same thing upside down. */
+export const DISC_TILT = { x: -1.12, z: -.17 };
 
 export function createBlackHoleRenderer(THREE, scene) {
   let current = null;

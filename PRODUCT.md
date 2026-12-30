@@ -54,7 +54,7 @@ Served as static files. Live at `shamseddin.net/blackhole-census` through a Verc
 
 ## Brand Commitments
 
-- Name: **Black Hole Census**. Standing description: an uncertainty-first field guide.
+- Name: **Black Hole Census**. Standing description: an uncertainty-first field guide. Since 30 December 2026 an exhibit opens with a plain sentence about the object and then the uncertainty note, so people arriving from the Judge game meet the story first. The note still comes before every number.
 - Sagittarius A\* receives its own editorial typography, because it anchors the centre of our galaxy. This is a deliberate, binding exception to otherwise uniform treatment.
 - The selected object stays centred while archival panels slide in around it.
 - Spin is kept out of the interface visually. Animating it would have looked better and taught something false, and most black holes' spin values are contested.

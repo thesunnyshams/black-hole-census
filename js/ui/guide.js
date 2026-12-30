@@ -104,7 +104,7 @@ function detectResponse(record, level) {
   return [
     `<p>${story.long}</p>`,
     `<p>${record.evidenceSummary}</p>`,
-    mass?.display ? `<p>The result is a mass of <strong>${mass.display}</strong> — ${mass.intervalLabel || "the published uncertainty"}. ${record.uncertaintySummary}</p>` : ""
+    mass?.display ? `<p>The result is a mass of <strong>${mass.display}</strong>, ${mass.intervalLabel || "the published uncertainty"}. ${record.uncertaintySummary}</p>` : ""
   ].join("");
 }
 
@@ -127,7 +127,7 @@ function compareResponse(record, comparison, level) {
 
   const sameMethod = record.detectionMethod === comparison.detectionMethod;
   const methodLine = sameMethod
-    ? `Both were found the same way — ${evidence(record).short} — so their measurements carry similar strengths and similar blind spots.`
+    ? `Both were found the same way (${evidence(record).short}), so their measurements carry similar strengths and similar blind spots.`
     : `They were found by completely different routes: ${record.name} through ${evidence(record).short}, ${comparison.name} through ${evidence(comparison).short}. That is why a single catalog of black holes is never a fair sample of the population.`;
 
   if (level === "beginner") {

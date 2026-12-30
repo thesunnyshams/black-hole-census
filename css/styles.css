@@ -280,6 +280,8 @@ a { color: var(--gold-300); }
   padding: .8rem 1rem; cursor: pointer; font-size: var(--text-md); letter-spacing: .03em;
 }
 
+.back-to-game { position: absolute; z-index: 2; top: max(.7rem, env(safe-area-inset-top)); left: 1.4rem; min-height: 2.75rem; border: 0; background: transparent; color: var(--gold-300); padding: 0; font-size: var(--text-xl); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+.back-to-game[hidden] { display: none; }
 .panel-close { position: absolute; z-index: 2; top: max(.7rem, env(safe-area-inset-top)); right: .75rem; width: 2.75rem; height: 2.75rem; border: 0; background: transparent; color: var(--bone-400); font-size: 1.8rem; cursor: pointer; }
 .detail-scroll { height: 100%; overflow-y: auto; padding: 4.5rem 1.4rem max(2rem, env(safe-area-inset-bottom)); }
 .detail-heading h2 { margin: .4rem 0 .35rem; font-family: var(--font-display); font-size: 2.1rem; font-weight: 400; line-height: 1; }
@@ -293,6 +295,7 @@ a { color: var(--gold-300); }
 .badge.tier-A { border-color: var(--sage-line); color: var(--sage-400); }
 .badge.tier-B { border-color: var(--info-line); color: var(--info-text); }
 .badge.tier-C { border-color: var(--line-strong); color: var(--bone-600); }
+.story { margin: 1.4rem 0 0; color: var(--bone-100); font-family: var(--font-display); font-size: 1.5rem; line-height: 1.35; text-wrap: pretty; }
 .uncertainty-callout { margin: 1.3rem 0 1rem; border-block: 1px solid var(--line); padding: .85rem 0; color: var(--bone-200); font-family: var(--font-display); font-size: var(--text-xl); line-height: 1.55; }
 .uncertainty-callout strong { color: var(--gold-300); font-weight: 500; }
 .measurements { margin: 0; }
@@ -444,21 +447,25 @@ a { color: var(--gold-300); }
 .census-table button { min-height: 2.75rem; border: 1px solid var(--line-strong); background: transparent; color: var(--gold-300); padding: .45rem .65rem; cursor: pointer; white-space: nowrap; }
 .census-table-empty { padding: 1.4rem .6rem; color: var(--bone-400); font-family: var(--font-display); font-style: italic; font-size: var(--text-md); text-align: center; }
 
+/* The front page is the black hole, with one question under it. The words sit on
+   a fade rather than in a box, so nothing covers what people came to see. */
 .intro {
-  position: absolute; z-index: 18; left: 50%; top: 50%; width: min(44rem, calc(100% - 5rem));
-  transform: translate(-50%, -44%); padding: 2.4rem 2.6rem; border: 1px solid var(--line-strong);
-  background: linear-gradient(135deg, oklch(13% .014 78 / .97), oklch(16% .02 68 / .91));
-  box-shadow: 0 2rem 8rem oklch(4% .01 70 / .76); opacity: 0; visibility: hidden; pointer-events: none;
+  position: absolute; z-index: 18; inset: auto 0 0; padding: 7rem 3rem 2.4rem;
+  background: linear-gradient(to top, oklch(7% .012 80 / .94) 30%, oklch(7% .012 80 / .72) 62%, transparent);
+  opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(.6rem);
   transition: opacity 260ms var(--ease-out), transform 420ms var(--ease-out), visibility 420ms;
 }
-.intro.on { opacity: 1; visibility: visible; pointer-events: auto; transform: translate(-50%, -50%); }
-.intro h2 { margin: .7rem 0 1rem; font-family: var(--font-display); font-size: clamp(2.2rem, 4.2vw, 4.35rem); font-weight: 400; line-height: .98; letter-spacing: -.035em; }
-.intro h2 em { color: var(--gold-300); font-weight: 400; }
-.intro > p:not(.section-label) { max-width: 58ch; color: var(--bone-200); line-height: 1.65; }
+.intro.on { opacity: 1; visibility: visible; transform: none; }
+.intro.on > * { pointer-events: auto; }
+.intro h2 { max-width: 22ch; margin: 0; font-family: var(--font-display); font-size: clamp(2.2rem, 3.5vw, 3.7rem); font-weight: 400; line-height: .98; letter-spacing: -.035em; text-wrap: balance; }
+.intro > p { margin: 1rem 0 0; color: var(--bone-200); font-size: var(--text-xl); line-height: 1.5; }
 .intro-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.45rem; }
 .intro-actions button { min-height: 3rem; border: 1px solid var(--bone-100); padding: .7rem 1rem; background: var(--bone-100); color: var(--ink-950); cursor: pointer; }
-.intro-actions button + button { border-color: var(--line-strong); background: transparent; color: var(--bone-100); }
-.intro-skip { margin-top: .9rem; border: 0; background: transparent; color: var(--gold-300); padding: .45rem 0; cursor: pointer; }
+.intro-actions button + button { border-color: var(--line-strong); background: oklch(10% .012 82 / .6); color: var(--bone-100); }
+.intro > .intro-note { margin-top: 1.1rem; color: var(--bone-400); font-size: var(--text-sm); }
+.intro-skip { border: 0; background: transparent; color: var(--gold-300); padding: .45rem .2rem; font-size: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: .2em; }
+/* The exhibit's own labels wait until someone goes in. */
+.stage.opening :is(.hero-label, .render-note, .details-trigger) { visibility: hidden; }
 
 .lesson {
   position: absolute; z-index: 10; inset: 5.6rem 2rem 2rem; display: grid; grid-template-columns: minmax(13.5rem, 16rem) minmax(0, 1fr);
@@ -558,7 +565,7 @@ a { color: var(--gold-300); }
 .judge-figure { margin: 0; }
 .judge-figure svg { display: block; width: 100%; height: auto; border: 1px solid var(--line); background: var(--ink-950); }
 .judge-figure figcaption { margin-top: .55rem; color: var(--bone-400); font-size: var(--text-md); }
-.judge-band { fill: oklch(78% .105 78 / .2); }
+.judge-band { fill: oklch(78% .105 78 / .28); }
 .judge-orbit { fill: none; stroke: var(--gold-400); stroke-width: 1; }
 .judge-dark-orbit { fill: none; stroke: var(--bone-400); stroke-width: 1; stroke-dasharray: 3 3; }
 .judge-unknown { fill: var(--gold-300); font-family: var(--font-display); font-size: 22px; }
@@ -596,6 +603,7 @@ a { color: var(--gold-300); }
 .judge-choices button { display: grid; flex: 1 1 0; gap: .15rem; align-content: center; min-height: 4rem; border: 1px solid var(--line-strong); background: transparent; color: var(--bone-100); padding: .6rem .5rem; text-align: center; cursor: pointer; transition: background-color 160ms var(--ease-out); }
 .judge-choices strong { font-size: var(--text-2xl); font-weight: 500; }
 .judge-choices span { color: var(--bone-300); font-size: var(--text-md); }
+.judge-unguided { margin: .6rem 0 0; color: var(--bone-400); font-size: var(--text-md); }
 .judge-next { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.3rem; }
 .judge-next button { min-height: 2.9rem; border: 1px solid var(--line-strong); background: transparent; color: var(--bone-100); padding: .6rem 1.2rem; font-size: var(--text-xl); cursor: pointer; transition: background-color 160ms var(--ease-out); }
 .judge-choices button:hover, .judge-next button:hover { background: oklch(74% .02 80 / .1); }
@@ -615,6 +623,17 @@ a { color: var(--gold-300); }
 .judge-numbers dd { overflow-wrap: anywhere; }
 .judge-numbers a { color: var(--gold-300); }
 .judge h2.judge-score { margin-top: .5rem; font-size: clamp(2.4rem, 5vw, 4rem); }
+.judge-meet { margin-top: 1.4rem; }
+.judge-meet h3 { margin: 0 0 .7rem; font-family: var(--font-display); font-size: 1.5rem; font-weight: 400; }
+.judge-meet-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+.judge-meet-row button { display: grid; align-content: start; gap: .7rem; border: 1px solid var(--line-strong); background: var(--ink-950); color: var(--bone-300); padding: .8rem .9rem 1rem; font-size: var(--text-md); line-height: 1.45; text-align: left; cursor: pointer; }
+.judge-meet-row button:hover { border-color: var(--gold-300); }
+.judge-meet-row svg { display: block; width: 100%; height: auto; }
+.judge-meet-row .judge-orbit { stroke-width: 2.5; }
+.judge-meet-row .judge-dark { stroke-width: 4; }
+.judge-meet-row strong { display: block; color: var(--bone-100); font-family: var(--font-display); font-size: 1.35rem; font-weight: 400; line-height: 1.2; }
+.judge-onward { display: flex; flex-wrap: wrap; gap: .2rem 1.6rem; margin: .8rem 0 0; }
+.judge-onward button { border: 0; background: transparent; color: var(--gold-300); padding: .3rem 0; font-size: var(--text-xl); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
 .judge-shared { min-height: 1.4em; margin: .7rem auto 0; color: var(--bone-200); font-size: var(--text-xl); overflow-wrap: anywhere; }
 .judge-table { width: 100%; margin-top: .6rem; border-collapse: collapse; font-size: var(--text-xl); }
 .judge-table th, .judge-table td { padding: .55rem .6rem .55rem 0; border-top: 1px solid var(--line); text-align: left; font-weight: 400; }
@@ -656,7 +675,8 @@ a { color: var(--gold-300); }
   .scale.judge { grid-template-rows: auto; align-content: start; }
   .judge .scale-readout { padding: 1rem 1.1rem 1.1rem; }
   .judge-board { grid-template-columns: minmax(0, 1fr); gap: .9rem; }
-  .judge .judge-figure svg { height: clamp(7rem, 20svh, 11.5rem); }
+  /* Whatever a tall phone has left over goes to the picture. */
+  .judge .judge-figure svg { height: clamp(7rem, 100svh - 32rem, 17rem); }
   .judge-progress { gap: .7rem; }
   .judge-pips { gap: .2rem; }
   .judge-pips i { width: .45rem; height: .45rem; }
@@ -667,6 +687,9 @@ a { color: var(--gold-300); }
   .judge-choices button { min-height: 3.5rem; padding-inline: .2rem; }
   .judge-choices strong { font-size: var(--text-xl); }
   .judge-choices span { font-size: var(--text-sm); }
+  .judge-meet { margin-top: 1rem; }
+  .judge-meet-row { grid-template-columns: minmax(0, 1fr); gap: .45rem; }
+  .judge-meet-row button { grid-template-columns: 4.6rem minmax(0, 1fr); align-items: center; padding: .5rem .8rem .5rem .5rem; }
   .judge-next { scroll-margin-bottom: 1.1rem; }
   .judge-spread-row { grid-template-columns: 5.4rem minmax(0, 1fr); gap: .6rem; }
   .learn-index { padding: 1.3rem 1.1rem; border-right: 0; border-bottom: 1px solid var(--line); overflow: visible; }
@@ -760,25 +783,11 @@ a { color: var(--gold-300); }
      those are the parts you operate rather than read once. */
   .census-brief-toggle { min-height: 2.75rem; font-size: var(--text-sm); }
 
-  /* The introduction is a full page of reading, and centring it on a phone put
-     the first line of the headline underneath the mode tabs and the last
-     button past the bottom of the screen. Measured at 375 by 812: the panel
-     wanted 822 pixels in an 812 pixel viewport and its top sat at −10.
-
-     Anchoring it below the tabs and letting it scroll inside itself makes
-     every part of it reachable at any phone height rather than only on a tall
-     one. This used to apply only below 38rem of height, which is a desktop
-     window zoomed in, and so never fired on the phones it was written for. */
-  .intro {
-    top: calc(7.2rem + env(safe-area-inset-top)); bottom: max(.75rem, env(safe-area-inset-bottom));
-    left: 1rem; right: 1rem; width: auto; max-height: none; overflow-y: auto;
-    transform: translateY(.5rem); padding: 1.4rem 1.5rem;
-  }
-  .intro.on { transform: translateY(0); }
-  /* Enough smaller that the whole introduction very nearly fits without
-     scrolling, and no smaller: it is still the largest thing on the screen. */
-  .intro h2 { font-size: clamp(1.95rem, 8vw, 2.6rem); }
-  .intro > p:not(.section-label) { font-size: var(--text-xl); line-height: 1.55; }
+  .intro { padding: 5rem 1.25rem max(1.1rem, env(safe-area-inset-bottom)); }
+  .intro h2 { max-width: none; font-size: clamp(1.95rem, 8.4vw, 2.7rem); }
+  .intro > p { margin-top: .75rem; }
+  .intro-actions { display: grid; gap: .55rem; margin-top: 1.15rem; }
+  .intro > .intro-note { margin-top: .5rem; }
 
   /* Everything a finger has to hit gets a finger-sized target. These two were
      the only controls left under 44 pixels once the phone layout was measured:
@@ -797,7 +806,7 @@ a { color: var(--gold-300); }
 }
 
 /* Keep all text and controls reachable when desktop zoom produces a short CSS
-   viewport. The introduction is handled above now, at every narrow width. */
+   viewport. */
 /* A short viewport, at any width. This used to also require a narrow one, and
    a phone in landscape is short and wide: 812 by 375. So the rule never fired
    where it was needed most, and the census panel stood 820 pixels tall in a
@@ -805,6 +814,11 @@ a { color: var(--gold-300); }
    reach. Height is the thing that matters here, so height is the only thing
    asked about. */
 @media (max-height: 38rem) {
+  /* A phone on its side: one line of heading, and nothing under the tabs. */
+  .intro h2 { max-width: none; font-size: 1.7rem; line-height: 1.05; }
+  .intro > p { margin-top: .5rem; font-size: var(--text-md); }
+  .intro-actions { margin-top: .8rem; }
+  .intro > .intro-note { margin-top: .5rem; }
   .census-overlay {
     top: calc(7.4rem + env(safe-area-inset-top)); bottom: max(.75rem, env(safe-area-inset-bottom));
     max-height: none; overflow-y: auto; padding-right: .35rem;
@@ -871,5 +885,5 @@ a { color: var(--gold-300); }
   .lesson-sources a { display: inline-flex; align-items: center; min-height: 2.75rem; }
   .census-brief-toggle { min-height: 2.75rem; }
   .judge-numbers summary { min-height: 2.75rem; line-height: 2.75rem; }
-  .judge-table button, .judge-link { min-height: 2.75rem; }
+  .judge-table button, .judge-link, .judge-onward button { min-height: 2.75rem; }
 }

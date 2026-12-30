@@ -71,6 +71,17 @@ export function shortcut(item) {
   return ratio != null && ratio > HEAVY_RATIO ? "solid" : "uncertain";
 }
 
+/* The third clue, which the two checks leave out and the picture draws: how
+   uncertain the size of the wobble is next to the wobble itself. It is the
+   width of the ring. Every slow, heavy case the team threw out has a ring at
+   least this thick, and most thick rings of any kind were thrown out. Three real
+   black holes have one too, so it is a warning and not a rule. */
+export const THICK_RING = .11;
+
+export function hasThickRing(item) {
+  return item.wobbleError / item.wobbleMas > THICK_RING;
+}
+
 export function explain(item) {
   if (item.verdict !== "solid") return REASONS[item.reason] || "";
   return `The orbit passed every test. The hidden thing weighs about ${item.darkMass.toFixed(item.darkMass < 20 ? 1 : 0)} Suns, and an ordinary star that heavy would be easy to see.`;

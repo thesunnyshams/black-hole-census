@@ -8,6 +8,21 @@ Two parts: **where the project stands right now**, and **the design and build lo
 
 ---
 
+## Released 30 December 2026
+
+Built on branch `gaia-dr4`, on top of `3d3b4c7`, pushed to `main`. Release stamp is `2026-12-30`.
+
+- **Front page** opens on the computed view of Sagittarius A* with one question and three buttons. `world.open()` and `leaveOpening()` in `js/main.js`.
+- **Computed view**: the cubemap bake is gone. The clouds are worked out in the shader, so there are no seams, no blotches and no "baked dark" warning. The disc was drawn upside down before; `DISC_TILT` in `js/render/blackhole.js` fixes both views.
+- **Judge**: laps now run at a speed that follows the real one, the ring's thickness is a third clue, the hints on the buttons stop after case 3, and the score is compared with the two checks alone. `npm run verify` checks that the ring clue still holds.
+- **From game to site**: the score screen leads with the round's real black holes and links to Learn and the Census; an exhibit opened from the game has "Back to case 4". The user wants the game to draw people into reading the site, so do not split it off as a game-only page.
+- **Story first**: every exhibit opens with a plain line (`js/ui/story.js`), then the uncertainty note. Decided by the user on 30 December 2026.
+- **Sharing**: `play.html?round=8002` has the game's own preview card (`play-image.jpg`) and forwards to `#judge-8002`. "Send these ten to a friend" shares that address.
+- **Loading**: minified three.js, both catalogs fetched at once.
+- Checked in iPhone 17 Pro Max simulator Safari and the built-in browser at 1440 by 900, 375 by 640, 375 by 600 and 812 by 375. Not on a physical iPhone.
+
+---
+
 ## Released 29 December 2026
 
 Built on branch `gaia-dr4`, pushed to `main`.
@@ -26,7 +41,6 @@ Built on branch `gaia-dr4`, pushed to `main`.
 2. The home page chart still says 1,076 black holes. Refresh it from this catalog.
 
 **Known and older than this release**
-- The computed view logs "the background sky baked dark four times" in the built-in browser. The previous release does the same.
 - Opening the Census view with the details drawer open cuts off the filters on the right.
 
 ---
@@ -270,7 +284,7 @@ Still not solved, and it is P3's problem: the *equatorial crossing radii* need `
 
 `js/render/lensing/lensing.js`, plus wiring in `js/main.js`, the toggle in `index.html`, and one CSS rule. The computed view is live and produces a real lensed image: shadow, a bright lensed arc wrapping it, and the starfield's nebula wisps drawn out into rings around it.
 
-How it sits in the scene: the starfield is baked once into a cubemap, then a single full-screen quad replaces both the starfield and the interpretive model. The camera, OrbitControls and the starfield object are untouched. The shader is a template string inside `lensing.js`, not a `.frag` file, because a separate file would mean a runtime fetch in a repo with no build step.
+*(Replaced 30 December 2026: nothing is baked any more. See the top of this file.)* How it sat in the scene: the starfield is baked once into a cubemap, then a single full-screen quad replaces both the starfield and the interpretive model. The camera, OrbitControls and the starfield object are untouched. The shader is a template string inside `lensing.js`, not a `.frag` file, because a separate file would mean a runtime fetch in a repo with no build step.
 
 The table is built on first toggle and cached, not at page load, so a visitor who never opens the computed view pays nothing. Measured 11-47 ms in the browser.
 
@@ -431,6 +445,6 @@ The image is right and it is now good-looking. What is left:
 ### Open decisions for Shams
 
 1. ~~**Where the mode lives**~~. **Decided: a toggle inside Object mode.** Not a fifth tab.
-2. **Default state**: interpretive first with accurate opt-in, or accurate first on capable hardware? Left as interpretive-first. It is what the policy describes, and the computed view costs a table build and a cubemap bake that a visitor who never asks for it should not pay.
+2. **Default state**: interpretive first with accurate opt-in, or accurate first on capable hardware? Exhibits stay interpretive-first. Since 30 December 2026 the front page opens on the computed view, which costs one table build of about 25 ms.
 3. ~~**Scope of the disc**~~. **Decided: only where `environment.disk` reports one.** Drawing a disc on a record that has none would be exactly the invention this project refuses elsewhere, and the difference between a fed black hole and a dormant one is worth seeing.
 4. **Kerr, ever?** Recommend no. It breaks the no-spin policy, needs 4D tables that Bruneton himself flags as hard to keep precise at reasonable size, and buys visual drama in exchange for the project's most distinctive editorial stance. P3 is also an argument against needing it: the disc, not the spin, is what makes these images look like anything.

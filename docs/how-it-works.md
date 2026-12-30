@@ -37,6 +37,7 @@ js/ui/
   lesson.js           the Learn library
   guide.js            study-guide responses
   judge.js            the Judge view: dealing, drawing and scoring
+  story.js            the plain line each exhibit opens with
   judge-cases.js      the published reasons in plain words, and the two checks
 data/
   blackholes.json     8 deeply reviewed featured records
@@ -74,9 +75,17 @@ The three rebuild scripts each own one tier of `data/expanded-records.json` and 
 
 `js/ui/judge.js`. A round is ten cases drawn from the 119 systems that have a published path on the sky. The seven found from velocities alone have nothing to draw. `deal()` turns a four-digit round number into the same ten every time, with two or three accepted systems, two or three uncertain ones, and the rest rejected, close to the real proportions.
 
-The path is computed by `skyPosition()` in `js/physics.js` from the published size, eccentricity and three angles, and it is checked against known answers in `scripts/validate-physics.mjs`. The star moves at the speed Kepler's laws give it, with one lap squeezed into seven seconds. The shaded band is the published error in the orbit's size. The catalog number is hidden until the visitor answers, because the team numbered its accepted systems 1 to 26.
+The path is computed by `skyPosition()` in `js/physics.js` from the published size, eccentricity and three angles, and it is checked against known answers in `scripts/validate-physics.mjs`. The star moves at the speed Kepler's laws give it, with one lap squeezed into 2 to 15 seconds: real laps run from days to years, and the ones that are quicker in the sky are quicker on screen. The shaded band is the published error in the orbit's size. The catalog number is hidden until the visitor answers, because the team numbered its accepted systems 1 to 26.
 
-Judge is written for people with no physics. A four-step tutorial runs once, and "How to play" brings it back. It teaches two checks: is one lap longer than 150 days, and is the hidden thing at least twice as heavy as its star? `shortcut()` in `judge-cases.js` turns those into an answer, which matches the Gaia team on 98 of the 119 cases. The checks are this project's teaching shortcut, chosen after looking at the results, not the team's method. The tutorial says so, a case where they fail is marked as a tricky one after the answer, and `validate-data.mjs` fails if a data update drops the match below 75%. The measurements stay folded under "The numbers", after the answer.
+Judge is written for people with no physics. A four-step tutorial runs once, and "How to play" brings it back. It teaches two checks: is one lap longer than 150 days, and is the hidden thing at least twice as heavy as its star? `shortcut()` in `judge-cases.js` turns those into an answer, which matches the Gaia team on 98 of the 119 cases. The checks are this project's teaching shortcut, chosen after looking at the results, not the team's method. The tutorial says so, a case where they fail is marked as a tricky one after the answer, and `validate-data.mjs` fails if a data update drops the match below 75%.
+
+The width of the ring is the clue that beats the shortcut. When the error is more than 11% of the wobble (`THICK_RING`), the case was usually rejected, and every rejected case that passes both checks has a ring that thick. Three accepted ones, Gaia BH4, BH5 and BH6, do too, so the page calls it a warning and not proof. The hints on the answer buttons stop after the third case, and the score is compared with what the two checks get alone.
+
+The game is also the way into the site. An accepted case offers its exhibit ("Meet Gaia BH18"), the exhibit offers the way back to the same case, and the score screen opens with the real black holes from that round, then Learn and the Census.
+
+A shared round uses `play.html?round=8002`, which carries the game's own preview card and forwards to `#judge-8002`.
+
+The measurements stay folded under "The numbers", after the answer.
 
 The rejection reasons come from the archive table. The archive gives no reason for "uncertain", so the build script applies the paper's own rules and stops if none fits.
 

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { EVIDENCE_TIERS, TIER_BY_METHOD, blackHolesIn, companionMass, isBlackHole } from "../js/physics.js";
-import { REASONS, VERDICT_LABELS, deal, drawable, explain, shortcut } from "../js/ui/judge-cases.js";
+import { story } from "../js/ui/story.js";
+import { REASONS, VERDICT_LABELS, deal, drawable, explain, hasThickRing, shortcut } from "../js/ui/judge-cases.js";
 
 const curated = JSON.parse(fs.readFileSync("data/blackholes.json", "utf8")).records;
 const expandedPayload = JSON.parse(fs.readFileSync("data/expanded-records.json", "utf8"));
@@ -150,7 +151,28 @@ for (let seed = 1000; seed < 10000; seed += 37) {
    guide, the page would be teaching people to be wrong. */
 const agreed = drawable(cases).filter(item => shortcut(item) === item.verdict).length;
 if (agreed / drawable(cases).length < .75) issues.push(`the two Judge checks agree with only ${agreed} of ${drawable(cases).length} verdicts`);
+/* And it says a thick ring is a warning: true of most of them, and of every
+   rejected case the two checks would have called a black hole. */
+const thick = drawable(cases).filter(hasThickRing);
+if (thick.filter(item => item.verdict === "refuted").length / thick.length < .7) issues.push("a thick ring no longer points to a false alarm");
+const fooled = drawable(cases).filter(item => shortcut(item) === "solid" && item.verdict === "refuted");
+if (!fooled.length || !fooled.every(hasThickRing)) issues.push("a rejected case passes both checks without a thick ring to give it away");
 if (drawable(cases).length !== 119) issues.push(`expected 119 cases with a path on the sky, found ${drawable(cases).length}`);
+
+/* What each exhibit opens with has to be whole, short, honest about limits and,
+   apart from chance twins, its own. */
+for (const record of all) {
+  const text = story(record);
+  if (!text || text.length > 230 || /undefined|NaN|Infinity|null/.test(text)) issues.push(`${record.name}: broken opening "${text}"`);
+  if (record.status === "mass-upper-limit" && !text.startsWith("Nobody has found")) issues.push(`${record.name}: an upper limit is described as a find`);
+}
+if (new Set(all.map(story)).size < all.length * .9) issues.push(`only ${new Set(all.map(story)).size} different openings for ${all.length} exhibits`);
+
+/* The count is written into the page too, for link previews and for the moment
+   before the catalog loads. */
+const page = fs.readFileSync("index.html", "utf8");
+const counted = page.match(/\b\d,\d{3}(?= of them|<\/span> of them)/g) || [];
+if (counted.length !== 3 || counted.some(text => text !== blackHoleCount.toLocaleString("en-US"))) issues.push(`index.html should say ${blackHoleCount.toLocaleString("en-US")} three times, found ${counted.join(", ") || "none"}`);
 
 if (issues.length) {
   console.error(issues.join("\n"));

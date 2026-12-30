@@ -23,11 +23,11 @@ const dom = {
   intro: $("intro"), startLesson: $("start-lesson"), startJudge: $("start-judge"), exploreCensus: $("explore-census"), exploreObject: $("explore-object"),
   catalog: $("catalog"), openCatalog: $("open-catalog"), list: $("object-list"), search: $("search"),
   resultCount: $("result-count"), recordCount: $("record-count"), sort: $("sort-toggle"),
-  introExhibitCount: $("intro-exhibit-count"), introBlackHoleCount: $("intro-black-hole-count"),
+  introBlackHoleCount: $("intro-black-hole-count"),
   details: $("detail-panel"), openDetailsMobile: $("open-details"), detailsTrigger: $("details-trigger"), closeDetails: $("close-details"),
   scrim: $("scrim"), modes: $("modes"), loading: $("loading"), loadingStatus: $("loading-status"),
   hero: $("hero-label"), heroKind: $("object-kind"), heroTitle: $("object-title"), heroSubtitle: $("object-subtitle"),
-  detailHeading: $("detail-heading"), uncertainty: $("uncertainty-callout"), measurements: $("measurements"),
+  detailHeading: $("detail-heading"), story: $("story"), uncertainty: $("uncertainty-callout"), measurements: $("measurements"),
   radiusStory: $("radius-story"), evidence: $("evidence-summary"), matters: $("why-matters"), sources: $("source-links"),
   renderNote: $("render-note"), renderNoteToggle: $("render-note-toggle"),
   renderNoteLabel: $("render-note-label"), renderNoteCopy: $("render-note-copy"), lensingToggle: $("lensing-toggle"),
@@ -35,7 +35,7 @@ const dom = {
   scale: $("scale"), scalePresets: $("scale-presets"), scaleAmount: $("scale-amount"), scaleUnit: $("scale-unit"),
   scaleSlider: $("scale-slider"), scaleHeadline: $("scale-headline"), scaleFigure: $("scale-figure"),
   scaleFacts: $("scale-facts"), scaleBridge: $("scale-bridge"),
-  judge: $("judge"), judgeBoard: $("judge-board"),
+  judge: $("judge"), judgeBoard: $("judge-board"), backToGame: $("back-to-game"),
   learnTopics: $("learn-topics"), lessonStatus: $("lesson-status"), lessonSources: $("lesson-sources"),
   lessonProgress: $("lesson-progress"), lessonStepLabel: $("lesson-step-label"), lessonTitle: $("lesson-title"),
   lessonCopy: $("lesson-copy"), lessonExample: $("lesson-example"), lessonBack: $("lesson-back"), lessonNext: $("lesson-next"),
@@ -132,7 +132,10 @@ function closeCatalog({ restoreFocus = false } = {}) {
   setScrim();
   if (restoreFocus && wasOpen) dom.openCatalog?.focus({ preventScroll: true });
 }
-function openDetails(trigger = document.activeElement) {
+/* `quiet` is for a link that opens straight onto an exhibit. Focus still moves
+   into the panel, but to the panel itself: nobody has pressed anything yet, and
+   a ring round the close button is a strange first thing to see. */
+function openDetails(trigger = document.activeElement, { quiet = false } = {}) {
   const wasOpen = dom.details.classList.contains("open");
   if (isMobile()) closeCatalog();
   if (!wasOpen && trigger instanceof HTMLElement && !dom.details.contains(trigger)) lastDetailsTrigger = trigger;
@@ -144,7 +147,7 @@ function openDetails(trigger = document.activeElement) {
   dom.openDetailsMobile?.setAttribute("aria-expanded", "true");
   syncDetailsAccessibility();
   setScrim();
-  if (!wasOpen) window.setTimeout(() => dom.closeDetails.focus({ preventScroll: true }), 120);
+  if (!wasOpen) window.setTimeout(() => (quiet ? dom.details : dom.closeDetails).focus({ preventScroll: true }), 120);
 }
 function closeDetails({ restoreFocus = true } = {}) {
   if (!dom.details.classList.contains("open")) return;
@@ -237,8 +240,9 @@ syncCensusBrief();
 
 /* Two views of the same object, and the label has to say which one is on
    screen without the visitor having to ask. The interpretive model stays the
-   default: it is the one whose limits the project has always described, and
-   the computed view makes a stronger claim that deserves to be opted into.
+   default for an exhibit: it is the one that shows what kind of evidence there
+   is. The front page opens on the computed view of Sagittarius A*, says so, and
+   says it is not a photograph.
 
    Both descriptions name their own approximations. Neither claims to be a
    photograph, because neither is. */
@@ -311,6 +315,10 @@ function supportsComputedView(record) {
    one on screen: the computed view draws over the whole canvas and has no
    business doing that behind the census or the size sandbox. */
 let lensingWanted = false;
+/* Whether the visitor pressed the button, as opposed to arriving on the
+   computed view from the front page. A choice carries over to the next exhibit;
+   an arrival does not. */
+let lensingChosen = false;
 
 function setLensing(on) {
   lensingWanted = on && supportsComputedView(selected);
@@ -323,6 +331,7 @@ function setLensing(on) {
 }
 
 dom.lensingToggle.addEventListener("click", () => {
+  lensingChosen = true;
   setLensing(dom.lensingToggle.getAttribute("aria-pressed") !== "true");
 });
 
@@ -332,14 +341,14 @@ function selectRecord(record, options = {}) {
   censusController?.setSelected(record.id);
   renderHero(record, { kind: dom.heroKind, title: dom.heroTitle, subtitle: dom.heroSubtitle });
   renderDetail(record, {
-    heading: dom.detailHeading, uncertainty: dom.uncertainty, measurements: dom.measurements,
+    heading: dom.detailHeading, story: dom.story, uncertainty: dom.uncertainty, measurements: dom.measurements,
     radius: dom.radiusStory, evidence: dom.evidence, matters: dom.matters, sources: dom.sources
   });
   world?.exhibit.show(record);
   /* The computed view is per record now, so switching records has to refresh
      what it claims, and withdraw it entirely where it cannot be honest. */
   world?.lensing.setDisc({ present: !!record.environment?.disk, massSolar: displayMass(record)?.value });
-  setLensing(lensingWanted);
+  setLensing(lensingWanted && lensingChosen);
   dom.guideResponse.classList.remove("on");
   dom.guideResponse.innerHTML = "";
   lastGuideTask = null;
@@ -349,7 +358,7 @@ function selectRecord(record, options = {}) {
      was open. Only the census used to give way, so the same click beside
      Scale or Learn changed the exhibit behind the panel and looked dead. */
   if (mode !== "object") setMode("object");
-  if (options.openDetails) openDetails();
+  if (options.openDetails) openDetails(undefined, options);
   writeRoute();
 }
 
@@ -389,7 +398,7 @@ function setMode(next) {
   /* The exhibit's visibility is set in the frame loop, which is the only
      place that knows whether accurate mode is currently covering it. */
   if (censusOn) censusController?.activate(); else censusController?.deactivate();
-  if (judgeOn) judgeController.activate(wantedRound); else judgeController.deactivate();
+  if (judgeOn) { dom.backToGame.hidden = true; judgeController.activate(wantedRound); } else judgeController.deactivate();
   wantedRound = null;
   if (lessonOn || scaleOn || judgeOn) closeDetails({ restoreFocus: false });
   writeRoute();
@@ -425,20 +434,28 @@ function readRoute() {
   /* Anything else, the skip link's own target included, is not ours. */
   if (!next && !record) return false;
   if (round) wantedRound = Number(round[1]);
-  if (dom.intro.classList.contains("on")) leaveIntro(next || "object");
+  /* Followed from outside, an address is the first thing that happens, so there
+     is no press for the focus to follow. */
+  const quiet = !routing;
+  if (dom.intro.classList.contains("on")) leaveIntro(next || "object", { quiet });
   else if (next) setMode(next);
-  if (record) selectRecord(record, { openDetails: true });
+  if (record) selectRecord(record, { openDetails: true, quiet });
   return true;
 }
 window.addEventListener("hashchange", () => { if (routing) readRoute(); });
 
-function leaveIntro(nextMode) {
+function leaveIntro(nextMode, { quiet = false } = {}) {
   dom.intro.classList.remove("on");
+  dom.stage.classList.remove("opening");
   dom.intro.setAttribute("aria-hidden", "true");
   dom.intro.inert = true;
   dom.intro.setAttribute("inert", "");
+  /* Into the object, the picture on screen stays the one it was. Anywhere else
+     the exhibit goes back to how it is normally met. */
+  world?.leaveOpening(nextMode === "object" && !quiet);
+  if (nextMode === "object" && !quiet) setLensing(true);
   setMode(nextMode);
-  dom.modes.querySelector(`[data-mode="${nextMode}"]`)?.focus({ preventScroll: true });
+  if (!quiet) dom.modes.querySelector(`[data-mode="${nextMode}"]`)?.focus({ preventScroll: true });
 }
 
 dom.startLesson.addEventListener("click", () => leaveIntro("lesson"));
@@ -472,11 +489,26 @@ const scaleController = createScale({
   onSelectRecord: record => { setMode("object"); selectRecord(record, { openDetails: true }); }
 });
 
+/* On a phone the exhibit covers the tabs, so the game needs its own way back. */
+dom.backToGame.addEventListener("click", () => {
+  setMode("judge");
+  dom.modes.querySelector('[data-mode="judge"]')?.focus({ preventScroll: true });
+});
+
 const judgeController = createJudge({ panel: dom.judge, board: dom.judgeBoard }, {
   loadCases: loadGaiaCases,
+  findExhibit: name => records.find(item => item.name === name),
+  countBlackHoles: () => records.reduce((total, record) => total + blackHolesIn(record), 0),
   onOpenExhibit: name => {
     const record = records.find(item => item.name === name);
-    if (record) selectRecord(record, { openDetails: true });
+    if (!record) return;
+    dom.backToGame.textContent = `Back to ${judgeController.waiting}`;
+    dom.backToGame.hidden = false;
+    selectRecord(record, { openDetails: true });
+  },
+  onGo: next => {
+    setMode(next);
+    dom.modes.querySelector(`[data-mode="${next}"]`)?.focus({ preventScroll: true });
   },
   onRoundChange: writeRoute
 });
@@ -528,7 +560,17 @@ function startWorld() {
      far less room across than down, and the exhibit is as wide as it is tall,
      so the framing that suits a laptop puts the accretion disc off both sides
      at once. The visitor can still zoom to either end of the same range. */
-  camera.position.set(0, .15, window.innerHeight > window.innerWidth ? 11.4 : 8.6);
+  const portrait = window.innerHeight > window.innerWidth;
+  const home = new THREE.Vector3(0, .15, portrait ? 11.4 : 8.6);
+  /* The front page looks along the disc rather than down on it. That is the
+     angle the bending shows best from: the far side of the disc, which should
+     be hidden behind the black hole, stands up over the top of it. */
+  const openingAt = new THREE.Vector3().setFromSphericalCoords(portrait ? 9.9 : 8.2, 106 * Math.PI / 180, 18 * Math.PI / 180);
+  let opening = false;
+  /* How far up the screen the black hole is held, as a share of its height. The
+     front page raises it so that the words have the bottom to themselves. */
+  let lift = 0;
+  camera.position.copy(home);
   const controls = new OrbitControls(camera, dom.scene);
   controls.enableDamping = true; controls.dampingFactor = .08; controls.enablePan = false;
   controls.minDistance = 5.4; controls.maxDistance = 13; controls.rotateSpeed = .4; controls.zoomSpeed = .65;
@@ -540,8 +582,7 @@ function startWorld() {
   const exhibit = createBlackHoleRenderer(THREE, scene);
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const lensing = createLensingRenderer(THREE, {
-    renderer, scene, camera, starfield: starfield.group,
-    hideExhibit: hidden => exhibit.setVisible(!hidden)
+    scene, camera, starfield
   });
 
   function resize() {
@@ -557,13 +598,41 @@ function startWorld() {
   new ResizeObserver(resize).observe(dom.stage);
   resize();
 
+  function hold(dt) {
+    const wide = dom.stage.clientWidth >= 768;
+    /* Bent upwards, the disc is taller than the model is, and on a wide screen
+       it reaches the exhibit's own title unless it sits a little lower. */
+    const wanted = opening ? (wide ? .13 : .2) : wide && lensingWanted && mode === "object" ? -.08 : 0;
+    if (lift === wanted) return;
+    lift += (wanted - lift) * (1 - Math.exp(-dt * 7));
+    if (Math.abs(lift - wanted) < .001) lift = wanted;
+    const { clientWidth: width, clientHeight: height } = dom.stage;
+    if (lift) camera.setViewOffset(width, height, 0, lift * height, width, height); else camera.clearViewOffset();
+  }
+
+  /* The computed view traces every pixel, and the front page now asks that of
+     whatever phone turns up. One that cannot keep pace gets fewer pixels, once,
+     rather than a slideshow. A long gap is a tab coming back, not a slow
+     frame. */
+  let slowest = 0, timed = 0;
+  function easeOff(elapsed) {
+    if (!lensing.covering || elapsed > 250 || renderer.getPixelRatio() <= 1) return;
+    slowest += elapsed; timed += 1;
+    if (timed < 45) return;
+    if (slowest / timed > 36) { renderer.setPixelRatio(1); resize(); }
+    slowest = timed = 0;
+  }
+
   let last = performance.now();
   function frame(now) {
-    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    const elapsed = now - last;
+    const dt = Math.min(.05, elapsed / 1000); last = now;
+    easeOff(elapsed);
+    hold(dt);
     controls.update();
     exhibit.update(dt);
     if (!reduceMotion.matches) starfield.update(dt);
-    lensing.setEnabled(lensingWanted && mode === "object");
+    lensing.setEnabled((lensingWanted || opening) && mode === "object");
     lensing.update(dt);
     /* Accurate mode draws the whole frame itself, so once its quad is opaque
        the starfield and the interpretive model behind it are wasted work. */
@@ -573,7 +642,20 @@ function startWorld() {
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-  return { renderer, scene, camera, controls, exhibit, lensing, resize };
+
+  return {
+    renderer, scene, camera, controls, exhibit, lensing, resize,
+    open() {
+      opening = true;
+      camera.position.copy(openingAt);
+      lensing.arrive();
+    },
+    leaveOpening(stay) {
+      if (!opening) return;
+      opening = false;
+      if (!stay) camera.position.copy(home);
+    }
+  };
 }
 
 async function boot() {
@@ -584,7 +666,6 @@ async function boot() {
     dom.recordCount.textContent = records.length;
     /* The catalog is rebuilt by scripts, so the headline numbers are counted
        from it rather than written into the page. */
-    dom.introExhibitCount.textContent = records.length.toLocaleString("en-US");
     dom.introBlackHoleCount.textContent = records.reduce((total, record) => total + blackHolesIn(record), 0).toLocaleString("en-US");
     catalogController = createCatalog({ list: dom.list, search: dom.search, count: dom.resultCount, sort: dom.sort }, selectRecord);
     catalogController.setRecords(records);
@@ -594,7 +675,7 @@ async function boot() {
     const initial = records.find(record => record.featuredRole === "milky-way-center") || records[0];
     selectRecord(initial);
     setMode("object");
-    readRoute();
+    if (!readRoute()) world.open();
     routing = true;
     requestAnimationFrame(() => dom.loading.classList.add("gone"));
   } catch (error) {

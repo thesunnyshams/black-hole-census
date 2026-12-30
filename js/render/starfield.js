@@ -53,32 +53,44 @@ export function createStarfield(THREE, scene) {
   layer(1400, 90, 0.85, white.concat(warm).concat(cool));
   layer(500, 60, 1.5, warm.concat(white));
 
-  function sprite(color, size, pos, opacity, sx, sy) {
-    const c = document.createElement("canvas"); c.width = c.height = 256;
-    const g = c.getContext("2d");
-    const grad = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-    grad.addColorStop(0, "rgba(" + color + "," + opacity + ")");
-    grad.addColorStop(0.4, "rgba(" + color + "," + (opacity * 0.5) + ")");
-    grad.addColorStop(1, "rgba(" + color + ",0)");
-    g.fillStyle = grad; g.fillRect(0, 0, 256, 256);
-    const tex = new THREE.CanvasTexture(c);
+  /* A soft white disc, tinted and dimmed by the material rather than in the
+     picture. These clouds are only about a tenth opaque, and a canvas keeps
+     eight bits of colour already multiplied by its alpha: painted at their real
+     strength, a cloud had some twenty steps to fade across, and its hue was
+     rounded to teal in one and magenta in the next. */
+  const cloudCv = document.createElement("canvas"); cloudCv.width = cloudCv.height = 256;
+  const cctx = cloudCv.getContext("2d");
+  const cloud = cctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+  /* Arriving at nothing gently. A straight ramp down to zero leaves a crease
+     there, and the eye reads the crease as the rim of a disc. */
+  for (let i = 0; i <= 16; i++) cloud.addColorStop(i / 16, `rgba(255,255,255,${(1 - i / 16) ** 1.5})`);
+  cctx.fillStyle = cloud; cctx.fillRect(0, 0, 256, 256);
+  const cloudTex = new THREE.CanvasTexture(cloudCv);
+
+  /* What the clouds are, for the computed view, which works each one out per
+     pixel from this list instead of looking at the sprites. */
+  const clouds = [];
+
+  function cloudAt(rgb, opacity, pos, sx, sy = sx) {
     const m = new THREE.SpriteMaterial({
-      map: tex, transparent: true, depthWrite: false, ...glowBlending(THREE)
+      map: cloudTex, color: new THREE.Color().setRGB(...rgb.map(channel => channel / 255)), opacity,
+      transparent: true, depthWrite: false, ...glowBlending(THREE)
     });
     const s = new THREE.Sprite(m);
-    s.scale.set(sx || size, sy || size, 1);
-    s.position.set(pos[0], pos[1], pos[2]);
+    s.scale.set(sx, sy, 1);
+    s.position.set(...pos);
     group.add(s);
-    return s;
+    clouds.push({ light: rgb.map(channel => channel / 255 * opacity), position: pos, width: sx, height: sy });
   }
-  sprite("70,96,150", 120, [-60, 30, -80], 0.10);
-  sprite("120,70,120", 100, [70, -34, -70], 0.08);
-  sprite("60,110,120", 90, [10, 60, -90], 0.07);
-  sprite("180,170,140", 0, [50, 40, -50], 0.16, 20, 8);      // distant galaxy
-  sprite("150,160,190", 0, [-46, -30, -46], 0.14, 14, 6);    // distant galaxy
+  cloudAt([70, 96, 150], 0.10, [-60, 30, -80], 120);
+  cloudAt([120, 70, 120], 0.08, [70, -34, -70], 100);
+  cloudAt([60, 110, 120], 0.07, [10, 60, -90], 90);
+  cloudAt([180, 170, 140], 0.16, [50, 40, -50], 20, 8);      // distant galaxy
+  cloudAt([150, 160, 190], 0.14, [-46, -30, -46], 14, 6);    // distant galaxy
 
   return {
     group,
+    clouds,
     update(dt) { group.rotation.y += dt * 0.006; }
   };
 }

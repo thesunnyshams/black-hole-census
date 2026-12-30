@@ -162,7 +162,7 @@ def parse_blackcat() -> list[dict]:
         uncertainty = (
             "This thin catalog record uses BlackCAT's adopted dynamical mass and distance. Open the source before using it for detailed scientific work."
             if mass["qualifier"] != "lower-limit"
-            else "Only a dynamical mass-function lower bound is available here. The true mass—and therefore the true comparison radius—must be larger."
+            else "Only a dynamical mass-function lower bound is available here. The true mass, and so the true comparison radius, must be larger."
         )
         source = {"id": f"blackcat-{object_id}", "label": f"BlackCAT object #{object_id}", "url": url}
         if mass_ref:

@@ -195,7 +195,7 @@ Two placements are editorial rather than mathematical: `method-eht` takes the br
 **Character:** A warm old-style serif names things, a humanist sans explains them, and a mono holds anything that was measured. The pairing reads as a museum label beside a working instrument: the serif supplies authority and age, the sans supplies clarity without personality, and the mono supplies the implication that a number is a reading rather than a claim.
 
 ### Hierarchy
-- **Display** (400, `clamp(2.2rem, 4.2vw, 4.35rem)`, 0.98): the introduction and section openers. Tight tracking at -0.035em, because the face opens up badly at size.
+- **Display** (400, `clamp(2.2rem, 4.2vw, 4.35rem)`, 0.98): section openers. The introduction uses a smaller cut, `clamp(2.2rem, 3.5vw, 3.7rem)`, so the black hole stays the biggest thing on the front page. Tight tracking at -0.035em, because the face opens up badly at size.
 - **Headline** (400, `clamp(1.55rem, 2.15vw, 2.2rem)`, 1.06): panel headings. Capped at roughly 20ch and balanced, so it never outranks the data it introduces.
 - **Title** (400, 1rem, 1.2): object names in lists, tables, and the chart readout. Always serif, always the object's own name.
 - **Body** (400, 0.78rem, 1.58): explanatory prose, held to 62ch.

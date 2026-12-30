@@ -5,9 +5,9 @@
    from the Schwarzschild solution by way of the table in lut.js.
 
    How it fits the existing scene: the camera, OrbitControls and the starfield
-   all stay exactly as they are. The starfield is baked once into a cubemap,
-   the interpretive exhibit and the star geometry are hidden, and a single
-   full-screen quad is drawn in their place. Every pixel of that quad asks the
+   all stay exactly as they are. The starfield is read once, stars into a table
+   and clouds into a short list, the interpretive exhibit and the star geometry
+   are hidden, and a single full-screen quad is drawn in their place. Every pixel of that quad asks the
    same question, which is the only question there is: leaving the camera at
    this angle, how far around the black hole does the sky it lands on sit?
 
@@ -37,10 +37,15 @@
    - No accretion disc yet, no motion blur, no view from inside the horizon. */
 
 import { BLACKBODY_GLSL, displayKelvin } from "../blackbody.js";
+import { DISC_TILT } from "../blackhole.js";
 import { DISC_GLSL } from "./disc.js";
 import { B_CRIT, R_ISCO, R_S } from "./geodesic.js";
 import { TABLE_DEFAULTS, buildLensingTable, toDataTexture } from "./lut.js";
 import { DISC_OUTER, buildOrbitTable, toOrbitTextures } from "./orbit.js";
+
+/* How long one pattern in the gas lasts, in the disc's own time: two turns of
+   its inner edge. */
+const DISC_SPELL = 185;
 
 const VERTEX = `
   varying vec2 vClip;
@@ -61,7 +66,10 @@ const FRAGMENT = `
 
   uniform sampler2D uStars;
   uniform float uStarFaceSize;
-  uniform samplerCube uNebulae;
+  uniform vec3 uCloudLight[CLOUDS];   // colour, already dimmed to its opacity
+  uniform vec3 uCloudToward[CLOUDS];  // unit vector to its centre
+  uniform vec3 uCloudAcross[CLOUDS];  // its own two axes, each divided by how
+  uniform vec3 uCloudUp[CLOUDS];      // far out along it the cloud ends
   uniform sampler2D uTable;
   uniform vec2 uTableSize;      // columns, rows
   uniform vec3 uOutward;        // unit vector from the black hole to the camera
@@ -70,7 +78,7 @@ const FRAGMENT = `
   uniform mat4 uCameraToWorld;
   uniform vec2 uRadiusRange;    // rMin, rMax
   uniform float uMinGap;
-  uniform float uSkyRotation;   // how far the starfield has drifted since it was baked
+  uniform float uSkyRotation;   // how far the starfield has drifted since it was read
   uniform float uFade;
 
   uniform sampler2D uOrbit;     // 1/r along a ray, by impact parameter and azimuth
@@ -85,11 +93,13 @@ const FRAGMENT = `
   uniform vec3 uDiscAxisB;      // so the gas has an azimuth to be carried round
   uniform vec4 uDisc;           // inner radius, outer radius, rotation sense, how present
   uniform vec2 uDiscLook;       // temperature at the peak of the profile, and gain
-  uniform float uDiscTime;
+  uniform float uDiscTime;      // in spells
   uniform float uDiscImages;    // how many crossings of the disc's plane to test
 
   const float PI = 3.141592653589793;
   const float B_CRIT = ${B_CRIT};
+  const float EDGE = 2e-5;      // radians
+  const float DISC_SPELL = ${DISC_SPELL.toFixed(1)};
   const float R_S = ${R_S.toFixed(1)};
 
   ${BLACKBODY_GLSL}
@@ -193,6 +203,10 @@ const FRAGMENT = `
                 + 0.6521451549 * (radialRate(energy, mid * 0.6600189564) + radialRate(energy, mid * 1.3399810436)));
   }
 
+  float streaks(float swirl, float across) {
+    return 0.6 * sin(swirl * 3.0 + across * 2.0) + 0.4 * sin(swirl * 7.0 - across * 3.0);
+  }
+
   /* What one point of the disc sends to this pixel.
 
      Two things happen to that light on the way, and between them they are most
@@ -225,10 +239,17 @@ const FRAGMENT = `
        structure in a differentially rotating disc is sheared into long
        filaments, so the phase drifts slowly with radius rather than ringing. */
     float theta = atan(dot(at, uDiscAxisB), dot(at, uDiscAxisA));
-    float swirl = theta - uDisc.z * uDiscTime * inversesqrt(r * r * r);
-    float across = log(r);
-    float grain = 1.0 + 0.16 * (0.6 * sin(swirl * 3.0 + across * 2.0)
-                              + 0.4 * sin(swirl * 7.0 - across * 3.0));
+
+    /* Left to run, the inner disc gets ever further ahead of the outer and winds
+       the pattern into the same concentric hoops within a minute. Real gas
+       mixes and forms new streaks before that. So there are two copies, each
+       wound for one short spell and then started afresh, half a spell apart,
+       and each is only fully in view midway, when it is least wound. */
+    float spell = fract(uDiscTime), other = fract(uDiscTime + 0.5);
+    float share = 1.0 - abs(2.0 * spell - 1.0);
+    float turning = uDisc.z * DISC_SPELL * inversesqrt(r * r * r);
+    float grain = 1.0 + 0.16 * (share * streaks(theta - turning * (spell - 0.5), log(r))
+                              + (1.0 - share) * streaks(theta - turning * (other - 0.5) + 2.0, log(r)));
 
     float observed = profile * shift;
     return blackbodyColour(uDiscLook.x * observed) * pow(observed, 4.0) * grain * uDiscLook.y;
@@ -264,6 +285,20 @@ const FRAGMENT = `
       }
     }
     return vec4(0.0);
+  }
+
+  /* The disc as one ray sees it, from that ray's angle to the black hole.
+
+     A ray within EDGE of the shadow is moved out to it, on its own side. That is
+     a twentieth of a pixel, and closer in than that the angle, the impact
+     parameter and the sweep have all run out of digits and stop agreeing with
+     each other, which used to leave single black pixels on the disc. */
+  vec4 discAt(float psi, float shadow, float radius, vec3 outward, vec3 tangent) {
+    bool falling = psi < shadow;
+    float held = falling ? min(psi, shadow - EDGE) : max(psi, shadow + EDGE);
+    float impact = radius * sin(held) / sqrt(1.0 - R_S / radius);
+    float chiCam = falling ? sweptToCamera(impact, 1.0 / radius) : sampleTable(radius, held, shadow) + PI - held;
+    return discAlong(impact, chiCam, falling ? 1.0 : -1.0, outward, tangent);
   }
 
   /* The same cube projection buildStarAtlas uses, and its inverse. swizzleToFace
@@ -344,6 +379,27 @@ const FRAGMENT = `
     return total * amplification;
   }
 
+  /* The clouds and the distant galaxies, worked out rather than looked up.
+
+     These are soft ellipses with a known centre and size, so what one sends
+     from a given direction is a few lines of arithmetic. They used to be baked
+     into a cube map, and that cost more than it saved: lensing squeezes the sky
+     by hundreds to one beside the shadow, which spread single texels across the
+     screen in combs, and a sprite turns to face each side of the cube in turn,
+     which broke every cloud where two sides met. A formula has no texels and no
+     sides. */
+  vec3 cloudLight(vec3 direction) {
+    vec3 total = vec3(0.0);
+    for (int i = 0; i < CLOUDS; i++) {
+      float facing = dot(direction, uCloudToward[i]);
+      if (facing <= 0.0) continue;
+      float spread = length(vec2(dot(direction, uCloudAcross[i]), dot(direction, uCloudUp[i]))) / facing;
+      /* The same fall-off as the picture in starfield.js. */
+      total += uCloudLight[i] * pow(max(0.0, 1.0 - spread), 1.5);
+    }
+    return total;
+  }
+
   void main() {
     /* Rebuild this pixel's view ray in world space. */
     vec4 eye = uInverseProjection * vec4(vClip, -1.0, 1.0);
@@ -382,8 +438,8 @@ const FRAGMENT = `
     vec3 lensed = lean < 1e-6 ? ray : cos(sweep) * outward + sin(sweep) * tangent;
     lensed = normalize(lensed);
 
-    /* Undo the starfield's slow drift since the cubemap was baked, so the sky
-       keeps turning without ever being baked again. */
+    /* Undo the starfield's slow drift since it was read, so the sky keeps
+       turning without ever being read again. */
     float sine = sin(-uSkyRotation), cosine = cos(-uSkyRotation);
     lensed = vec3(lensed.x * cosine + lensed.z * sine, lensed.y, -lensed.x * sine + lensed.z * cosine);
 
@@ -407,7 +463,9 @@ const FRAGMENT = `
     float viewSolidAngle = length(cross(dFdx(ray), dFdy(ray)));
     float amplification = bentSolidAngle < 1e-20 ? 0.0 : min(viewSolidAngle / bentSolidAngle, 1e4);
 
-    vec3 nebulae = textureCube(uNebulae, lensed).rgb;
+    float pixel = length(vec2(dFdx(psi), dFdy(psi)));
+
+    vec3 nebulae = cloudLight(lensed);
     vec3 stars = starLight(lensed, dxLensed, dyLensed, amplification);
 
     /* Everything inside the shadow was carried this far only to keep the
@@ -427,11 +485,21 @@ const FRAGMENT = `
        is measured from the far end of its own path, the one that reaches the
        sky, and along most of them the azimuth counts back down towards it. A
        ray falling in is the exception: it is running away from that end. */
-    float impact = radius * sin(psi) / sqrt(1.0 - R_S / radius);
-    bool falling = psi < shadow;
-    float chiCam = falling ? sweptToCamera(impact, 1.0 / radius) : sweep;
-    vec4 disc = discAlong(impact, chiCam, falling ? 1.0 : -1.0, outward, tangent);
-    vec3 total = mix(skyLight, disc.rgb, disc.a);
+    vec4 disc = vec4(0.0);
+    if (abs(psi - shadow) < 24.0 * pixel) {
+      /* Beside the shadow the disc's second and third images are thinner than a
+         pixel, and one ray per pixel hits some of them and misses the rest,
+         which drew the inner rings as a row of dashes. Four rays across the
+         ring, on the few pixels that need it, make them lines. */
+      for (int k = 0; k < 4; k++) {
+        vec4 part = discAt(psi + (float(k) - 1.5) * 0.25 * pixel, shadow, radius, outward, tangent);
+        disc += vec4(part.rgb * part.a, part.a) * 0.25;
+      }
+    } else {
+      disc = discAt(psi, shadow, radius, outward, tangent);
+      disc.rgb *= disc.a;
+    }
+    vec3 total = skyLight * (1.0 - disc.a) + disc.rgb;
 
     /* Something has to give here, because the range on screen is real.
 
@@ -446,18 +514,19 @@ const FRAGMENT = `
     float peak = max(total.r, max(total.g, total.b));
     vec3 shown = total / (1.0 + peak);
 
-    /* The cubemaps hold linear light, and this shader writes straight to the
+    /* All of this is linear light, and this shader writes straight to the
        framebuffer without the colour-space pass three.js gives its own
        materials, so the conversion happens here. Without it the sky comes out
        roughly a stop and a half too dark and the lensing is invisible. */
-    gl_FragColor = vec4(pow(shown, vec3(1.0 / 2.2)), uFade);
+    vec3 encoded = pow(shown, vec3(1.0 / 2.2));
+
+    /* Under half a step of noise, so a sky this dark fades instead of banding.
+       Too little to lift a black pixel: the shadow stays exactly black. */
+    float grainOf = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5;
+    gl_FragColor = vec4(encoded + grainOf * 0.98 / 255.0, uFade);
   }
 `;
 
-/* The sky the shader reads. The starfield is real geometry in the scene, so
-   it is rendered once into a cubemap and sampled by direction from then on.
-   Baking at the origin rather than at the camera is the same assumption the
-   physics makes: the sky is infinitely far away. */
 /* Which of the six faces of a cube a direction points at, and where on it.
 
    This is an ordinary cube map projection, written out here rather than left
@@ -541,65 +610,44 @@ function buildStarAtlas(THREE, starfield, faceSize) {
   return { texture, faceSize, placed, collided };
 }
 
-/* Bake one layer of the sky. `keep` decides which children of the starfield
-   are in it, so the point sources and the extended ones end up in separate
-   cubemaps at separate resolutions.
+/* The other view sends its clouds through three.js's film curve, which holds
+   faint light down to about two fifths. This one does not, so the same is
+   done here, or the sky turns to fog on switching over. */
+const CLOUD_LEVEL = .38;
 
-   They deserve different resolutions because they carry different detail. The
-   stars are the high-frequency layer and the one the eye checks for sharpness.
-   The nebulae are soft gradients that a small texture reproduces perfectly, so
-   spending memory on them buys nothing. Splitting 1024 and 256 costs less than
-   the single 1024 map it replaces and puts all of it where it shows. */
-function bakeLayer(THREE, renderer, scene, starfield, hideExhibit, resolution, keep) {
-  const target = new THREE.WebGLCubeRenderTarget(resolution, { generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
-  const cubeCamera = new THREE.CubeCamera(.1, 4000, target);
-  const wasChildVisible = starfield.children.map(child => child.visible);
-  starfield.children.forEach(child => { child.visible = keep(child); });
-
-  /* Bake at zero drift and record nothing else: the shader rotates the
-     direction it samples instead of the sky ever being baked twice.
-
-     Every piece of state this depends on is set here and restored afterwards,
-     including the starfield's own visibility. Inheriting that from whatever
-     the last frame happened to leave behind is how this silently baked an
-     empty sky: a black cubemap is not an error, it is just a night with no
-     stars in it, and nothing downstream can tell the difference. */
-  const rotation = starfield.rotation.y;
-  const wasVisible = starfield.visible;
-  hideExhibit(true);
-  starfield.visible = true;
-  starfield.rotation.y = 0;
-  cubeCamera.position.set(0, 0, 0);
-  cubeCamera.update(renderer, scene);
-  starfield.rotation.y = rotation;
-  starfield.visible = wasVisible;
-  starfield.children.forEach((child, index) => { child.visible = wasChildVisible[index]; });
-  hideExhibit(false);
-
-  /* Whether anything actually landed. A black cubemap is not an error, it is
-     just a night with no stars in it, and nothing downstream can tell the
-     difference, so the one chance to notice is here. */
-  const face = new Uint8Array(4 * 64 * 64);
-  renderer.readRenderTargetPixels(target, 0, 0, 64, 64, face, 0);
-  target.userData = { lit: face.some(channel => channel > 2) };
-
-  return target;
+/* The clouds, as the shader wants them: where each one is, and its two axes on
+   the sky scaled so that a length of one is its edge. Measured from the origin
+   rather than from the camera, which is the same assumption the physics makes:
+   the sky is infinitely far away. */
+function cloudUniforms(THREE, clouds) {
+  const up = new THREE.Vector3(0, 1, 0);
+  const rows = clouds.map(cloud => {
+    const centre = new THREE.Vector3(...cloud.position), distance = centre.length();
+    const toward = centre.normalize();
+    const across = new THREE.Vector3().crossVectors(up, toward).normalize();
+    const above = new THREE.Vector3().crossVectors(toward, across);
+    return {
+      light: new THREE.Vector3(...cloud.light).multiplyScalar(CLOUD_LEVEL), toward,
+      across: across.multiplyScalar(2 * distance / cloud.width), up: above.multiplyScalar(2 * distance / cloud.height)
+    };
+  });
+  const column = key => ({ value: rows.map(row => row[key]) });
+  return { uCloudLight: column("light"), uCloudToward: column("toward"), uCloudAcross: column("across"), uCloudUp: column("up") };
 }
 
-/* `starfield` is the group already in the scene, which gets baked and then
-   covered. `hideExhibit` hides the interpretive model for the length of the
-   bake and nothing more.
+/* `starfield` is the sky already in the scene, which gets read once and then
+   covered.
 
-   This module never sets anybody else's `visible` flag past that. Mode
+   This module never sets anybody else's `visible` flag. Mode
    switching in main.js already owns those, and a renderer that quietly
    reached in every frame would fight it. What it exposes instead is
    `covering`, which is true once the quad is opaque enough to hide what is
    behind it, and the caller folds that into the decision it was making
    anyway. */
-export function createLensingRenderer(THREE, { renderer, scene, camera, starfield, hideExhibit, zoomRange = [5.4, 13] }) {
-  let table = null, tableTexture = null, sky = null, stars = null, quad = null, material = null;
+export function createLensingRenderer(THREE, { scene, camera, starfield, zoomRange = [5.4, 13] }) {
+  let table = null, tableTexture = null, stars = null, quad = null, material = null;
   let orbit = null, orbitTextures = null;
-  let enabled = false, fade = 0, bakeAttempts = 0, discClock = 0;
+  let enabled = false, fade = 0, discClock = .25;
   /* What the disc should look like for whatever record is on screen, kept here
      so that toggling into the computed view mid-record picks it up. `present`
      is a catalog fact, not a rendering choice: a record whose environment does
@@ -615,7 +663,7 @@ export function createLensingRenderer(THREE, { renderer, scene, camera, starfiel
      whole point: orbiting the scene really does carry you over the disc and
      back under it. */
   const stillness = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const discTilt = new THREE.Euler(1.12, 0, -.17);
+  const discTilt = new THREE.Euler(DISC_TILT.x, 0, DISC_TILT.z);
   const discNormal = new THREE.Vector3(0, 0, 1).applyEuler(discTilt);
   const discAxisA = new THREE.Vector3(1, 0, 0).applyEuler(discTilt);
   const discAxisB = new THREE.Vector3(0, 1, 0).applyEuler(discTilt);
@@ -635,39 +683,6 @@ export function createLensingRenderer(THREE, { renderer, scene, camera, starfiel
     return TABLE_DEFAULTS.rMin * Math.pow(TABLE_DEFAULTS.rMax / TABLE_DEFAULTS.rMin, fraction);
   }
 
-  /* Points are the stars, sprites are the nebulae and the distant galaxies.
-     That split is how starfield.js already builds the sky, so nothing there
-     has to change to be lensed correctly. */
-  function bakeSkies(coarse) {
-    /* Only the extended sources are baked. The stars go into a table instead,
-       where their sharpness does not depend on a resolution at all.
-
-       That difference is visible, and it is the honest limit of this renderer.
-       Right outside the shadow the lensing squeezes one direction of the sky by
-       hundreds to one while leaving the other alone, so a few texels of this
-       cube map get smeared across most of the screen and break into combs. The
-       stars in the same place stay sharp, because P2 moved them out of a
-       picture and into a table. Measured at the closest zoom, where the effect
-       is worst: 256 combs badly, 1024 still combs and costs 25 MB, 512 is the
-       point where it stops being the first thing the eye goes to. Removing it
-       rather than reducing it needs Bruneton's LOD pyramid, which is a piece of
-       work in its own right and is written up in HANDOFF.md.
-
-       The quad is hidden for the duration. A retry bake happens after the quad
-       exists, and the quad covers everything, so leaving it up would bake the
-       sky into a picture of itself. */
-    const wasCovering = quad?.visible;
-    if (quad) quad.visible = false;
-    const nebulae = bakeLayer(THREE, renderer, scene, starfield, hideExhibit, coarse ? 256 : 512, child => !child.isPoints);
-    if (quad) quad.visible = wasCovering;
-    return {
-      nebulae,
-      lit: nebulae.userData.lit,
-      coarse,
-      dispose() { nebulae.dispose(); }
-    };
-  }
-
   function build() {
     /* Built on first use rather than at page load. Accurate mode is something
        a visitor asks for, so a visitor who never asks pays nothing, and the
@@ -678,9 +693,7 @@ export function createLensingRenderer(THREE, { renderer, scene, camera, starfiel
     orbitTextures = toOrbitTextures(THREE, orbit);
 
     const coarse = window.matchMedia("(pointer: coarse)").matches;
-    sky = bakeSkies(coarse);
-    stars = buildStarAtlas(THREE, starfield, coarse ? 128 : 256);
-    bakeAttempts = 1;
+    stars = buildStarAtlas(THREE, starfield.group, coarse ? 128 : 256);
 
     /* The row coordinate below b_crit is a logit rather than a plain
        logarithm, so the shader needs the two ends of it. Read off the table
@@ -696,10 +709,11 @@ export function createLensingRenderer(THREE, { renderer, scene, camera, starfiel
       depthWrite: false,
       /* Screen derivatives are how a star learns how big a pixel is. */
       extensions: { derivatives: true },
+      defines: { CLOUDS: starfield.clouds.length },
       uniforms: {
         uStars: { value: stars.texture },
         uStarFaceSize: { value: stars.faceSize },
-        uNebulae: { value: sky.nebulae.texture },
+        ...cloudUniforms(THREE, starfield.clouds),
         uTable: { value: tableTexture },
         uTableSize: { value: new THREE.Vector2(table.columns, table.rows) },
         uOutward: { value: new THREE.Vector3(0, 0, 1) },
@@ -757,6 +771,9 @@ export function createLensingRenderer(THREE, { renderer, scene, camera, starfiel
       return table ? table.buildMs + orbit.buildMs : null;
     },
 
+    /* Start on this view rather than fade to it from the other one. */
+    arrive() { fade = 1; },
+
     /* Which disc, if any, this record has. Called on every record change, so
        it has to survive being called before the renderer has ever been
        built. */
@@ -767,26 +784,10 @@ export function createLensingRenderer(THREE, { renderer, scene, camera, starfiel
     },
 
     update(dt) {
-      /* Everything is built here, on a frame tick, rather than in whatever
-         event handler flipped the switch. Baking the sky means rendering the
-         scene into a cubemap, and doing that from a click handler samples the
-         scene at a moment no frame has been drawn at: textures the starfield
-         needs may not be uploaded yet, its points get discarded by their own
-         alpha test, and the bake silently returns an empty sky. Inside the
-         loop, a frame has always just been drawn. */
+      /* Built on a frame tick rather than in whatever event handler flipped
+         the switch, so the press itself stays instant. */
       if (enabled && !quad) build();
       if (!quad) return;
-
-      /* And if it still came out dark, try again on a later frame rather than
-         leaving the visitor with a black screen and no explanation. */
-      if (!sky.lit && bakeAttempts < 4) {
-        bakeAttempts++;
-        const coarse = sky.coarse;
-        sky.dispose();
-        sky = bakeSkies(coarse);
-        material.uniforms.uNebulae.value = sky.nebulae.texture;
-        if (!sky.lit && bakeAttempts >= 4) console.warn("Lensing: the background sky baked dark four times, so the computed view has nothing to bend.");
-      }
 
       /* Cross-fade rather than cut, so switching modes reads as the same
          object seen a second way instead of as two different pictures. */
@@ -799,7 +800,7 @@ export function createLensingRenderer(THREE, { renderer, scene, camera, starfiel
          scaled once, here, to put the innermost orbit at a few seconds a turn.
          Freezing it for a visitor who asked for less motion leaves the disc
          exactly where it is rather than removing it. */
-      if (!stillness.matches) discClock += dt * 23;
+      if (!stillness.matches) discClock = (discClock + dt * 23 / DISC_SPELL) % 1;
       material.uniforms.uDiscTime.value = discClock;
 
       /* Records change under the visitor, so the disc arrives and leaves on a
@@ -808,7 +809,7 @@ export function createLensingRenderer(THREE, { renderer, scene, camera, starfiel
       material.uniforms.uDisc.value.w = disc.amount;
 
       material.uniforms.uFade.value = fade;
-      material.uniforms.uSkyRotation.value = starfield.rotation.y;
+      material.uniforms.uSkyRotation.value = starfield.group.rotation.y;
       material.uniforms.uOutward.value.copy(camera.position).normalize();
       material.uniforms.uRadius.value = physicalRadius(camera.position.length());
       material.uniforms.uInverseProjection.value.copy(camera.projectionMatrixInverse);
@@ -823,7 +824,7 @@ export function createLensingRenderer(THREE, { renderer, scene, camera, starfiel
       tableTexture.dispose();
       orbitTextures.radii.dispose();
       orbitTextures.spans.dispose();
-      sky.dispose();
+      stars.texture.dispose();
       quad = null;
     }
   };

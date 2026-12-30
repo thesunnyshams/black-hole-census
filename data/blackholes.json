@@ -332,7 +332,7 @@
       "environment": { "mode": "galactic-center", "companion": false, "disk": true },
       "uncertaintySummary": "Its existence and mass are exceptionally secure. The largest remaining visual-model uncertainty is not whether it is a black hole, but how its plasma and spin geometry produce the observed emission.",
       "evidenceSummary": "Decades of infrared observations track stars whipping around an invisible central mass. The Event Horizon Telescope independently resolved a bright ring around a central dark region on horizon scales.",
-      "whyItMatters": "This is our black hole—the gravitational anchor at the center of the Milky Way and the only supermassive black hole whose surrounding stars we can follow through complete orbits.",
+      "whyItMatters": "This is our black hole: the gravitational anchor at the center of the Milky Way and the only supermassive black hole whose surrounding stars we can follow through complete orbits.",
       "sources": [
         { "id": "sgra-gravity", "label": "GRAVITY Collaboration stellar-orbit mass and distance", "year": 2022, "url": "https://www.aanda.org/articles/aa/full_html/2022/01/aa42465-21/aa42465-21.html" },
         { "id": "sgra-eht", "label": "Event Horizon Telescope Sagittarius A* results", "year": 2022, "url": "https://eventhorizontelescope.org/publications/first-sagittarius-event-horizon-telescope-results-i-shadow-supermassive-black-hole" }
