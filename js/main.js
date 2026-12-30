@@ -675,7 +675,9 @@ function startWorld() {
   let last = performance.now();
   function frame(now) {
     const elapsed = now - last;
-    const dt = Math.min(.05, elapsed / 1000); last = now;
+    /* Never below zero. A frame is stamped with when it was due, and on a slow
+       start that can be seconds before the clock above was first read. */
+    const dt = Math.max(0, Math.min(.05, elapsed / 1000)); last = now;
     easeOff(elapsed);
     drift.update(dt);
     if (climbing && fall.out) { climbing = false; settleOutside(); camera.position.copy(openingAt); }

@@ -36,6 +36,9 @@ const widen = through([[0, 0], [.185, .08], [.395, .7], [.55, 1], [1, 1]]);
    are words under it, and the same again for the last circle. */
 const rise = through([[0, 1], [.2, 1.1], [.38, 0], [.68, 0], [.8, 1], [1, 1]]);
 
+/* Where the words are, on that same scale. */
+const STOPS = [.185, .395, .605, .815];
+
 const ease = value => value * value * (3 - 2 * value);
 const between = (value, from, to) => Math.max(0, Math.min(1, (value - from) / (to - from)));
 
@@ -64,11 +67,20 @@ export function createFall(THREE, dom, { lensing, camera, openingAt, solarMasses
 
   const position = new THREE.Vector3(), across = new THREE.Vector3(), above = new THREE.Vector3(), forward = new THREE.Vector3();
   const world = new THREE.Vector3(0, 1, 0), matrix = new THREE.Matrix4(), origin = new THREE.Vector3();
-  let down = 0, speed = 0, leaving = false, last = {};
+  let down = 0, speed = 0, leaving = false, veil = 0, last = {};
 
+  /* Measured from the words rather than from the length of the page. On a short
+     screen the first and last sections grow to fit, and the page would other-
+     wise be somewhere else on the way down when each line comes past. */
   const scrolled = () => {
-    const room = dom.scroll.scrollHeight - dom.scroll.clientHeight;
-    return room > 0 ? Math.max(0, Math.min(1, dom.scroll.scrollTop / room)) : 0;
+    const tall = dom.scroll.clientHeight, room = dom.scroll.scrollHeight - tall, top = dom.scroll.scrollTop;
+    if (room <= 0) return 0;
+    let from = 0, fromAt = 0;
+    for (let i = 0; i <= steps.length; i++) {
+      const to = i < steps.length ? steps[i].offsetTop + (steps[i].offsetHeight - tall) / 2 : room, toAt = STOPS[i] ?? 1;
+      if (top <= to || i === steps.length) return fromAt + (toAt - fromAt) * between(top, from, to);
+      from = to; fromAt = toAt;
+    }
   };
 
   function write(key, element, text) {
@@ -111,9 +123,12 @@ export function createFall(THREE, dom, { lensing, camera, openingAt, solarMasses
       const wanted = leaving ? 0 : scrolled();
       fadeWords();
       if (reduceMotion.matches) {
-        /* The words and the end of the story, without the journey. */
-        down = 0;
-        dom.dark.style.opacity = String(ease(between(wanted, .7, .95)));
+        /* The same places without the travelling: the picture goes dark, and
+           comes back as a still one from the next stop. */
+        const stop = [0, ...STOPS, 1].reduce((near, one) => Math.abs(one - wanted) < Math.abs(near - wanted) ? one : near);
+        if (stop !== down && veil >= 1) down = stop;
+        veil = Math.max(0, Math.min(1, veil + (stop === down ? -dt / .5 : dt / .25)));
+        dom.dark.style.opacity = String(down === 1 ? 1 : veil);
       } else {
         /* A weight on a spring that never swings past, so a click of the wheel
            arrives as a push rather than a jump. */
@@ -146,7 +161,7 @@ export function createFall(THREE, dom, { lensing, camera, openingAt, solarMasses
       lensing.from(R_S + drawn);
       write("distance", dom.distance, distanceText((R_S + gap) * kilometres));
       write("time", dom.time, timeText(secondsOutside(gap)));
-      const shown = reduceMotion.matches ? 0 : ease(between(down, .03, .1));
+      const shown = ease(between(down, .03, .1));
       if (last.shown !== shown) { last.shown = shown; dom.readout.style.opacity = String(shown); }
     },
     /* The rest of the pose, which the camera's own set-up has to fold in. */

@@ -811,7 +811,10 @@ a { color: var(--gold-300); }
   .intro h2, .fall-line { font-size: clamp(1.95rem, 8.4vw, 2.7rem); }
   .intro h2 { max-width: none; }
   .intro-first > p { margin-top: .75rem; }
-  .intro-actions { display: grid; gap: .55rem; margin-top: 1.15rem; }
+  /* The two quieter ways on share a row, which leaves the black hole the room. */
+  .intro-actions { display: grid; grid-template-columns: 1.7fr 1fr; gap: .55rem; margin-top: 1.15rem; }
+  .intro-actions button { padding-inline: .6rem; }
+  .intro-actions button:first-child { grid-column: 1 / -1; }
   .intro-first > .intro-note { margin-top: .5rem; }
   .intro-first > .intro-cue { right: 1.25rem; bottom: max(1.1rem, env(safe-area-inset-bottom)); align-items: center; height: 2.75rem; font-size: var(--text-sm); }
   .intro-cue::after { height: 2rem; }
@@ -849,7 +852,13 @@ a { color: var(--gold-300); }
   .intro-first > p { margin-top: .5rem; font-size: var(--text-md); }
   .intro-actions { margin-top: .8rem; }
   .intro-first > .intro-note { margin-top: .5rem; }
+  .intro-first > .intro-note { max-width: calc(100% - 8.5rem); }
+  .intro-first > .intro-cue { bottom: max(1.1rem, env(safe-area-inset-bottom)); align-items: center; }
   .intro-cue::after { height: 1.8rem; }
+  .fall-step.low > div { padding-top: 44vh; }
+  .fall-step .fall-line + p { margin-top: .5rem; }
+  .fall-end { padding-block: 5.5rem 4rem; }
+  .fall-readout { padding-bottom: max(.6rem, env(safe-area-inset-bottom)); }
   .census-overlay {
     top: calc(7.4rem + env(safe-area-inset-top)); bottom: max(.75rem, env(safe-area-inset-bottom));
     max-height: none; overflow-y: auto; padding-right: .35rem;
