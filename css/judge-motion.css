@@ -21,7 +21,7 @@
 .judge-halo { fill: none; stroke: var(--bone-100); stroke-width: 1; }
 
 .judge-count { display: inline-block; text-align: center; font-variant-numeric: tabular-nums; }
-.judge-tally { margin: .3rem 0 1rem; }
+.judge-tally { margin: .9rem 0 1rem; }
 .judge-tally.judge-fresh i { animation: judge-fill .6s var(--ease-out) calc(.3s + var(--n) * .13s) backwards; }
 @keyframes judge-fill {
   from { opacity: 0; transform: scale(.4); }

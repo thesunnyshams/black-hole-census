@@ -206,6 +206,7 @@ export function createJudge(dom, { loadCases, findExhibit, countBlackHoles, onOp
   let seed = null, hand = [], index = 0, answers = [], view = null, revealed = false;
   let active = false, frameId = 0, started = 0, step = 0, scored = false;
   let answeredAt = 0, scoredAt = 0, cards = [], watcher = null;
+  let pause = 0;
   let mouse = null, leaned = [0, 0], lastFrame = 0;
   const seen = new Set();
 
@@ -391,7 +392,7 @@ export function createJudge(dom, { loadCases, findExhibit, countBlackHoles, onOp
     if (view) view.answer = item.verdict;
     if (item.verdict === "solid") showCompanion(item);
     dom.board.querySelector("[data-next]").focus({ preventScroll: true });
-    if (isStacked()) dom.board.querySelector(".judge-next").scrollIntoView({ block: "end" });
+    if (isStacked()) bringUpNext(settled || reduceMotion.matches);
     animate();
   }
 
@@ -494,7 +495,18 @@ export function createJudge(dom, { loadCases, findExhibit, countBlackHoles, onOp
   }
 
   function isStacked() { return window.matchMedia("(max-width: 47.99rem)").matches; }
-  function toTop() { dom.panel.scrollTop = 0; dom.board.scrollTop = 0; }
+  function toTop() { clearTimeout(pause); dom.panel.scrollTop = 0; dom.board.scrollTop = 0; }
+
+  /* On a phone the picture and the way on do not fit on one screen. The picture
+     is where the answer happens, so it gets to finish before the page moves on
+     to the button. Anyone who touches the page has taken over, and it stays
+     where they put it. */
+  function bringUpNext(atOnce) {
+    const go = behavior => dom.board.querySelector(".judge-next")?.scrollIntoView({ block: "end", behavior });
+    clearTimeout(pause);
+    if (atOnce) go("auto"); else pause = setTimeout(() => go("smooth"), 1900);
+  }
+  for (const type of ["pointerdown", "wheel", "keydown"]) dom.board.addEventListener(type, () => clearTimeout(pause), { passive: true, capture: true });
 
   /* --- motion --- */
 
@@ -669,7 +681,7 @@ export function createJudge(dom, { loadCases, findExhibit, countBlackHoles, onOp
       start(wantedSeed);
       if (taught()) showCase(); else showLesson(0, { focus: false });
     },
-    deactivate() { active = false; cancelAnimationFrame(frameId); },
+    deactivate() { clearTimeout(pause); active = false; cancelAnimationFrame(frameId); },
     get seed() { return seed; },
     /* What waits in the game for someone who left it to read. */
     get waiting() { return scored ? "your score" : `case ${index + 1}`; }
