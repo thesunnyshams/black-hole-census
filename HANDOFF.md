@@ -1,6 +1,16 @@
-# Ready to publish: motion (30 December 2026)
+# Handoff: Black Hole Census
 
-Finished and tested, not published. The live site is still commit 9a538bd. Everything is on branch `gaia-dr4` in `.claude/worktrees/gaia-dr4`, stamped `2026-12-30-2`. **Publish only when the user says so**: push `gaia-dr4` to `main`.
+Written 6 August 2026, revised 9 August 2026. This file is the single handoff for this repo. A cold session should be able to resume from it alone.
+
+Two parts: **where the project stands right now**, and **the design and build log for the computed gravitational-lensing renderer**: a small, cheap descendant of the Double Negative Gravitational Renderer built for a phone rather than a render farm. P0 through P5 are done and unreviewed on `main`; the renderer draws a lensed accretion disc and every claim it makes is checked in `npm run verify`.
+
+**Read the "Uncommitted right now" section first.** There is a working tree full of unreviewed design work and a strong chance a second session was writing to the same file.
+
+---
+
+## Released 30 December 2026: motion
+
+Built on branch `gaia-dr4`, on top of `9a538bd`, pushed to `main`. Release stamp is `2026-12-30-2`.
 
 What was asked for: more motion, on scrolling and on moving, not only on clicking. Slow and heavy.
 
@@ -15,18 +25,6 @@ Checked: `npm run verify` (118 new checks on the fall and its captions), Chrome 
 Tried and dropped: getting the exhibits' shaders ready in the background while the front page is up. It made the front page stutter for seconds and the exhibits opened no faster.
 
 `.motion-tools/` (local, not committed) has the test scripts. `webkit/shot.swift` there drives Safari's engine in a hidden window, no simulator needed.
-
----
-
-# Handoff: Black Hole Census
-
-Written 6 August 2026, revised 9 August 2026. This file is the single handoff for this repo. A cold session should be able to resume from it alone.
-
-Two parts: **where the project stands right now**, and **the design and build log for the computed gravitational-lensing renderer**: a small, cheap descendant of the Double Negative Gravitational Renderer built for a phone rather than a render farm. P0 through P5 are done and unreviewed on `main`; the renderer draws a lensed accretion disc and every claim it makes is checked in `npm run verify`.
-
-**Read the "Uncommitted right now" section first.** There is a working tree full of unreviewed design work and a strong chance a second session was writing to the same file.
-
----
 
 ## Released 30 December 2026
 
