@@ -150,7 +150,7 @@ export function createDisc(THREE, stage) {
       uniforms.uEdges.value.y = edge;
       uniforms.uLanding.value.set(angle, strength);
     },
-    update(dt) { uniforms.uSpell.value = (uniforms.uSpell.value + dt / SPELL) % 1; },
+    update(dt, still) { if (!still) uniforms.uSpell.value = (uniforms.uSpell.value + dt / SPELL) % 1; },
     dispose() { geometry.dispose(); material.dispose(); streaks.dispose(); }
   };
 }

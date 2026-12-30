@@ -267,7 +267,7 @@ export function createMerger(THREE, stage) {
     const grown = sizes[0] + (sizes[2] - sizes[0]) * settled;
     put(bodies.uFirst, -gap * shares[1], angle, grown);
     /* A second black hole is taken into the first; anything else goes in. */
-    const swallowed = kind ? smooth(sizes[0] * .74, lastGap * 1.02, gap) : 1;
+    const swallowed = kind ? smooth(sizes[0] * .86, lastGap * 1.02, gap) : 1;
     put(bodies.uSecond, gap * shares[0], angle, Math.max(.001, sizes[1] * (kind ? .4 + .6 * swallowed : 1 - joined * joined)));
     bodies.uShown.value.set(arriving * leaving, joined >= 1 ? 0 : arriving * swallowed, kind);
     bodies.uJoined.value = kind || joined >= 1 ? 0 : 1 - smooth(lastGap * 1.2, lastGap * 2, gap);
