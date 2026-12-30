@@ -1,0 +1,32 @@
+/* Motion for Judge. Slow and heavy: long ease-outs and nothing that bounces.
+   The drawings are moved by judge.js; these are the pieces of the page around
+   them, and each rests exactly where css/styles.css puts it. */
+
+/* Each dot sets out from the line it is judged against, the second a beat
+   after the first. The track is measured so a transform can cover the way. */
+.judge-track { container-type: inline-size; }
+.judge-fresh .judge-track i { animation: judge-glide .9s var(--ease-out) .2s backwards; }
+.judge-fresh .judge-check ~ .judge-check .judge-track i { animation-delay: .45s; }
+@keyframes judge-glide {
+  from { transform: translate(calc(var(--from) * 1cqw - 50%), -50%); }
+}
+
+.judge-verdict.judge-fresh > * { animation: judge-rise .9s var(--ease-out) backwards; }
+.judge-verdict.judge-fresh > :nth-child(2) { animation-delay: .1s; }
+.judge-verdict.judge-fresh > :nth-child(n + 3) { animation-delay: .2s; }
+@keyframes judge-rise {
+  from { opacity: 0; transform: translateY(.8rem); }
+}
+
+.judge-halo { fill: none; stroke: var(--bone-100); stroke-width: 1; }
+
+.judge-count { display: inline-block; text-align: center; font-variant-numeric: tabular-nums; }
+.judge-tally { margin: .3rem 0 1rem; }
+.judge-tally.judge-fresh i { animation: judge-fill .6s var(--ease-out) calc(.3s + var(--n) * .13s) backwards; }
+@keyframes judge-fill {
+  from { opacity: 0; transform: scale(.4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .judge-fresh, .judge-fresh * { animation: none !important; }
+}
