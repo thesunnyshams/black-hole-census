@@ -448,22 +448,46 @@ a { color: var(--gold-300); }
 .census-table-empty { padding: 1.4rem .6rem; color: var(--bone-400); font-family: var(--font-display); font-style: italic; font-size: var(--text-md); text-align: center; }
 
 /* The front page is the black hole, with one question under it. The words sit on
-   a fade rather than in a box, so nothing covers what people came to see. */
+   a fade rather than in a box, so nothing covers what people came to see.
+
+   It scrolls. The section holds still and the part inside it moves, so that the
+   fade and the numbers stay put while the words go past. */
 .intro {
-  position: absolute; z-index: 18; inset: auto 0 0; padding: 7rem 3rem 2.4rem;
-  background: linear-gradient(to top, oklch(7% .012 80 / .94) 30%, oklch(7% .012 80 / .72) 62%, transparent);
-  opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(.6rem);
-  transition: opacity 260ms var(--ease-out), transform 420ms var(--ease-out), visibility 420ms;
+  position: absolute; z-index: 18; inset: 0; --start: 1;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 420ms var(--ease-out), visibility 420ms;
 }
-.intro.on { opacity: 1; visibility: visible; transform: none; }
-.intro.on > * { pointer-events: auto; }
-.intro h2 { max-width: 22ch; margin: 0; font-family: var(--font-display); font-size: clamp(2.2rem, 3.5vw, 3.7rem); font-weight: 400; line-height: .98; letter-spacing: -.035em; text-wrap: balance; }
-.intro > p { margin: 1rem 0 0; color: var(--bone-200); font-size: var(--text-xl); line-height: 1.5; }
+.intro.on { opacity: 1; visibility: visible; pointer-events: auto; }
+.intro::before {
+  content: ""; position: absolute; inset: auto 0 0; height: min(29rem, 72%); opacity: var(--start);
+  background: linear-gradient(to top, oklch(7% .012 80 / .94) 30%, oklch(7% .012 80 / .72) 62%, transparent);
+}
+.intro-dark { position: absolute; inset: 0; background: #000; opacity: 0; }
+.intro-scroll { position: absolute; inset: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y; outline: none; }
+.intro-scroll::-webkit-scrollbar { display: none; }
+.intro-first { position: relative; opacity: calc(var(--start) * 1.6 - .25); box-sizing: border-box; min-height: 100%; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; padding: 7rem 3rem 2.4rem; }
+.intro h2, .fall-line { margin: 0; font-family: var(--font-display); font-size: clamp(2.2rem, 3.5vw, 3.7rem); font-weight: 400; line-height: .98; letter-spacing: -.035em; text-wrap: balance; }
+.intro h2 { max-width: 22ch; }
+.intro-first > p, .fall-line + p { text-wrap: balance; margin: 1rem 0 0; color: var(--bone-200); font-size: var(--text-xl); line-height: 1.5; }
 .intro-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.45rem; }
 .intro-actions button { min-height: 3rem; border: 1px solid var(--bone-100); padding: .7rem 1rem; background: var(--bone-100); color: var(--ink-950); cursor: pointer; }
 .intro-actions button + button { border-color: var(--line-strong); background: oklch(10% .012 82 / .6); color: var(--bone-100); }
-.intro > .intro-note { margin-top: 1.1rem; color: var(--bone-400); font-size: var(--text-sm); }
+.intro-first > .intro-note { margin-top: 1.1rem; color: var(--bone-400); font-size: var(--text-sm); }
 .intro-skip { border: 0; background: transparent; color: var(--gold-300); padding: .45rem .2rem; font-size: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: .2em; }
+.intro-first > .intro-cue { position: absolute; right: 3rem; bottom: 2.4rem; display: flex; align-items: flex-end; gap: .8rem; margin: 0; color: var(--bone-200); font-size: var(--text-lg); line-height: 1; }
+.intro-cue::after { content: ""; width: 1px; height: 4.5rem; background: linear-gradient(to bottom, transparent, var(--bone-100) 45%, transparent 90%) 0 0 / 100% 100% no-repeat; animation: falling 3.4s cubic-bezier(.55, 0, .7, 1) infinite; }
+@keyframes falling { from { background-position: 0 -4.5rem; } to { background-position: 0 4.5rem; } }
+
+.fall-step { box-sizing: border-box; min-height: 130%; display: grid; place-items: center; padding: 0 1.5rem; text-align: center; text-shadow: 0 0 1.6rem #000, 0 0 .5rem oklch(0% 0 0 / .8); }
+.fall-step .fall-line { max-width: 20ch; margin-inline: auto; }
+.fall-step .fall-line + p { color: var(--bone-100); }
+/* Below the middle, where the black half of the view is. */
+.fall-step.low > div { padding-top: 52vh; }
+.fall-end { box-sizing: border-box; min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8rem 1.5rem 6rem; text-align: center; }
+.fall-end .fall-line { max-width: 18ch; }
+.fall-end .intro-actions { justify-content: center; }
+.fall-readout { position: absolute; inset: auto 0 0; display: flex; justify-content: center; gap: .4rem 2.4rem; flex-wrap: wrap; margin: 0; padding: 3.5rem 1rem max(1.4rem, env(safe-area-inset-bottom)); opacity: 0; pointer-events: none; color: var(--bone-200); font-size: var(--text-sm); background: linear-gradient(to top, oklch(0% 0 0 / .72), oklch(0% 0 0 / .45) 45%, transparent); }
+.fall-readout b { color: var(--bone-100); font-weight: 500; font-variant-numeric: tabular-nums; }
 /* The exhibit's own labels wait until someone goes in. */
 .stage.opening :is(.hero-label, .render-note, .details-trigger) { visibility: hidden; }
 
@@ -783,11 +807,16 @@ a { color: var(--gold-300); }
      those are the parts you operate rather than read once. */
   .census-brief-toggle { min-height: 2.75rem; font-size: var(--text-sm); }
 
-  .intro { padding: 5rem 1.25rem max(1.1rem, env(safe-area-inset-bottom)); }
-  .intro h2 { max-width: none; font-size: clamp(1.95rem, 8.4vw, 2.7rem); }
-  .intro > p { margin-top: .75rem; }
+  .intro-first { align-items: stretch; padding: 5rem 1.25rem max(1.1rem, env(safe-area-inset-bottom)); }
+  .intro h2, .fall-line { font-size: clamp(1.95rem, 8.4vw, 2.7rem); }
+  .intro h2 { max-width: none; }
+  .intro-first > p { margin-top: .75rem; }
   .intro-actions { display: grid; gap: .55rem; margin-top: 1.15rem; }
-  .intro > .intro-note { margin-top: .5rem; }
+  .intro-first > .intro-note { margin-top: .5rem; }
+  .intro-first > .intro-cue { right: 1.25rem; bottom: max(1.1rem, env(safe-area-inset-bottom)); align-items: center; height: 2.75rem; font-size: var(--text-sm); }
+  .intro-cue::after { height: 2rem; }
+  .fall-end .intro-actions { width: 100%; }
+  .fall-readout { flex-direction: column; align-items: center; }
 
   /* Everything a finger has to hit gets a finger-sized target. These two were
      the only controls left under 44 pixels once the phone layout was measured:
@@ -815,10 +844,12 @@ a { color: var(--gold-300); }
    asked about. */
 @media (max-height: 38rem) {
   /* A phone on its side: one line of heading, and nothing under the tabs. */
-  .intro h2 { max-width: none; font-size: 1.7rem; line-height: 1.05; }
-  .intro > p { margin-top: .5rem; font-size: var(--text-md); }
+  .intro h2, .fall-line { font-size: 1.7rem; line-height: 1.05; }
+  .intro h2 { max-width: none; }
+  .intro-first > p { margin-top: .5rem; font-size: var(--text-md); }
   .intro-actions { margin-top: .8rem; }
-  .intro > .intro-note { margin-top: .5rem; }
+  .intro-first > .intro-note { margin-top: .5rem; }
+  .intro-cue::after { height: 1.8rem; }
   .census-overlay {
     top: calc(7.4rem + env(safe-area-inset-top)); bottom: max(.75rem, env(safe-area-inset-bottom));
     max-height: none; overflow-y: auto; padding-right: .35rem;

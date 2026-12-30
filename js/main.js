@@ -6,12 +6,14 @@ import { num } from "./util.js";
 
 /* Exact by the definition of the light year and the metre. */
 const LIGHT_YEAR_KM = 9.4607304725808e12;
+import { createDrift } from "./render/drift.js";
 import { createStarfield } from "./render/starfield.js";
 import { createBlackHoleRenderer } from "./render/blackhole.js";
 import { createLensingRenderer } from "./render/lensing/lensing.js";
 import { createCensus } from "./render/census.js";
 import { createCatalog } from "./ui/list.js";
 import { renderDetail, renderHero } from "./ui/detail.js";
+import { createFall } from "./ui/fall.js";
 import { createLesson } from "./ui/lesson.js";
 import { createScale } from "./ui/scale.js";
 import { createJudge } from "./ui/judge.js";
@@ -20,7 +22,7 @@ import { renderGuide } from "./ui/guide.js";
 const $ = id => document.getElementById(id);
 const dom = {
   app: $("app"), stage: $("main-content"), scene: $("scene"), censusCanvas: $("census"), censusTip: $("census-tip"),
-  intro: $("intro"), startLesson: $("start-lesson"), startJudge: $("start-judge"), exploreCensus: $("explore-census"), exploreObject: $("explore-object"),
+  intro: $("intro"), introScroll: $("intro-scroll"), introDark: $("intro-dark"), fallReadout: $("fall-readout"), fallDistance: $("fall-distance"), fallTime: $("fall-time"),
   catalog: $("catalog"), openCatalog: $("open-catalog"), list: $("object-list"), search: $("search"),
   resultCount: $("result-count"), recordCount: $("record-count"), sort: $("sort-toggle"),
   introBlackHoleCount: $("intro-black-hole-count"),
@@ -458,10 +460,9 @@ function leaveIntro(nextMode, { quiet = false } = {}) {
   if (!quiet) dom.modes.querySelector(`[data-mode="${nextMode}"]`)?.focus({ preventScroll: true });
 }
 
-dom.startLesson.addEventListener("click", () => leaveIntro("lesson"));
-dom.startJudge.addEventListener("click", () => leaveIntro("judge"));
-dom.exploreCensus.addEventListener("click", () => leaveIntro("census"));
-dom.exploreObject.addEventListener("click", () => leaveIntro("object"));
+dom.intro.addEventListener("click", event => {
+  const button = event.target.closest("[data-leave]"); if (button) leaveIntro(button.dataset.leave);
+});
 
 dom.modes.addEventListener("click", event => {
   const button = event.target.closest("[data-mode]");
@@ -584,13 +585,22 @@ function startWorld() {
   const lensing = createLensingRenderer(THREE, {
     scene, camera, starfield
   });
+  const drift = createDrift(THREE, { stage: dom.stage, reduceMotion });
+  const fall = createFall(THREE, {
+    scroll: dom.introScroll, dark: dom.introDark, readout: dom.fallReadout, distance: dom.fallDistance, time: dom.fallTime
+  }, {
+    lensing, camera, openingAt, reduceMotion,
+    solarMasses: displayMass(selected || records.find(record => record.featuredRole === "milky-way-center"))?.value || 4.3e6,
+    wideFov: () => camera.aspect < 1 ? 104 : 92
+  });
+  let baseFov = BASE_FOV;
 
   function resize() {
     const width = dom.stage.clientWidth, height = dom.stage.clientHeight;
     renderer.setSize(width, height, false);
     camera.aspect = width / Math.max(height, 1);
     const halfBase = Math.tan(BASE_FOV * Math.PI / 360);
-    camera.fov = Math.min(68, 2 * Math.atan(halfBase / Math.min(1, camera.aspect)) * 180 / Math.PI);
+    camera.fov = baseFov = Math.min(68, 2 * Math.atan(halfBase / Math.min(1, camera.aspect)) * 180 / Math.PI);
     camera.updateProjectionMatrix();
     censusController?.resize();
   }
@@ -602,7 +612,14 @@ function startWorld() {
     const wide = dom.stage.clientWidth >= 768;
     /* Bent upwards, the disc is taller than the model is, and on a wide screen
        it reaches the exhibit's own title unless it sits a little lower. */
-    const wanted = opening ? (wide ? .13 : .2) : wide && lensingWanted && mode === "object" ? -.08 : 0;
+    if (opening) {
+      camera.fov = fall.fov(baseFov);
+      lift = fall.lift(wide ? .13 : .2);
+      const { clientWidth: width, clientHeight: height } = dom.stage;
+      camera.setViewOffset(width, height, 0, lift * height, width, height);
+      return;
+    }
+    const wanted = wide && lensingWanted && mode === "object" ? -.08 : 0;
     if (lift === wanted) return;
     lift += (wanted - lift) * (1 - Math.exp(-dt * 7));
     if (Math.abs(lift - wanted) < .001) lift = wanted;
@@ -628,10 +645,12 @@ function startWorld() {
     const elapsed = now - last;
     const dt = Math.min(.05, elapsed / 1000); last = now;
     easeOff(elapsed);
+    drift.update(dt);
+    if (opening) fall.update(dt, drift); else controls.update();
     hold(dt);
-    controls.update();
     exhibit.update(dt);
     if (!reduceMotion.matches) starfield.update(dt);
+    drift.pull(lensing, camera);
     lensing.setEnabled((lensingWanted || opening) && mode === "object");
     lensing.update(dt);
     /* Accurate mode draws the whole frame itself, so once its quad is opaque
@@ -647,12 +666,18 @@ function startWorld() {
     renderer, scene, camera, controls, exhibit, lensing, resize,
     open() {
       opening = true;
+      fall.reset();
       camera.position.copy(openingAt);
       lensing.arrive();
     },
     leaveOpening(stay) {
       if (!opening) return;
       opening = false;
+      /* Whoever goes on to the object from part way down meets it where the
+         front page started, at the distance the controls know about. */
+      lensing.from(null);
+      camera.fov = baseFov; camera.updateProjectionMatrix();
+      camera.position.copy(openingAt);
       if (!stay) camera.position.copy(home);
     }
   };

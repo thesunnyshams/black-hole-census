@@ -39,7 +39,8 @@
 import { BLACKBODY_GLSL, displayKelvin } from "../blackbody.js";
 import { DISC_TILT } from "../blackhole.js";
 import { DISC_GLSL } from "./disc.js";
-import { B_CRIT, R_ISCO, R_S } from "./geodesic.js";
+import { FALL_COLUMNS, fillRow } from "./fall.js";
+import { B_CRIT, R_ISCO, R_S, shadowAngle } from "./geodesic.js";
 import { TABLE_DEFAULTS, buildLensingTable, toDataTexture } from "./lut.js";
 import { DISC_OUTER, buildOrbitTable, toOrbitTextures } from "./orbit.js";
 
@@ -74,6 +75,9 @@ const FRAGMENT = `
   uniform vec2 uTableSize;      // columns, rows
   uniform vec3 uOutward;        // unit vector from the black hole to the camera
   uniform float uRadius;        // where the camera is, in units of M
+  uniform float uShadow;        // how wide the shadow looks from there, from its centre
+  uniform float uExposure;
+  uniform vec4 uPull;           // a second, small mass: which way it is, and its ring's radius
   uniform mat4 uInverseProjection;
   uniform mat4 uCameraToWorld;
   uniform vec2 uRadiusRange;    // rMin, rMax
@@ -203,8 +207,16 @@ const FRAGMENT = `
                 + 0.6521451549 * (radialRate(energy, mid * 0.6600189564) + radialRate(energy, mid * 1.3399810436)));
   }
 
-  float streaks(float swirl, float across) {
-    return 0.6 * sin(swirl * 3.0 + across * 2.0) + 0.4 * sin(swirl * 7.0 - across * 3.0);
+  float streaks(float swirl, float across, float fine) {
+    float broad = 0.6 * sin(swirl * 3.0 + across * 2.0) + 0.4 * sin(swirl * 7.0 - across * 3.0);
+    if (fine < 0.02) return broad;
+    /* Close up, broad streaks are bigger than the screen and the gas looks like
+       paint. Thinner ones come in with nearness, each bent by the last so that
+       none of them runs true. */
+    float bend = 1.3 * sin(swirl * 5.0 + across * 11.0);
+    float thin = sin(swirl * 13.0 + across * 29.0 + bend);
+    float thinner = sin(swirl * 31.0 - across * 67.0 + 1.6 * thin + bend);
+    return broad + fine * (1.1 * thin + 0.8 * thinner);
   }
 
   /* What one point of the disc sends to this pixel.
@@ -248,11 +260,13 @@ const FRAGMENT = `
     float spell = fract(uDiscTime), other = fract(uDiscTime + 0.5);
     float share = 1.0 - abs(2.0 * spell - 1.0);
     float turning = uDisc.z * DISC_SPELL * inversesqrt(r * r * r);
-    float grain = 1.0 + 0.16 * (share * streaks(theta - turning * (spell - 0.5), log(r))
-                              + (1.0 - share) * streaks(theta - turning * (other - 0.5) + 2.0, log(r)));
+    float away = sqrt(max(0.0, r * r + uRadius * uRadius - 2.0 * r * uRadius * cos(phi)));
+    float fine = smoothstep(16.0, 3.0, away);
+    float grain = 1.0 + 0.16 * (share * streaks(theta - turning * (spell - 0.5), log(r), fine)
+                              + (1.0 - share) * streaks(theta - turning * (other - 0.5) + 2.0, log(r), fine));
 
     float observed = profile * shift;
-    return blackbodyColour(uDiscLook.x * observed) * pow(observed, 4.0) * grain * uDiscLook.y;
+    return blackbodyColour(uDiscLook.x * observed) * pow(observed, 4.0) * grain * uDiscLook.y * uExposure;
   }
 
   /* Every place this ray crosses the disc's plane, nearest first.
@@ -295,6 +309,9 @@ const FRAGMENT = `
      each other, which used to leave single black pixels on the disc. */
   vec4 discAt(float psi, float shadow, float radius, vec3 outward, vec3 tangent) {
     bool falling = psi < shadow;
+    /* Closer in than the disc's inner edge, a ray that ends in the black hole
+       never gets back out to the gas. */
+    if (falling && radius < DISC_INNER_EDGE) return vec4(0.0);
     float held = falling ? min(psi, shadow - EDGE) : max(psi, shadow + EDGE);
     float impact = radius * sin(held) / sqrt(1.0 - R_S / radius);
     float chiCam = falling ? sweptToCamera(impact, 1.0 / radius) : sampleTable(radius, held, shadow) + PI - held;
@@ -400,10 +417,29 @@ const FRAGMENT = `
     return total;
   }
 
+  /* The visitor's own pull on the light.
+
+     A small mass sits where the cursor is, far nearer to us than the black
+     hole, and bends every ray that passes it by the amount a small mass does:
+     the square of its ring's radius, over how far from it the ray goes by. The
+     ray is turned before anything else is asked of it, so the stars, the disc
+     and the shadow all give way together. Softened in the middle, where the
+     formula runs away and where it has a shadow of its own to cover it. */
+  vec3 pulled(vec3 ray) {
+    float along = dot(ray, uPull.xyz);
+    vec3 off = ray - along * uPull.xyz;
+    float size = length(off);
+    if (uPull.w <= 0.0 || size < 1e-6) return ray;
+    float angle = atan(size, along);
+    float bent = angle - uPull.w * uPull.w * angle / (angle * angle + 0.1 * uPull.w * uPull.w) * (1.0 - angle / PI);
+    return normalize(cos(bent) * uPull.xyz + sin(bent) * off / size);
+  }
+
   void main() {
     /* Rebuild this pixel's view ray in world space. */
     vec4 eye = uInverseProjection * vec4(vClip, -1.0, 1.0);
-    vec3 ray = normalize((uCameraToWorld * vec4(eye.xy, -1.0, 0.0)).xyz);
+    vec3 seen = normalize((uCameraToWorld * vec4(eye.xy, -1.0, 0.0)).xyz);
+    vec3 ray = pulled(seen);
 
     float radius = uRadius;
     vec3 outward = uOutward;
@@ -416,7 +452,7 @@ const FRAGMENT = `
     /* The shadow edge is computed in closed form rather than read from the
        table. It is the sharpest thing in the picture and it is exact, so it
        should never be something an interpolation decides. */
-    float shadow = asin(clamp(B_CRIT * sqrt(1.0 - R_S / radius) / radius, 0.0, 1.0));
+    float shadow = uShadow;
 
     /* Pixels inside the shadow are held just outside it for the arithmetic and
        painted black at the end. Returning early here instead would be the
@@ -460,7 +496,7 @@ const FRAGMENT = `
        where the ratio genuinely runs away. */
     vec3 dxLensed = dFdx(lensed), dyLensed = dFdy(lensed);
     float bentSolidAngle = length(cross(dxLensed, dyLensed));
-    float viewSolidAngle = length(cross(dFdx(ray), dFdy(ray)));
+    float viewSolidAngle = length(cross(dFdx(seen), dFdy(seen)));
     float amplification = bentSolidAngle < 1e-20 ? 0.0 : min(viewSolidAngle / bentSolidAngle, 1e4);
 
     float pixel = length(vec2(dFdx(psi), dFdy(psi)));
@@ -500,6 +536,13 @@ const FRAGMENT = `
       disc.rgb *= disc.a;
     }
     vec3 total = skyLight * (1.0 - disc.a) + disc.rgb;
+
+    /* The small mass is a black hole too, and seen from as near as this one its
+       shadow is about half as wide as its ring. */
+    if (uPull.w > 0.0) {
+      float past = acos(clamp(dot(seen, uPull.xyz), -1.0, 1.0)) / uPull.w;
+      total *= smoothstep(0.5, 0.62, past);
+    }
 
     /* Something has to give here, because the range on screen is real.
 
@@ -647,6 +690,9 @@ function cloudUniforms(THREE, clouds) {
 export function createLensingRenderer(THREE, { scene, camera, starfield, zoomRange = [5.4, 13] }) {
   let table = null, tableTexture = null, stars = null, quad = null, material = null;
   let orbit = null, orbitTextures = null;
+  /* Closer than the table goes. A distance here means the front page is falling
+     in and wants that distance exactly, not the nearest one on the shelf. */
+  let near = null, row = null, rowTexture = null, rowFor = null;
   let enabled = false, fade = 0, discClock = .25;
   /* What the disc should look like for whatever record is on screen, kept here
      so that toggling into the computed view mid-record picks it up. `present`
@@ -667,6 +713,7 @@ export function createLensingRenderer(THREE, { scene, camera, starfield, zoomRan
   const discNormal = new THREE.Vector3(0, 0, 1).applyEuler(discTilt);
   const discAxisA = new THREE.Vector3(1, 0, 0).applyEuler(discTilt);
   const discAxisB = new THREE.Vector3(0, 1, 0).applyEuler(discTilt);
+  const pull = new THREE.Vector4(0, 0, 1, 0);
 
   /* Where the camera actually is, in units of M, from where OrbitControls has
      it in scene units.
@@ -681,6 +728,22 @@ export function createLensingRenderer(THREE, { scene, camera, starfield, zoomRan
     const [near, far] = zoomRange;
     const fraction = Math.max(0, Math.min(1, (sceneDistance - near) / (far - near)));
     return TABLE_DEFAULTS.rMin * Math.pow(TABLE_DEFAULTS.rMax / TABLE_DEFAULTS.rMin, fraction);
+  }
+
+  function lookFrom(radius, exact) {
+    const { uTable, uTableSize, uRadiusRange, uRadius, uShadow } = material.uniforms;
+    if (exact) {
+      if (!row) {
+        row = new Float32Array(FALL_COLUMNS);
+        rowTexture = toDataTexture(THREE, { data: row, columns: FALL_COLUMNS, rows: 1 });
+      }
+      if (rowFor !== radius) { fillRow(row, radius); rowTexture.needsUpdate = true; rowFor = radius; }
+      uTable.value = rowTexture; uTableSize.value.set(FALL_COLUMNS, 1); uRadiusRange.value.set(radius, radius * 2);
+    } else {
+      uTable.value = tableTexture; uTableSize.value.set(table.columns, table.rows); uRadiusRange.value.set(table.rMin, table.rMax);
+    }
+    uRadius.value = radius;
+    uShadow.value = shadowAngle(radius);
   }
 
   function build() {
@@ -718,6 +781,9 @@ export function createLensingRenderer(THREE, { scene, camera, starfield, zoomRan
         uTableSize: { value: new THREE.Vector2(table.columns, table.rows) },
         uOutward: { value: new THREE.Vector3(0, 0, 1) },
         uRadius: { value: table.rMin },
+        uShadow: { value: shadowAngle(table.rMin) },
+        uExposure: { value: 1 },
+        uPull: { value: pull },
         uInverseProjection: { value: new THREE.Matrix4() },
         uCameraToWorld: { value: new THREE.Matrix4() },
         uRadiusRange: { value: new THREE.Vector2(table.rMin, table.rMax) },
@@ -762,6 +828,13 @@ export function createLensingRenderer(THREE, { scene, camera, starfield, zoomRan
     /* True once the quad is opaque enough that the starfield and the
        interpretive model behind it are wasted work. */
     get covering() { return fade >= 1; },
+    physicalRadius,
+    /* The disc's own axes, for a camera that wants to keep level with it. */
+    plane: { normal: discNormal, a: discAxisA, b: discAxisB },
+    /* How far out to look from, in units of M, or null to go by the camera. */
+    from(radius) { near = radius; },
+    /* `toward` is a unit vector to the cursor, `ring` the radius of its ring. */
+    pull(toward, ring) { if (toward) pull.set(toward.x, toward.y, toward.z, ring); else pull.w = 0; },
 
     /* Returns how long the table took to build the first time, so the caller
        can report a real number rather than a promise about one. */
@@ -811,7 +884,10 @@ export function createLensingRenderer(THREE, { scene, camera, starfield, zoomRan
       material.uniforms.uFade.value = fade;
       material.uniforms.uSkyRotation.value = starfield.group.rotation.y;
       material.uniforms.uOutward.value.copy(camera.position).normalize();
-      material.uniforms.uRadius.value = physicalRadius(camera.position.length());
+      lookFrom(near ?? physicalRadius(camera.position.length()), near != null);
+      /* Hovering close in, everything arrives brighter by the fourth power of
+         how slow your clock is, so an eye there would have adjusted. */
+      material.uniforms.uExposure.value = near == null ? 1 : Math.min(1, ((1 - R_S / near) / (1 - R_S / table.rMin)) ** 2);
       material.uniforms.uInverseProjection.value.copy(camera.projectionMatrixInverse);
       material.uniforms.uCameraToWorld.value.copy(camera.matrixWorld);
     },
@@ -822,6 +898,7 @@ export function createLensingRenderer(THREE, { scene, camera, starfield, zoomRan
       quad.geometry.dispose();
       material.dispose();
       tableTexture.dispose();
+      rowTexture?.dispose();
       orbitTextures.radii.dispose();
       orbitTextures.spans.dispose();
       stars.texture.dispose();

@@ -94,14 +94,46 @@
       </nav>
 
       <section class="intro on" id="intro" aria-labelledby="intro-title">
-        <h2 id="intro-title">We can't see black holes, so how do we know they're there?</h2>
-        <p>Here are <span id="intro-black-hole-count">1,297</span> of them, with the evidence for each.</p>
-        <div class="intro-actions">
-          <button type="button" id="start-judge">Play: black hole or false alarm?</button>
-          <button type="button" id="start-lesson">Take the 3-minute lesson</button>
-          <button type="button" id="explore-census">See them all</button>
+        <div class="intro-dark" id="intro-dark" aria-hidden="true"></div>
+        <div class="intro-scroll" id="intro-scroll">
+          <div class="intro-first">
+            <h2 id="intro-title">We can't see black holes, so how do we know they're there?</h2>
+            <p>Here are <span id="intro-black-hole-count">1,297</span> of them, with the evidence for each.</p>
+            <div class="intro-actions">
+              <button type="button" data-leave="judge">Play: black hole or false alarm?</button>
+              <button type="button" data-leave="lesson">Take the 3-minute lesson</button>
+              <button type="button" data-leave="census">See them all</button>
+            </div>
+            <p class="intro-note">Sagittarius A*, with its bent light computed. Not a photograph. <button class="intro-skip" type="button" data-leave="object">Look closer</button></p>
+            <p class="intro-cue">Scroll to fall in</p>
+          </div>
+          <div class="fall-step low"><div>
+            <p class="fall-line">The arch on top is the back of the disc.</p>
+            <p>Its light bends up and over the black hole to reach you.</p>
+          </div></div>
+          <div class="fall-step"><div>
+            <p class="fall-line">This gas moves at up to half the speed of light.</p>
+            <p>The side coming toward you looks brighter.</p>
+          </div></div>
+          <div class="fall-step low"><div>
+            <p class="fall-line">Here, light can go around in a circle.</p>
+            <p>Half of everything you see is black.</p>
+          </div></div>
+          <div class="fall-step low"><div>
+            <p class="fall-line">That circle is the whole universe.</p>
+            <p>Every star outside, squeezed together above you.</p>
+          </div></div>
+          <div class="fall-end">
+            <p class="fall-line">From here, nothing gets out. Not even light.</p>
+            <p>So we look for what black holes do to the things around them.</p>
+            <div class="intro-actions">
+              <button type="button" data-leave="judge">Play: black hole or false alarm?</button>
+              <button type="button" data-leave="lesson">Take the 3-minute lesson</button>
+              <button type="button" data-leave="census">See them all</button>
+            </div>
+          </div>
         </div>
-        <p class="intro-note">Sagittarius A*, with its bent light computed. Not a photograph. <button class="intro-skip" type="button" id="explore-object">Look closer</button></p>
+        <p class="fall-readout" id="fall-readout" aria-hidden="true"><span><b id="fall-distance"></b> from the center</span><span>1 second here = <b id="fall-time"></b> on Earth</span></p>
       </section>
 
       <div class="loading" id="loading" role="status">
