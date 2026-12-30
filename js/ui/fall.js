@@ -64,7 +64,7 @@ export function createFall(THREE, dom, { lensing, camera, openingAt, solarMasses
 
   const position = new THREE.Vector3(), across = new THREE.Vector3(), above = new THREE.Vector3(), forward = new THREE.Vector3();
   const world = new THREE.Vector3(0, 1, 0), matrix = new THREE.Matrix4(), origin = new THREE.Vector3();
-  let down = 0, speed = 0, last = {};
+  let down = 0, speed = 0, leaving = false, last = {};
 
   const scrolled = () => {
     const room = dom.scroll.scrollHeight - dom.scroll.clientHeight;
@@ -102,9 +102,13 @@ export function createFall(THREE, dom, { lensing, camera, openingAt, solarMasses
   return {
     get down() { return down; },
     /* Back to the top for the next time the front page opens. */
-    reset() { dom.scroll.scrollTop = 0; down = speed = 0; },
+    reset() { dom.scroll.scrollTop = 0; down = speed = 0; leaving = false; },
+    /* Rises back out by itself, for someone who chose the object from part way
+       down. True once it is back where the front page began. */
+    leave() { leaving = true; },
+    get out() { return down < .002; },
     update(dt, drift) {
-      const wanted = scrolled();
+      const wanted = leaving ? 0 : scrolled();
       fadeWords();
       if (reduceMotion.matches) {
         /* The words and the end of the story, without the journey. */

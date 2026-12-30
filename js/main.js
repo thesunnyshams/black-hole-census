@@ -568,6 +568,10 @@ function startWorld() {
      be hidden behind the black hole, stands up over the top of it. */
   const openingAt = new THREE.Vector3().setFromSphericalCoords(portrait ? 9.9 : 8.2, 106 * Math.PI / 180, 18 * Math.PI / 180);
   let opening = false;
+  /* Leaving it takes a moment. Into the object, the camera first climbs back
+     out to where the controls can take over. Anywhere else the picture is
+     fading, and holds still until it has gone. */
+  let climbing = false, fading = false;
   /* How far up the screen the black hole is held, as a share of its height. The
      front page raises it so that the words have the bottom to themselves. */
   let lift = 0;
@@ -612,7 +616,7 @@ function startWorld() {
     const wide = dom.stage.clientWidth >= 768;
     /* Bent upwards, the disc is taller than the model is, and on a wide screen
        it reaches the exhibit's own title unless it sits a little lower. */
-    if (opening) {
+    if (opening || climbing) {
       camera.fov = fall.fov(baseFov);
       lift = fall.lift(wide ? .13 : .2);
       const { clientWidth: width, clientHeight: height } = dom.stage;
@@ -628,16 +632,44 @@ function startWorld() {
   }
 
   /* The computed view traces every pixel, and the front page now asks that of
-     whatever phone turns up. One that cannot keep pace gets fewer pixels, once,
-     rather than a slideshow. A long gap is a tab coming back, not a slow
-     frame. */
-  let slowest = 0, timed = 0;
+     whatever phone turns up. One that cannot keep pace gets fewer pixels, a
+     step at a time, rather than a slideshow. A long gap is a tab coming
+     back, not a slow frame. */
+  let slowest = 0, timed = 0, before = null, asGoodAsItGets = false;
   function easeOff(elapsed) {
-    if (!lensing.covering || elapsed > 250 || renderer.getPixelRatio() <= 1) return;
+    if (asGoodAsItGets || !lensing.covering || elapsed > 250) return;
     slowest += elapsed; timed += 1;
     if (timed < 45) return;
-    if (slowest / timed > 36) { renderer.setPixelRatio(1); resize(); }
+    const pace = slowest / timed, ratio = renderer.getPixelRatio();
     slowest = timed = 0;
+    if (before && pace > before.pace * .88) {
+      /* Fewer pixels did not help, so it was never the pixels: a phone saving
+         its battery draws thirty frames a second whatever it is asked for. */
+      renderer.setPixelRatio(before.ratio); asGoodAsItGets = true;
+    } else if (pace > 24 && ratio > 1) {
+      before = { pace, ratio };
+      renderer.setPixelRatio(Math.max(1, ratio * .75));
+    } else { before = null; return; }
+    resize();
+  }
+
+  /* The same lean as the front page, in every view, on top of wherever the
+     visitor has turned things to. The controls never hear about it. */
+  const resting = new THREE.Vector3(), orbit = new THREE.Spherical();
+  function leanFrom() {
+    resting.copy(camera.position);
+    orbit.setFromVector3(resting);
+    orbit.theta -= drift.lean.x * .06;
+    orbit.phi = Math.max(.05, Math.min(Math.PI - .05, orbit.phi + drift.lean.y * .04));
+    camera.position.setFromSpherical(orbit);
+    camera.lookAt(controls.target);
+    camera.updateMatrixWorld();
+  }
+
+  /* Back to the lens and the distances that the controls know about. */
+  function settleOutside() {
+    lensing.from(null);
+    camera.fov = baseFov; camera.updateProjectionMatrix();
   }
 
   let last = performance.now();
@@ -646,7 +678,11 @@ function startWorld() {
     const dt = Math.min(.05, elapsed / 1000); last = now;
     easeOff(elapsed);
     drift.update(dt);
-    if (opening) fall.update(dt, drift); else controls.update();
+    if (climbing && fall.out) { climbing = false; settleOutside(); camera.position.copy(openingAt); }
+    if (fading && !lensing.showing) { fading = false; settleOutside(); camera.position.copy(home); }
+    const guided = opening || climbing;
+    if (guided) fall.update(dt, drift);
+    else if (!fading) { controls.update(); leanFrom(); }
     hold(dt);
     exhibit.update(dt);
     if (!reduceMotion.matches) starfield.update(dt);
@@ -658,6 +694,7 @@ function startWorld() {
     starfield.group.visible = !lensing.covering;
     exhibit.setVisible(mode === "object" && !lensing.covering);
     renderer.render(scene, camera);
+    if (!guided && !fading) camera.position.copy(resting);
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
@@ -666,6 +703,7 @@ function startWorld() {
     renderer, scene, camera, controls, exhibit, lensing, resize,
     open() {
       opening = true;
+      climbing = fading = false;
       fall.reset();
       camera.position.copy(openingAt);
       lensing.arrive();
@@ -673,12 +711,7 @@ function startWorld() {
     leaveOpening(stay) {
       if (!opening) return;
       opening = false;
-      /* Whoever goes on to the object from part way down meets it where the
-         front page started, at the distance the controls know about. */
-      lensing.from(null);
-      camera.fov = baseFov; camera.updateProjectionMatrix();
-      camera.position.copy(openingAt);
-      if (!stay) camera.position.copy(home);
+      if (stay) { climbing = true; fall.leave(); } else fading = true;
     }
   };
 }

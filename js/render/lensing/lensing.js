@@ -828,6 +828,7 @@ export function createLensingRenderer(THREE, { scene, camera, starfield, zoomRan
     /* True once the quad is opaque enough that the starfield and the
        interpretive model behind it are wasted work. */
     get covering() { return fade >= 1; },
+    get showing() { return fade > 0; },
     physicalRadius,
     /* The disc's own axes, for a camera that wants to keep level with it. */
     plane: { normal: discNormal, a: discAxisA, b: discAxisB },
