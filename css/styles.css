@@ -472,7 +472,7 @@ a { color: var(--gold-300); }
 .intro-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.45rem; }
 .intro-actions button { min-height: 3rem; border: 1px solid var(--bone-100); padding: .7rem 1rem; background: var(--bone-100); color: var(--ink-950); cursor: pointer; }
 .intro-actions button + button { border-color: var(--line-strong); background: oklch(10% .012 82 / .6); color: var(--bone-100); }
-.intro-first > .intro-note { margin-top: 1.1rem; color: var(--bone-400); font-size: var(--text-sm); }
+.intro-first > .intro-note { margin-top: 1.1rem; max-width: calc(100% - 9rem); color: var(--bone-400); font-size: var(--text-sm); }
 /* A full-size target that does not push the two lines of the note apart. */
 .intro-skip { margin-block: -.8rem; border: 0; background: transparent; color: var(--gold-300); padding: .45rem .2rem; font-size: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: .2em; }
 .intro-first > .intro-cue { position: absolute; right: 3rem; bottom: 2.4rem; display: flex; align-items: flex-end; gap: .8rem; margin: 0; color: var(--bone-200); font-size: var(--text-lg); line-height: 1; }
@@ -819,7 +819,7 @@ a { color: var(--gold-300); }
   .intro-actions button { padding-inline: .6rem; }
   .intro-actions button:first-child { grid-column: 1 / -1; }
   /* Room beside it for the cue, at every phone's width. */
-  .intro-first > .intro-note { margin-top: .5rem; max-width: calc(100% - 8rem); }
+  .intro-first > .intro-note { margin-top: .5rem; max-width: calc(100% - 8rem); min-height: 2.75rem; }
   .intro-first > .intro-cue { right: 1.25rem; bottom: max(1.1rem, env(safe-area-inset-bottom)); align-items: center; height: 2.75rem; font-size: var(--text-sm); }
   .intro-cue::after { height: 2rem; }
   .fall-end .intro-actions { width: 100%; }
@@ -869,9 +869,8 @@ a { color: var(--gold-300); }
   }
 }
 
-/* On its side, the note and the cue would meet in the corner. */
+/* On its side, the note would touch the button in the other corner. */
 @media (max-height: 38rem) and (min-width: 48rem) {
-  .intro-first > .intro-note { max-width: calc(100% - 8.5rem); }
   .render-note { bottom: 2rem; }
 }
 
