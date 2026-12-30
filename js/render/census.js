@@ -35,9 +35,9 @@ const LEAVE_MS = 500;
    leaving one sinks. */
 const DRIFT = 26, SINK = 14;
 const CLOSE_MS = 1100, CLOSE_FROM = 22;
-/* The pointer's light: its reach, how far it trails the pointer, and how
-   slowly it comes up and dies away (time constants). */
-const LIGHT = { radius: 120, lag: 220, fade: 320 };
+/* The pointer's light: its reach, and how slowly it comes up and dies away
+   (a time constant). It sits on the pointer and never trails it. */
+const LIGHT = { radius: 120, fade: 80 };
 
 const easeOut = t => 1 - (1 - Math.min(1, Math.max(0, t))) ** 3;
 
@@ -643,11 +643,8 @@ export function createCensus(dom, records, onSelect) {
       }
     }
     if (lightMoving()) {
-      const follow = 1 - Math.exp(-dt / LIGHT.lag);
-      light.x += (light.tx - light.x) * follow;
-      light.y += (light.ty - light.y) * follow;
+      light.x = light.tx; light.y = light.ty;
       light.s += (light.ts - light.s) * (1 - Math.exp(-dt / LIGHT.fade));
-      if (Math.abs(light.tx - light.x) < .25 && Math.abs(light.ty - light.y) < .25) { light.x = light.tx; light.y = light.ty; }
       if (Math.abs(light.ts - light.s) < .005) light.s = light.ts;
     }
     paint();
@@ -791,8 +788,6 @@ export function createCensus(dom, records, onSelect) {
     const inside = !!pos && pos.x >= p.l && pos.x <= p.l + w && pos.y >= p.t && pos.y <= p.t + h;
     if (inside) {
       light.tx = pos.x; light.ty = pos.y;
-      /* Coming up from dark it starts here, not wherever it went out. */
-      if (light.s < .02) { light.x = pos.x; light.y = pos.y; }
     }
     light.ts = inside ? 1 : 0;
     if (still.matches) {

@@ -557,7 +557,7 @@ dom.guideActions?.addEventListener("click", event => {
 dom.guideLevel?.addEventListener("change", () => { if (lastGuideTask) runGuide(lastGuideTask); });
 
 function startWorld() {
-  const renderer = new THREE.WebGLRenderer({ canvas: dom.scene, antialias: true, alpha: true, preserveDrawingBuffer: true });
+  const renderer = new THREE.WebGLRenderer({ canvas: dom.scene, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -594,7 +594,7 @@ function startWorld() {
   let lift = 0;
   camera.position.copy(home);
   const controls = new OrbitControls(camera, dom.scene);
-  controls.enableDamping = true; controls.dampingFactor = .08; controls.enablePan = false;
+  controls.enableDamping = true; controls.dampingFactor = .32; controls.enablePan = false;
   controls.minDistance = 5.4; controls.maxDistance = 13; controls.rotateSpeed = .4; controls.zoomSpeed = .65;
   controls.target.set(0, 0, 0);
 

@@ -24,7 +24,7 @@ const TRAIL = 16;
    longer than any of it: a clock set that far back shows only the end. */
 const DRAW = 1.4, SWELL = .6, APART = 2.4, BREATH = 6, COUNT = 1.5, SETTLED = 5;
 /* The most the picture turns toward a mouse, in degrees, and how lazily. */
-const LEAN = 4, LEAN_SECONDS = .7;
+const LEAN = 4, LEAN_SECONDS = .11;
 const TAUGHT_KEY = "census-judge-taught";
 /* Each answer says which pair of checks points to it, so nobody has to hold
    the rule in their head. */

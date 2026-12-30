@@ -122,7 +122,7 @@ Speeds are changed so that they can be watched: a merger is slowed down, an orbi
 
 **The fall.** Scrolling the front page moves the camera from 38 to 2.0 on a scale where the edge is at 2. `js/ui/fall.js` holds the route and the words, `js/render/lensing/fall.js` the light paths, one row of them worked out again for every frame. The view is that of someone hovering at each distance, so it is right wherever the page is stopped. "1 second here = 1.13 seconds on Earth" is the exact clock rate at that distance.
 
-**Moving the cursor.** `js/render/drift.js` leans the view a little and carries a small black hole along under the cursor or the finger. It is invented, and it bends light the way any small mass does.
+**Moving the cursor.** `js/render/drift.js` leans the view a little and holds a small black hole under the cursor or the finger. It aims a little ahead of the hand, to make up for the time a frame takes to reach the screen: about 2 ms behind in tests, down from 180 when it trailed on purpose. It is invented, and it bends light the way any small mass does.
 
 **Less motion.** With "reduce motion" on, the exhibits hold still at a chosen moment, the front page fades between still views, and nothing follows the cursor.
 

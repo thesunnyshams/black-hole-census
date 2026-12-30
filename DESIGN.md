@@ -321,6 +321,7 @@ Slow and heavy. Things ease in, take their time and stop without bouncing. Nothi
 
 - **What moves is the subject.** The black hole, the orbit, the marks on the chart. Panels, buttons and text only fade.
 - **Scrolling moves the camera, never the words.** Words sit still while they are read, and fade before the next ones come.
+- **What follows a hand answers at once.** Slow is for what the page does by itself. Anything tied to the cursor or a finger sits on it, with no trailing: the ring of bent light is drawn within a frame, and aims a little ahead to cover the frame.
 - **The cursor leans the view and bends light. It never moves data.** A mark on the chart stays on its value.
 - **Everything that moves stops when nobody is looking**: when its view is closed, and when the chart has settled.
 - **Reduced motion is a designed version**, not the same thing cut short: still pictures at chosen moments, with fades between them.
