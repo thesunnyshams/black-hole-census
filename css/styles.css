@@ -852,7 +852,7 @@ a { color: var(--gold-300); }
   .intro-first > p { margin-top: .5rem; font-size: var(--text-md); }
   .intro-actions { margin-top: .8rem; }
   .intro-first > .intro-note { margin-top: .5rem; }
-  .intro-first > .intro-note { max-width: calc(100% - 8.5rem); }
+  .intro-first { padding-top: 5.5rem; padding-bottom: 1rem; }
   .intro-first > .intro-cue { bottom: max(1.1rem, env(safe-area-inset-bottom)); align-items: center; }
   .intro-cue::after { height: 1.8rem; }
   .fall-step.low > div { padding-top: 44vh; }
@@ -863,6 +863,11 @@ a { color: var(--gold-300); }
     top: calc(7.4rem + env(safe-area-inset-top)); bottom: max(.75rem, env(safe-area-inset-bottom));
     max-height: none; overflow-y: auto; padding-right: .35rem;
   }
+}
+
+/* On its side, the note and the cue would meet in the corner. */
+@media (max-height: 38rem) and (min-width: 48rem) {
+  .intro-first > .intro-note { max-width: calc(100% - 8.5rem); }
 }
 
 @media (min-width: 64rem) {

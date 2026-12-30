@@ -18,13 +18,13 @@ const DEGREES = Math.PI / 180;
    is only true at the distance given here: at .605 you are on the circle where
    light orbits. The last stretch is all in the dark, where only the clock is
    still moving. */
-const gapFrom = start => through([
+export const gapFrom = start => through([
   [0, Math.log(start)], [.185, Math.log(27)], [.395, Math.log(7.4)], [.5, Math.log(3)], [.605, 0],
   [.7, Math.log(.36)], [.815, Math.log(.045)], [.88, Math.log(.003)], [.92, Math.log(1e-5)], [1, Math.log(2e-15)]
 ]);
 /* Which way you face: 0 is straight at it, 180 straight back out. At .605 you
    are side on, so the black hole is exactly the lower half of everything. */
-const facing = through([[0, 0], [.42, 0], [.605, 90], [.76, 180], [1, 180]]);
+export const facing = through([[0, 0], [.42, 0], [.605, 90], [.76, 180], [1, 180]]);
 /* How far above the gas, and how far round. */
 const climb = through([[0, 0], [.185, 3], [.395, 1], [.605, 6], [1, 6]]);
 const round = through([[0, 0], [.6, 62], [1, 80]]);
@@ -37,7 +37,7 @@ const widen = through([[0, 0], [.185, .08], [.395, .7], [.55, 1], [1, 1]]);
 const rise = through([[0, 1], [.2, 1.1], [.38, 0], [.68, 0], [.8, 1], [1, 1]]);
 
 /* Where the words are, on that same scale. */
-const STOPS = [.185, .395, .605, .815];
+export const STOPS = [.185, .395, .605, .815];
 
 const ease = value => value * value * (3 - 2 * value);
 const between = (value, from, to) => Math.max(0, Math.min(1, (value - from) / (to - from)));

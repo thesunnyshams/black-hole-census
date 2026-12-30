@@ -17,6 +17,8 @@ import {
   DISC_INNER, DISC_OUTER, ORBIT_DEFAULTS, buildOrbitTable, jacobiSN, maxImpactFor,
   orbitSpans, plungeAzimuth, plungeRadius, sampleOrbitTable, scatteredAzimuth, scatteredOrbit, scatteredRadius
 } from "../js/render/lensing/orbit.js";
+import { FALL_COLUMNS, azimuthFrom, fillRow, secondsOutside } from "../js/render/lensing/fall.js";
+import { STOPS, facing, gapFrom } from "../js/ui/fall.js";
 import { PROFILE_INVERSE, PROFILE_PEAK_RADIUS, discProfile, discShift, orbitalSpeed } from "../js/render/lensing/disc.js";
 
 const issues = [];
@@ -634,6 +636,46 @@ ok("the profile vanishes at the inner edge", discProfile(R_ISCO) === 0 && discPr
   const constants = [...BLACKBODY_GLSL.matchAll(/\d+\.\d+/g)].map(match => match[0]);
   const missing = constants.filter(value => !source.includes(value) && !source.includes(value.replace(/\.0$/, "")));
   ok(`the shader's black body curve is the same curve as the JavaScript one (${missing.join(", ") || "matched"})`, missing.length === 0);
+}
+
+/* ---- 15. The fall ------------------------------------------------------- */
+
+/* Scrolling the front page goes far closer in than the table does, on both
+   sides of the photon sphere, so its light paths get the same treatment: held
+   against the integrator, which has never heard of the closed form. */
+{
+  let off = 0;
+  for (const r of [2.02, 2.1, 2.5, 2.9, 3.0001, 3.1, 3.5, 4.5, 6, 9, 14, 25, 40]) {
+    const shadow = shadowAngle(r);
+    for (const share of [1e-4, 1e-3, .01, .05, .2, .5, .9]) {
+      const psi = shadow + share * (Math.PI - shadow);
+      const path = traceFromCamera(r, psi, { step: 1e-3 });
+      ok(`from ${r} M a ray ${share} of the way out from the shadow gets away`, path.escaped);
+      off = Math.max(off, Math.abs(azimuthFrom(r, psi) - path.phi));
+    }
+    ok(`from ${r} M nothing comes back from inside the shadow`, azimuthFrom(r, shadow * .99) === null);
+  }
+  ok(`the way down agrees with the integrator to a microradian (${off.toPrecision(2)})`, off < 1e-6);
+
+  /* The two files answer the same question on either side of 25 M. */
+  close("both light-path files agree where they meet", azimuthFrom(25, 1.2), azimuthToInfinity(25, 1.2), 1e-9);
+
+  for (const r of [2.00001, 2.1, 3, 8, 50]) {
+    ok(`the row for ${r} M is all numbers`, fillRow(new Float32Array(FALL_COLUMNS), r).every(Number.isFinite));
+  }
+
+  /* What the page says at each stop has to be true at that stop. */
+  const gap = gapFrom(38), at = stop => R_S + Math.exp(gap(stop));
+  close("light can circle where the page says it can", at(STOPS[2]), R_PHOTON, 1e-9);
+  close("half of everything is black there", shadowAngle(at(STOPS[2])), Math.PI / 2, 1e-6);
+  close("and it is seen side on", facing(STOPS[2]), 90, 1e-9);
+  ok("the sky has closed to a circle by the last stop", Math.PI - shadowAngle(at(STOPS[3])) < Math.PI / 6);
+  close("a clock on the photon sphere runs at 1 over root three", secondsOutside(1), Math.sqrt(3), 1e-12);
+  close("the clock on the last stretch reaches a year", secondsOutside(Math.exp(gap(1))) / 31557600, 1, .01);
+  let sinking = true;
+  for (let i = 1; i <= 2000; i++) sinking &&= gap(i / 2000) < gap((i - 1) / 2000);
+  ok("scrolling down only ever takes you closer", sinking);
+  reports.push(`the fall agrees with the integrator to ${(off * 1e6).toPrecision(2)} µrad down to 2.02 M`);
 }
 
 /* ---- Report ------------------------------------------------------------ */
