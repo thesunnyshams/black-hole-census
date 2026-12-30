@@ -323,6 +323,8 @@ export function createCensus(dom, records, onSelect) {
     if (!anchor) return;
     const { point, width, flip } = anchor;
     ctx.save();
+    /* The name comes in with its mark. */
+    ctx.globalAlpha = point.a;
     ctx.font = `italic 14px ${palette.fontDisplay}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
@@ -590,7 +592,7 @@ export function createCensus(dom, records, onSelect) {
       const d = (point.x - light.x) ** 2 + (point.y - light.y) ** 2;
       if (d >= reach || point.a <= 0) continue;
       const f = (1 - d / reach) ** 2 * light.s * point.a;
-      paintPoint(point, .6 * f, .5 * f);
+      paintPoint(point, .4 * f, .42 * f);
     }
     ctx.restore();
     ctx.save();
