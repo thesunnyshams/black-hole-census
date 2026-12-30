@@ -19,6 +19,12 @@ const LAP_SECONDS = { quickest: 2.2, slowest: 15 };
    always there, everyone who read the buttons got the same score. */
 const GUIDED = 3;
 const TRAIL = 16;
+/* Seconds, all of them slow on purpose. A new orbit is drawn in DRAW, its ring
+   follows SWELL behind, and a false alarm takes APART to come loose. SETTLED is
+   longer than any of it: a clock set that far back shows only the end. */
+const DRAW = 1.4, SWELL = .6, APART = 2.4, BREATH = 6, COUNT = 1.5, SETTLED = 5;
+/* The most the picture turns toward a mouse, in degrees, and how lazily. */
+const LEAN = 4, LEAN_SECONDS = .7;
 const TAUGHT_KEY = "census-judge-taught";
 /* Each answer says which pair of checks points to it, so nobody has to hold
    the rule in their head. */
@@ -59,8 +65,9 @@ const along = (check, value) => Math.log(value / check.from) / Math.log(check.to
 
 function track(check, value) {
   const line = along(check, check.line);
+  /* --from is the way back to the line, where the dot sets out from. */
   return `<div class="judge-track" style="--line:${line.toFixed(1)}%" aria-hidden="true">
-      ${value == null ? "" : `<i style="left:${along(check, value).toFixed(1)}%"></i>`}
+      ${value == null ? "" : `<i style="left:${along(check, value).toFixed(1)}%;--from:${(line - along(check, value)).toFixed(1)}"></i>`}
     </div>
     <div class="judge-ends" style="--line:${line.toFixed(1)}%" aria-hidden="true"><span>${check.low}</span><b>${check.mark}</b><span>${check.high}</span></div>`;
 }
@@ -92,6 +99,19 @@ function lapSeconds(item) {
   return quickest + (slowest - quickest) * along(CHECKS.lap, item.periodDays) / 100;
 }
 
+/* --- timing ---------------------------------------------------------------- */
+
+const smooth = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
+const easeOut = u => u <= 0 ? 0 : u >= 1 ? 1 : 1 - (1 - u) ** 3;
+
+/* Laps the star has made t seconds after it appeared. The first starts from
+   rest and slows into the orbit's own pace, so it hands over with no jump. */
+function drawnTurns(t, seconds) {
+  if (t >= DRAW) return 1 + (t - DRAW) / seconds;
+  const u = Math.max(0, t / DRAW);
+  return u * u * (3 - 2 * u) + u * u * (u - 1) * DRAW / seconds;
+}
+
 /* --- the drawing ----------------------------------------------------------- */
 
 const BOX = { width: 420, height: 300, pad: 30 };
@@ -113,7 +133,47 @@ function plot(item) {
   const perMas = Math.min((BOX.width - 2 * BOX.pad) / (x1 - x0), (BOX.height - 2 * BOX.pad) / (y1 - y0));
   const place = ([x, y]) => [BOX.width / 2 + (x - (x0 + x1) / 2) * perMas, BOX.height / 2 + (y - (y0 + y1) / 2) * perMas];
   const path = points => `M${points.map(p => place(p).map(v => v.toFixed(1)).join(" ")).join("L")}Z`;
-  return { at, place, path, ring, outer, inner, middle, seconds: lapSeconds(item) };
+  /* Distance along the line at each step, so it can stop where the star is. */
+  const screen = middle.map(place), lengths = [0];
+  screen.forEach((p, k) => { const q = screen[(k + 1) % steps]; lengths.push(lengths[k] + Math.hypot(q[0] - p[0], q[1] - p[1])); });
+  return { at, place, path, ring, outer, inner, middle, perMas, lengths, seconds: lapSeconds(item) };
+}
+
+/* Draws only as much of the line as the star has covered. */
+function trace(line, view, turns) {
+  if (turns >= 1) { line.removeAttribute("stroke-dasharray"); return; }
+  const last = view.lengths.length - 1, at = Math.max(0, turns) * last, k = Math.floor(at);
+  const covered = view.lengths[k] + (view.lengths[k + 1] - view.lengths[k]) * (at - k);
+  line.setAttribute("stroke-dasharray", `${covered.toFixed(1)} ${(view.lengths[last] + 10).toFixed(1)}`);
+}
+
+/* The band and the line while they are on the move: swelling out behind the
+   star, or coming loose on a false alarm. Both end on the measured shape. */
+function shape(view, t, a) {
+  const steps = view.middle.length;
+  view.passed ||= view.middle.map((_, k) => {
+    let low = 0, high = DRAW;
+    for (let step = 0; step < 30; step += 1) {
+      const half = (low + high) / 2;
+      if (drawnTurns(half, view.seconds) < k / steps) low = half; else high = half;
+    }
+    return low;
+  });
+  const loose = a < 0 ? 0 : a < APART * .35 ? smooth(a / (APART * .35)) : 1 - smooth((a - APART * .35) / (APART * .65));
+  const line = [], outer = [], inner = [];
+  view.middle.forEach(([x, y], k) => {
+    const width = easeOut((t - view.passed[k]) / SWELL);
+    const r = Math.hypot(x, y) || 1, unit = loose / view.perMas / r;
+    const stray = unit * 5 * (Math.sin(k / steps * 10 * Math.PI) + .6 * Math.sin(k / steps * 22 * Math.PI + 1));
+    const move = (ring, side) => [0, 1].map(i => {
+      const mid = view.middle[k][i];
+      return mid + mid * stray + (ring[k][i] - mid) * width * (1 + 1.5 * loose) + side * mid * unit * 6;
+    });
+    line.push([x * (1 + stray), y * (1 + stray)]);
+    outer.push(move(view.outer, 1));
+    inner.push(move(view.inner, -1));
+  });
+  return { line: view.path(line), band: view.path(outer) + view.path(inner) };
 }
 
 function figure(item, view) {
@@ -127,7 +187,11 @@ function figure(item, view) {
   </svg>`;
 }
 
-/* The same orbit, small and still, with the black hole drawn in. */
+function put(node, [x, y]) {
+  node.setAttribute("cx", x.toFixed(2)); node.setAttribute("cy", y.toFixed(2));
+}
+
+/* The same orbit, small, with the black hole drawn in. */
 function thumbnail(item) {
   const view = plot(item), scale = -item.starMass / item.darkMass;
   const dot = (point, name, r) => { const [x, y] = view.place(point); return `<circle class="${name}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/>`; };
@@ -141,6 +205,8 @@ export function createJudge(dom, { loadCases, findExhibit, countBlackHoles, onOp
   let cases = null, meta = null, loading = null;
   let seed = null, hand = [], index = 0, answers = [], view = null, revealed = false;
   let active = false, frameId = 0, started = 0, step = 0, scored = false;
+  let answeredAt = 0, scoredAt = 0, cards = [], watcher = null;
+  let mouse = null, leaned = [0, 0], lastFrame = 0;
   const seen = new Set();
 
   function newSeed() {
@@ -208,6 +274,7 @@ export function createJudge(dom, { loadCases, findExhibit, countBlackHoles, onOp
   function showLesson(next, { focus = true } = {}) {
     step = next;
     view = null;
+    dropCards();
     const all = lessons(), lesson = all[step];
     dom.board.innerHTML = `
       <div class="judge-lesson">
@@ -221,18 +288,23 @@ export function createJudge(dom, { loadCases, findExhibit, countBlackHoles, onOp
         </div>
       </div>`;
     if (focus) dom.board.querySelector("[data-lesson-title]").focus({ preventScroll: true });
-    started = performance.now();
+    /* An example, not a case: it is shown already drawn. */
+    started = performance.now() - SETTLED * 1000;
     animate();
   }
 
   /* --- a case --- */
 
-  function progress() {
-    const pips = hand.map((item, k) => {
+  function pips(extra = "") {
+    const squares = hand.map((item, k) => {
       const state = answers[k] == null ? (k === index ? "now" : "todo") : answers[k] === item.verdict ? "agreed" : "differed";
-      return `<i class="${state}"></i>`;
+      return `<i class="${state}" style="--n:${k}"></i>`;
     }).join("");
-    return `<div class="judge-progress"><p class="section-label" tabindex="-1" data-case-label>Case ${index + 1} of ${hand.length}</p><span class="judge-pips" aria-hidden="true">${pips}</span><button type="button" class="judge-link" data-help>How to play</button></div>`;
+    return `<span class="judge-pips${extra}" aria-hidden="true">${squares}</span>`;
+  }
+
+  function progress() {
+    return `<div class="judge-progress"><p class="section-label" tabindex="-1" data-case-label>Case ${index + 1} of ${hand.length}</p>${pips()}<button type="button" class="judge-link" data-help>How to play</button></div>`;
   }
 
   function showCase() {
@@ -240,8 +312,11 @@ export function createJudge(dom, { loadCases, findExhibit, countBlackHoles, onOp
     revealed = false;
     seen.add(item.id);
     view = plot(item);
+    dropCards();
+    const done = answers[index] != null;
+    started = performance.now() - (done ? SETTLED * 1000 : 0);
     dom.board.innerHTML = `${progress()}
-      <div class="judge-board">
+      <div class="judge-board${done ? "" : " judge-fresh"}">
         <figure class="judge-figure">${figure(item, view)}<figcaption>${hasThickRing(item) ? "Thick ring: a shaky measurement." : "Thin ring: a steady measurement."}</figcaption></figure>
         <div class="judge-side">
           ${checkCard(CHECKS.lap, item)}${checkCard(CHECKS.weight, item)}
@@ -253,8 +328,7 @@ export function createJudge(dom, { loadCases, findExhibit, countBlackHoles, onOp
           </div>
         </div>
       </div>`;
-    if (answers[index] != null) { reveal(answers[index]); return; }
-    started = performance.now();
+    if (done) { reveal(answers[index], { settled: true }); return; }
     animate();
   }
 
@@ -292,17 +366,18 @@ export function createJudge(dom, { loadCases, findExhibit, countBlackHoles, onOp
     return `How to spot it: ${ANSWERS.find(([key]) => key === pointed)[1].toLowerCase()}.`;
   }
 
-  function reveal(choice) {
+  function reveal(choice, { settled = false } = {}) {
     const item = hand[index];
     if (revealed || !item) return;
     revealed = true;
     answers[index] = choice;
+    answeredAt = performance.now() - (settled ? SETTLED * 1000 : 0);
     const agreed = choice === item.verdict;
     const pointed = shortcut(item);
     const lookback = lookBack(item, choice, pointed);
     dom.board.querySelector(".judge-progress").outerHTML = progress();
     dom.board.querySelector("[data-answer]").innerHTML = `
-      <div class="judge-verdict" data-verdict="${item.verdict}" role="status">
+      <div class="judge-verdict${settled ? "" : " judge-fresh"}" data-verdict="${item.verdict}" role="status">
         <p class="judge-agree">${agreed ? "You got it. The Gaia team said" : "Not this time. The Gaia team said"}</p>
         <h3>${VERDICT_LABELS[item.verdict]}</h3>
         <p>${escapeHtml(explain(item))}</p>
@@ -313,6 +388,7 @@ export function createJudge(dom, { loadCases, findExhibit, countBlackHoles, onOp
         ${item.verdict === "solid" ? `<button type="button" data-exhibit="${escapeHtml(item.name)}">Meet ${escapeHtml(item.name)}</button>` : ""}
       </div>
       ${numbers(item)}`;
+    if (view) view.answer = item.verdict;
     if (item.verdict === "solid") showCompanion(item);
     dom.board.querySelector("[data-next]").focus({ preventScroll: true });
     if (isStacked()) dom.board.querySelector(".judge-next").scrollIntoView({ block: "end" });
@@ -323,8 +399,10 @@ export function createJudge(dom, { loadCases, findExhibit, countBlackHoles, onOp
      and closer to the centre by the ratio of the two masses. */
   function showCompanion(item) {
     view.companion = -item.starMass / item.darkMass;
-    dom.board.querySelector("[data-companion]").innerHTML =
-      `<path class="judge-dark-orbit" d="${view.path(view.ring(view.companion))}"/><circle data-dark class="judge-dark" r="8"/>`;
+    view.darkRing = view.ring(view.companion);
+    /* The question mark stays in the drawing, to be seen sinking away. */
+    dom.board.querySelector("[data-companion]").insertAdjacentHTML("beforeend",
+      `<path class="judge-dark-orbit" data-dark-orbit d=""/><circle data-halo class="judge-halo" r="0"/><circle data-dark class="judge-dark" r="0"/>`);
   }
 
   function score() { return hand.filter((item, k) => answers[k] === item.verdict).length; }
@@ -353,9 +431,13 @@ export function createJudge(dom, { loadCases, findExhibit, countBlackHoles, onOp
   function showScore() {
     scored = true;
     view = null;
+    dropCards();
+    scoredAt = performance.now();
+    const mine = score();
     dom.board.innerHTML = `
       <p class="section-label">Round ${seed}</p>
-      <h2 class="judge-score" tabindex="-1" data-score>You got ${score()} of ${hand.length}</h2>
+      <h2 class="judge-score" tabindex="-1" data-score><span class="sr-only">You got ${mine} of ${hand.length}</span><span aria-hidden="true">You got <span class="judge-count" data-count style="min-width:${String(mine).length}ch">${mine}</span> of ${hand.length}</span></h2>
+      ${pips(" judge-tally judge-fresh")}
       <p class="judge-copy">${verdictOnScore()}</p>
       ${meet()}
       <div class="judge-next">
@@ -373,7 +455,28 @@ export function createJudge(dom, { loadCases, findExhibit, countBlackHoles, onOp
       <p class="judge-note">Real cases from the Gaia telescope, judged by its team in December 2026. New measurements could change some answers.</p>`;
     dom.board.querySelector("[data-score]").focus({ preventScroll: true });
     toTop();
+    watchCards();
+    animate();
   }
+
+  /* Each card's orbit waits to be scrolled to before it draws itself. */
+  function watchCards() {
+    if (reduceMotion.matches) return;
+    cards = [...dom.board.querySelectorAll(".judge-meet-row button")].map(node => {
+      const item = hand.find(entry => entry.name === node.dataset.exhibit);
+      const cardView = plot(item);
+      cardView.companion = -item.starMass / item.darkMass;
+      return { node, view: cardView, from: null };
+    });
+    watcher = new IntersectionObserver(entries => entries.filter(entry => entry.isIntersecting).forEach(entry => {
+      const card = cards.find(one => one.node === entry.target);
+      if (card) card.from ??= performance.now();
+      watcher.unobserve(entry.target);
+    }), { threshold: .4 });
+    cards.forEach(card => watcher.observe(card.node));
+  }
+
+  function dropCards() { watcher?.disconnect(); cards = []; }
 
   async function share() {
     /* Not this page's own address: play.html carries the game's preview card,
@@ -395,26 +498,129 @@ export function createJudge(dom, { loadCases, findExhibit, countBlackHoles, onOp
 
   /* --- motion --- */
 
-  function paint(turns) {
-    const star = dom.board.querySelector("[data-star]");
-    if (!star || !view) return;
-    const put = (node, point) => {
-      const [x, y] = view.place(point);
-      node.setAttribute("cx", x.toFixed(2)); node.setAttribute("cy", y.toFixed(2));
-    };
-    put(star, view.at(turns, 1));
-    dom.board.querySelectorAll("[data-trail] circle").forEach((dot, k) => put(dot, view.at(turns - (k + 1) * .009, 1)));
-    const dark = dom.board.querySelector("[data-dark]");
-    if (dark) put(dark, view.at(turns, view.companion));
+  /* Everything that moves is worked out from the time, so any moment can be
+     asked for, and the finished one is only a clock set well back. */
+  function paintFigure(now) {
+    const svg = view && dom.board.querySelector(".judge-figure svg");
+    if (!svg) return;
+    const still = reduceMotion.matches;
+    const t = still ? SETTLED : (now - started) / 1000;
+    const turns = still ? .15 : drawnTurns(t, view.seconds);
+    const a = !view.answer ? -1 : still ? SETTLED : (now - answeredAt) / 1000;
+    const band = svg.querySelector(".judge-band"), line = svg.querySelector(".judge-orbit");
+
+    view.rest ||= { band: band.getAttribute("d"), line: line.getAttribute("d") };
+    const apart = view.answer === "refuted" && a < APART;
+    if (t < DRAW + SWELL || apart) {
+      const moving = shape(view, t, apart ? a : -1);
+      band.setAttribute("d", moving.band); line.setAttribute("d", moving.line);
+      view.moved = true;
+    } else if (view.moved) {
+      band.setAttribute("d", view.rest.band); line.setAttribute("d", view.rest.line);
+      view.moved = false;
+    }
+    trace(line, view, still ? 1 : turns);
+    if (view.answer === "refuted") {
+      const dim = smooth(a / APART);
+      line.setAttribute("opacity", (1 - .55 * dim).toFixed(3));
+      band.setAttribute("opacity", (1 - .5 * dim).toFixed(3));
+    } else if (view.answer === "uncertain") {
+      band.setAttribute("opacity", still ? "1" : (1 - .55 * (1 - Math.cos(2 * Math.PI * a / BREATH)) / 2).toFixed(3));
+    }
+
+    put(svg.querySelector("[data-star]"), view.place(view.at(turns, 1)));
+    svg.querySelectorAll("[data-trail] circle").forEach((dot, k) => {
+      const back = turns - (k + 1) * .009;
+      dot.setAttribute("visibility", back < 0 ? "hidden" : "visible");
+      put(dot, view.place(view.at(back, 1)));
+    });
+    if (view.answer === "solid") paintCompanion(svg, turns, a);
   }
 
+  /* The question mark sinks to a point, the black disc opens out of it and
+     drifts to its place, one ring of light leaves it, and its orbit follows. */
+  function paintCompanion(svg, turns, a) {
+    const dark = svg.querySelector("[data-dark]");
+    if (!dark) return;
+    const mark = svg.querySelector(".judge-unknown"), halo = svg.querySelector("[data-halo]");
+    const [cx, cy] = view.place([0, 0]), [x, y] = view.place(view.at(turns, view.companion));
+    const gone = smooth(a / .6), out = smooth((a - .45) / 1.2);
+    mark.setAttribute("transform", `translate(${cx} ${cy}) scale(${(1 - gone).toFixed(3)}) translate(${-cx} ${-cy})`);
+    mark.setAttribute("opacity", (1 - gone).toFixed(3));
+    const where = [cx + (x - cx) * out, cy + (y - cy) * out];
+    put(dark, where); put(halo, where);
+    dark.setAttribute("r", (8 * easeOut((a - .45) / .9)).toFixed(2));
+    dark.setAttribute("opacity", a > .45 ? "1" : "0");
+    halo.setAttribute("r", (8 + 40 * easeOut((a - .6) / 1.6)).toFixed(2));
+    halo.setAttribute("opacity", (a > .6 ? .75 * (1 - smooth((a - .6) / 1.6)) : 0).toFixed(3));
+    const drawn = smooth((a - .9) / 1.4), count = Math.round(drawn * view.darkRing.length);
+    const whole = view.path(view.darkRing);
+    svg.querySelector("[data-dark-orbit]").setAttribute("d",
+      drawn >= 1 ? whole : count < 2 ? "" : view.path(view.darkRing.slice(0, count)).slice(0, -1));
+  }
+
+  function paintScore(now) {
+    const count = dom.board.querySelector("[data-count]");
+    if (count) count.textContent = reduceMotion.matches ? score() : Math.round(score() * easeOut((now - scoredAt) / 1000 / COUNT));
+    if (reduceMotion.matches) return;
+    cards.forEach(card => {
+      const turns = drawnTurns(card.from == null ? 0 : (now - card.from) / 1000, card.view.seconds);
+      trace(card.node.querySelector(".judge-orbit"), card.view, turns);
+      put(card.node.querySelector(".judge-star"), card.view.place(card.view.at(turns, 1)));
+      put(card.node.querySelector(".judge-dark"), card.view.place(card.view.at(turns, card.view.companion)));
+    });
+  }
+
+  /* The picture turns a few degrees to face the mouse, well behind it. A finger
+     never moves it. */
+  function lean(now) {
+    const passed = Math.min(.1, Math.max(0, (now - lastFrame) / 1000));
+    lastFrame = now;
+    const figureNode = dom.board.querySelector(".judge-figure");
+    const svg = figureNode?.querySelector("svg");
+    if (!svg) return;
+    if (reduceMotion.matches) { leaned = [0, 0]; svg.style.transform = ""; return; }
+    let target = [0, 0];
+    if (mouse) {
+      const box = figureNode.getBoundingClientRect();
+      const x = (mouse[0] - box.left - box.width / 2) / (window.innerWidth / 2);
+      const y = (mouse[1] - box.top - box.height / 2) / (window.innerHeight / 2);
+      const far = Math.max(1, Math.hypot(x, y));
+      target = [x / far, y / far];
+    }
+    const part = 1 - Math.exp(-passed / LEAN_SECONDS);
+    leaned = leaned.map((value, i) => value + (target[i] - value) * part);
+    if (mouse || Math.hypot(...leaned) > .001) {
+      svg.style.transform = `perspective(900px) rotateX(${(-leaned[1] * LEAN).toFixed(3)}deg) rotateY(${(leaned[0] * LEAN).toFixed(3)}deg)`;
+    }
+  }
+
+  /* The one loop. */
   function animate() {
     cancelAnimationFrame(frameId);
-    if (!view) return;
-    paint(reduceMotion.matches ? .15 : (performance.now() - started) / 1000 / view.seconds);
-    if (active && !reduceMotion.matches) frameId = requestAnimationFrame(animate);
+    const now = performance.now();
+    paintFigure(now);
+    if (scored && !view) paintScore(now);
+    lean(now);
+    if (active && !reduceMotion.matches && (view || scored)) frameId = requestAnimationFrame(animate);
   }
-  reduceMotion.addEventListener("change", animate);
+
+  /* Coming back to the game shows how things ended, not the middle of them. */
+  function settle() {
+    const back = performance.now() - SETTLED * 1000;
+    started = Math.min(started, back);
+    answeredAt = Math.min(answeredAt, back);
+    scoredAt = Math.min(scoredAt, back);
+    cards.forEach(card => { card.from = Math.min(card.from ?? back, back); });
+    dom.board.querySelectorAll(".judge-fresh").forEach(node => node.classList.remove("judge-fresh"));
+  }
+
+  reduceMotion.addEventListener("change", () => {
+    if (reduceMotion.matches) { dropCards(); settle(); } else if (scored && !view) watchCards();
+    animate();
+  });
+  window.addEventListener("pointermove", event => { if (event.pointerType === "mouse") mouse = [event.clientX, event.clientY]; });
+  document.addEventListener("pointerout", event => { if (!event.relatedTarget) mouse = null; });
 
   /* --- wiring --- */
 
@@ -456,9 +662,10 @@ export function createJudge(dom, { loadCases, findExhibit, countBlackHoles, onOp
     /* Opening the view keeps a round in progress; a link to a numbered round
        always deals that round. The tutorial comes first, once. */
     async activate(wantedSeed) {
+      const returning = !active;
       active = true;
       if (!await ensureCases()) return;
-      if (hand.length && (!wantedSeed || wantedSeed === seed)) { animate(); return; }
+      if (hand.length && (!wantedSeed || wantedSeed === seed)) { if (returning) settle(); animate(); return; }
       start(wantedSeed);
       if (taught()) showCase(); else showLesson(0, { focus: false });
     },
