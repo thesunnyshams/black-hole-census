@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { EVIDENCE_TIERS, TIER_BY_METHOD, blackHolesIn, companionMass, isBlackHole } from "../js/physics.js";
 import { story } from "../js/ui/story.js";
-import { REASONS, VERDICT_LABELS, deal, drawable, explain, hasThickRing, shortcut } from "../js/ui/judge-cases.js";
+import { COUNTED, REASONS, ROUND, VERDICT_LABELS, clueRecord, deal, drawable, explain, failing, levelOf } from "../js/ui/judge-cases.js";
 
 const curated = JSON.parse(fs.readFileSync("data/blackholes.json", "utf8")).records;
 const expandedPayload = JSON.parse(fs.readFileSync("data/expanded-records.json", "utf8"));
@@ -139,24 +139,32 @@ for (const item of cases) {
   if (Math.abs(companionMass(massFunction, item.starMass) / item.darkMass - 1) > .01) issues.push(`${item.name}: mass does not follow from its orbit`);
 }
 
-/* A round number is a promise that someone else will see the same ten. */
-for (let seed = 1000; seed < 10000; seed += 37) {
+/* A round number is a promise that someone else will see the same ten. And the
+   counted cases are a promise too: the clues taught by then are enough to get
+   every one of them right, so nobody loses for following what the page said. */
+const TAUGHT = ["lap", "weight", "ring"];
+for (let seed = 1000; seed < 10000; seed += 1) {
   const round = deal(cases, seed);
   const again = deal(cases, seed);
-  if (round.length !== 10 || new Set(round.map(item => item.id)).size !== 10) issues.push(`round ${seed} does not hold ten different cases`);
+  if (round.length !== ROUND || round.some(item => !item) || new Set(round.map(item => item.id)).size !== ROUND) { issues.push(`round ${seed} does not hold ten different cases`); continue; }
   if (round.some((item, index) => item.id !== again[index].id)) issues.push(`round ${seed} is not repeatable`);
-  if (!["solid", "uncertain", "refuted"].every(verdict => round.some(item => item.verdict === verdict))) issues.push(`round ${seed} is missing a verdict`);
+  round.slice(0, COUNTED).forEach((item, index) => {
+    const taught = TAUGHT.slice(0, levelOf(index) + 1);
+    const call = failing(item).some(clue => taught.includes(clue)) ? "refuted" : "solid";
+    if (item.verdict !== call) issues.push(`round ${seed}, case ${index + 1}: the clues taught so far give the wrong answer`);
+  });
+  for (let level = 0; level < 3; level += 1) {
+    if (new Set(round.slice(level * 3, level * 3 + 3).map(item => item.verdict)).size !== 2) issues.push(`round ${seed}: clue ${level + 1} is taught with only one kind of answer`);
+  }
 }
-/* The tutorial teaches two checks. If a data update ever made them a poor
-   guide, the page would be teaching people to be wrong. */
-const agreed = drawable(cases).filter(item => shortcut(item) === item.verdict).length;
-if (agreed / drawable(cases).length < .75) issues.push(`the two Judge checks agree with only ${agreed} of ${drawable(cases).length} verdicts`);
-/* And it says a thick ring is a warning: true of most of them, and of every
-   rejected case the two checks would have called a black hole. */
-const thick = drawable(cases).filter(hasThickRing);
-if (thick.filter(item => item.verdict === "refuted").length / thick.length < .7) issues.push("a thick ring no longer points to a false alarm");
-const fooled = drawable(cases).filter(item => shortcut(item) === "solid" && item.verdict === "refuted");
-if (!fooled.length || !fooled.every(hasThickRing)) issues.push("a rejected case passes both checks without a thick ring to give it away");
+/* The game teaches three clues. If a data update ever made them a poor guide,
+   the page would be teaching people to be wrong. */
+const { right: agreed, of: decided } = clueRecord(cases);
+if (agreed / decided < .9) issues.push(`the Judge clues agree with only ${agreed} of ${decided} decided verdicts`);
+/* The only cases the clues get wrong are real black holes, and the page has
+   words for those with a quick lap or a thick ring but not for a light one. */
+const missed = drawable(cases).filter(item => item.verdict !== "uncertain" && (failing(item).length ? "refuted" : "solid") !== item.verdict);
+if (missed.some(item => item.verdict === "refuted" || failing(item).includes("weight"))) issues.push("a decided case breaks the Judge clues in a way the page cannot explain");
 if (drawable(cases).length !== 119) issues.push(`expected 119 cases with a path on the sky, found ${drawable(cases).length}`);
 
 /* What each exhibit opens with has to be whole, short, honest about limits and,

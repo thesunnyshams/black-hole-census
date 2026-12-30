@@ -8,7 +8,7 @@ I got inspired to build Black Hole Census around that idea as a museum exhibit. 
 
 The problem it solves in education is fragmentation. A student researching black holes will meet X-ray binaries in one place, dormant candidates in another, supermassive galaxy-centre giants in a third, gravitational-wave events in a fourth, and each with their own conventions and uncertainties. There aren't many interactive, modern platforms that put them side by side. Black Hole Census does, on a single logarithmic chart, without flattening the differences that made them hard to compare.
 
-It also has a game in it. In December 2026 the Gaia team published 126 stars that seem to circle something unseen. They accepted 26 as black holes, rejected 71 and left 29 open. **Judge** deals ten of those real cases, draws each star's published orbit, and asks for a verdict before showing the team's. A short tutorial teaches the two checks you need, no physics required. A round has a number, so `#judge-4821` deals the same ten to anyone.
+It also has a game in it. In December 2026 the Gaia team published 126 stars that seem to circle something unseen. They accepted 26 as black holes, rejected 71 and left 29 open. **Judge** deals ten of those real cases, draws each star's published orbit, and asks for a verdict before showing the team's. It teaches three clues as you play, no physics required, and keeps the black holes you find. A round has a number, so `#judge-4821` deals the same ten to anyone.
 
 ## Building it with Codex
 

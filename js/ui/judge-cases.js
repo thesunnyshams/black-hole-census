@@ -2,7 +2,7 @@
    the validator can check that every published verdict has an explanation.
    Reasons are the Gaia team's, from the archive table and arXiv:2612.04279. */
 
-export const VERDICT_LABELS = { solid: "Black hole", uncertain: "Can't tell", refuted: "False alarm" };
+export const VERDICT_LABELS = { solid: "Black hole", uncertain: "Nobody knows yet", refuted: "False alarm" };
 
 export const REASONS = {
   "bad bootstrap": "The team worked out the orbit 500 times and kept getting different answers.",
@@ -26,10 +26,58 @@ export function drawable(cases) {
   return cases.filter(item => item.wobbleMas != null);
 }
 
-/* The same number always deals the same ten, so a round can be sent to
-   someone else as a link. The mix follows the real list: about a quarter
-   accepted, a quarter left open, half rejected. */
-export function deal(cases, seed, size = 10) {
+/* Three clues, taught one at a time. They stand in for the team's full analysis
+   and are this project's shortcut, not the team's method; the page says so and
+   says how often they agree. One bad clue is enough to doubt a case.
+
+   lap     A pattern in the results: most rejected orbits are short ones, where
+           two stars blurred together can pass for a wobble.
+   weight  Close to a rule the paper does use: a companion that might be under
+           twice its star's mass could just be another star.
+   ring    How uncertain the size of the wobble is next to the wobble itself,
+           drawn as the width of the ring. Every slow, heavy case the team threw
+           out has a ring at least this thick. */
+export const QUICK_LAP_DAYS = 150;
+export const HEAVY_RATIO = 2;
+export const THICK_RING = .11;
+
+export function leastRatio(item) {
+  return item.starMass == null || item.darkMassLower == null ? null : item.darkMassLower / item.starMass;
+}
+
+export function hasThickRing(item) {
+  return item.wobbleError / item.wobbleMas > THICK_RING;
+}
+
+/* The clues that speak against a case, in the order they are taught. */
+export function failing(item) {
+  const ratio = leastRatio(item);
+  return [
+    item.periodDays < QUICK_LAP_DAYS && "lap",
+    !(ratio != null && ratio > HEAVY_RATIO) && "weight",
+    hasThickRing(item) && "ring"
+  ].filter(Boolean);
+}
+
+/* How often the clues agree with the team, over every case the team decided. */
+export function clueRecord(cases) {
+  const decided = drawable(cases).filter(item => item.verdict !== "uncertain");
+  return { right: decided.filter(item => (failing(item).length ? "refuted" : "solid") === item.verdict).length, of: decided.length };
+}
+
+/* A round is three cases for each clue, and then one the clues do not settle. */
+export const ROUND = 10, COUNTED = 9;
+export const levelOf = index => Math.floor(index / 3);
+
+/* The same number always deals the same ten, so a round can be sent to someone
+   else as a link.
+
+   The first nine are chosen so that the clues taught by then are enough to get
+   each one right, starting with the plainest. That is easier than the real list,
+   where about one in five was a black hole, and the page says that too. The
+   last is either one the team left open or one of the five real black holes
+   that break a clue. */
+export function deal(cases, seed) {
   let state = seed >>> 0;
   const random = () => {
     state = (state + 0x6d2b79f5) >>> 0;
@@ -46,40 +94,20 @@ export function deal(cases, seed, size = 10) {
     }
     return copy;
   };
-  const pool = drawable(cases);
-  const take = (verdict, count) => shuffle(pool.filter(item => item.verdict === verdict)).slice(0, count);
-  const solid = 2 + Math.floor(random() * 2), uncertain = 2 + Math.floor(random() * 2);
-  return shuffle([...take("solid", solid), ...take("uncertain", uncertain), ...take("refuted", size - solid - uncertain)]);
-}
+  const deck = shuffle(drawable(cases));
+  const take = test => deck.splice(deck.findIndex(test), 1)[0];
 
-/* Two yes or no questions that stand in for the team's full analysis. They are
-   this project's shortcut, not the team's method, and the page says so and says
-   how often they agree. The second question is close to a rule the paper does
-   use: a companion that might be under twice its star's mass stays uncertain.
-   The first is a pattern in the results: most rejected orbits are short ones,
-   where two stars blurred together can pass for a wobble. */
-export const QUICK_LAP_DAYS = 150;
-export const HEAVY_RATIO = 2;
+  const real = item => item.verdict === "solid" && !failing(item).length;
+  const alarm = clue => item => item.verdict === "refuted" && failing(item)[0] === clue && (clue !== "weight" || leastRatio(item) != null);
+  const plainReal = item => real(item) && item.periodDays > 500;
+  const plainAlarm = item => alarm("lap")(item) && item.periodDays < 100;
 
-export function leastRatio(item) {
-  return item.starMass == null || item.darkMassLower == null ? null : item.darkMassLower / item.starMass;
-}
-
-export function shortcut(item) {
-  if (item.periodDays < QUICK_LAP_DAYS) return "refuted";
-  const ratio = leastRatio(item);
-  return ratio != null && ratio > HEAVY_RATIO ? "solid" : "uncertain";
-}
-
-/* The third clue, which the two checks leave out and the picture draws: how
-   uncertain the size of the wobble is next to the wobble itself. It is the
-   width of the ring. Every slow, heavy case the team threw out has a ring at
-   least this thick, and most thick rings of any kind were thrown out. Three real
-   black holes have one too, so it is a warning and not a rule. */
-export const THICK_RING = .11;
-
-export function hasThickRing(item) {
-  return item.wobbleError / item.wobbleMas > THICK_RING;
+  const first = [take(plainReal), take(plainAlarm), take(random() < .5 ? plainReal : plainAlarm)];
+  const second = [take(alarm("weight")), take(real), take(random() < .5 ? real : alarm("lap"))];
+  const luck = random();
+  const third = [take(alarm("ring")), take(real), take(luck < .5 ? real : luck < .75 ? alarm("lap") : alarm("weight"))];
+  const last = take(random() < .4 ? item => item.verdict === "solid" && failing(item).length : item => item.verdict === "uncertain");
+  return [...shuffle(first), ...shuffle(second), ...shuffle(third), last];
 }
 
 export function explain(item) {

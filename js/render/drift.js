@@ -14,8 +14,9 @@
 
 /* How quickly each answers: about nine tenths of the way in 2.3 of these. */
 const LEAN_SECONDS = .11, APPEAR_SECONDS = .07, FADE_SECONDS = .3;
-/* A hand that has sent nothing for this long, in ms, has stopped. */
-const STOPPED = 45;
+/* A moving hand is heard from every frame. One that has been silent this long,
+   in ms, is slowing, and after the second it has stopped. */
+const SLOWING = 18, STOPPED = 50;
 /* The furthest ahead the ring ever aims, in ms: two slow frames. */
 const FURTHEST = 50;
 
@@ -70,7 +71,8 @@ export function createDrift(THREE, { stage, reduceMotion }) {
         /* What is drawn now is seen about a frame from now. */
         frameTime += (Math.min(40, dt * 1000) - frameTime) * .1;
         const age = Math.max(0, performance.now() - newest.t);
-        const going = age < STOPPED ? speed() : null, ahead = Math.min(FURTHEST, age + frameTime);
+        const going = age < STOPPED ? speed() : null;
+        const ahead = Math.min(FURTHEST, age + frameTime) * Math.min(1, (STOPPED - age) / (STOPPED - SLOWING));
         spot.x = newest.x + (going ? going.x * ahead : 0);
         spot.y = newest.y + (going ? going.y * ahead : 0);
       }

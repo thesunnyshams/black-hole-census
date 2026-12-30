@@ -36,9 +36,9 @@ js/ui/
   detail.js           measurement panel
   lesson.js           the Learn library
   guide.js            study-guide responses
-  judge.js            the Judge view: dealing, drawing and scoring
+  judge.js            the Judge view: drawing, answering and scoring
   story.js            the plain line each exhibit opens with
-  judge-cases.js      the published reasons in plain words, and the two checks
+  judge-cases.js      the published reasons in plain words, the three clues, and the dealing
 data/
   blackholes.json     8 deeply reviewed featured records
   expanded-records.json  679 catalog-snapshot records
@@ -73,15 +73,27 @@ The three rebuild scripts each own one tier of `data/expanded-records.json` and 
 
 ## How Judge works
 
-`js/ui/judge.js`. A round is ten cases drawn from the 119 systems that have a published path on the sky. The seven found from velocities alone have nothing to draw. `deal()` turns a four-digit round number into the same ten every time, with two or three accepted systems, two or three uncertain ones, and the rest rejected, close to the real proportions.
+`js/ui/judge.js`. A round is ten cases drawn from the 119 systems that have a published path on the sky. The seven found from velocities alone have nothing to draw. `deal()` in `judge-cases.js` turns a four-digit round number into the same ten every time.
+
+The game is built to be got right. There are two answers, false alarm or black hole, and three clues, each taught by the case it is first needed on:
+
+| Cases | Clue | It points to a false alarm when |
+| --- | --- | --- |
+| 1 to 3 | the lap | one lap is under 150 days |
+| 4 to 6 | the weight | the hidden thing might be under twice its star's mass |
+| 7 to 9 | the ring | the error is more than 11% of the wobble |
+
+The first nine are picked so that the clues taught by then are enough to call each one, starting with the plainest. `validate-data.mjs` checks that for all 9,000 rounds. The tenth is not counted: it is either a case the Gaia team left open, or one of the five real black holes that break a clue. Someone who has finished a round gets all three clues from the first case on.
+
+This makes a round easier than the real list. About half the counted cases are black holes, against 26 of 126. The score page says the round was picked, and gives the real figure.
+
+**What rewards a right answer.** The words change the moment a button is pressed, before anything animates. Right answers in a row are counted. A black hole called correctly joins a collection of the 26 there are to find, kept in `localStorage` under `census-judge`, on that device only. New rounds lean toward black holes not found yet and cases not seen yet. There is no timer, no lives, no notifications and nothing that expires.
 
 The path is computed by `skyPosition()` in `js/physics.js` from the published size, eccentricity and three angles, and it is checked against known answers in `scripts/validate-physics.mjs`. The star moves at the speed Kepler's laws give it, with one lap squeezed into 2 to 15 seconds: real laps run from days to years, and the ones that are quicker in the sky are quicker on screen. The shaded band is the published error in the orbit's size. The catalog number is hidden until the visitor answers, because the team numbered its accepted systems 1 to 26.
 
-Judge is written for people with no physics. A four-step tutorial runs once, and "How to play" brings it back. It teaches two checks: is one lap longer than 150 days, and is the hidden thing at least twice as heavy as its star? `shortcut()` in `judge-cases.js` turns those into an answer, which matches the Gaia team on 98 of the 119 cases. The checks are this project's teaching shortcut, chosen after looking at the results, not the team's method. The tutorial says so, a case where they fail is marked as a tricky one after the answer, and `validate-data.mjs` fails if a data update drops the match below 75%.
+Judge is written for people with no physics. "How to play" shows every real case on each clue's own scale, so the line is something you can see the reason for. The clues are this project's teaching shortcut, chosen after looking at the results, not the team's method, and that page says so. They match the Gaia team on 87 of the 92 cases it decided, and `validate-data.mjs` fails if a data update drops that below 90%.
 
-The width of the ring is the clue that beats the shortcut. When the error is more than 11% of the wobble (`THICK_RING`), the case was usually rejected, and every rejected case that passes both checks has a ring that thick. Three accepted ones, Gaia BH4, BH5 and BH6, do too, so the page calls it a warning and not proof. The hints on the answer buttons stop after the third case, and the score is compared with what the two checks get alone.
-
-The game is also the way into the site. An accepted case offers its exhibit ("Meet Gaia BH18"), the exhibit offers the way back to the same case, and the score screen opens with the real black holes from that round, then Learn and the Census.
+The game is also the way into the site. An accepted case offers its exhibit ("Meet Gaia BH18"), the exhibit offers the way back to the same case, and the score screen shows the collection and three black holes from that round, then leads on to Learn and the Census.
 
 A shared round uses `play.html?round=8002`, which carries the game's own preview card and forwards to `#judge-8002`.
 

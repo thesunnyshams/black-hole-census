@@ -1,34 +1,43 @@
 /* judge.js: the visitor makes the call on a real suspected black hole, then
    sees what the Gaia team decided and why.
 
-   Written for someone who has never read an orbit. A case shows a picture and
-   two checks, each a dot on one side of a line or the other. The measurements
-   behind them wait under "The numbers", after the answer. The catalog number
-   waits too, because the team numbered its accepted systems 1 to 26. */
+   Written for someone who has never read an orbit, and meant to be got right.
+   There is nothing to read first: the first case teaches the first clue, and a
+   new clue arrives every third case. The answer comes the instant a button is
+   pressed, right answers in a row are counted, and every real black hole called
+   correctly goes into a collection of the 26 there are to find.
+
+   The measurements wait under "The numbers", after the answer. The catalog
+   number waits too, because the team numbered its accepted systems 1 to 26. */
 
 import { skyPosition } from "../physics.js";
 import { num } from "../util.js";
-import { HEAVY_RATIO, QUICK_LAP_DAYS, VERDICT_LABELS, deal, drawable, explain, hasThickRing, leastRatio, shortcut } from "./judge-cases.js";
+import { COUNTED, HEAVY_RATIO, QUICK_LAP_DAYS, VERDICT_LABELS, clueRecord, deal, drawable, explain, failing, hasThickRing, leastRatio, levelOf } from "./judge-cases.js";
 
-const ROUND = 10;
 /* A real lap takes anything from two days to twelve years. On screen it takes
-   between these, squeezed onto the same scale as the first check, so a quick
+   between these, squeezed onto the same scale as the first clue, so a quick
    lap looks quick before anyone has read a number. */
 const LAP_SECONDS = { quickest: 2.2, slowest: 15 };
-/* The answers carry their hint for the first few cases, and then stop. With it
-   always there, everyone who read the buttons got the same score. */
-const GUIDED = 3;
 const TRAIL = 16;
 /* Seconds, all of them slow on purpose. A new orbit is drawn in DRAW, its ring
    follows SWELL behind, and a false alarm takes APART to come loose. SETTLED is
    longer than any of it: a clock set that far back shows only the end. */
 const DRAW = 1.4, SWELL = .6, APART = 2.4, BREATH = 6, COUNT = 1.5, SETTLED = 5;
-/* The most the picture turns toward a mouse, in degrees, and how lazily. */
+/* The most the picture turns toward a mouse, in degrees, and how soon. */
 const LEAN = 4, LEAN_SECONDS = .11;
-const TAUGHT_KEY = "census-judge-taught";
-/* Each answer says which pair of checks points to it, so nobody has to hold
-   the rule in their head. */
-const ANSWERS = [["solid", "Slow lap, heavy"], ["uncertain", "Slow lap, light"], ["refuted", "Quick lap"]];
+const STORE_KEY = "census-judge";
+
+/* What each stage of a round asks. `title` and `copy` greet the first case of
+   it, and `again` is all the later ones need. */
+const STAGES = [
+  { clue: "lap", name: "The lap", title: "What is this star circling?", copy: "Slow laps can mean a black hole. Quick ones are usually a mistake.", again: "Slow lap, or quick?" },
+  { clue: "weight", name: "The weight", title: "New clue: weight", copy: "A black hole is much heavier than its star. If it's light, it could just be another star.", again: "Slow and heavy?" },
+  { clue: "ring", name: "The ring", title: "New clue: the ring", copy: "Look at the picture. A thin ring is a steady measurement. A thick one can't be trusted.", again: "Slow, heavy, and a thin ring?" },
+  { title: "Last one: trust your gut", copy: "The clues can be wrong here. Miss it and you lose nothing.", again: "" }
+];
+/* On the same sides as the clues: doubt on the left, belief on the right. */
+const ANSWERS = ["refuted", "solid"];
+const PRAISE = ["Right", "Yes", "Good eye", "Exactly", "Spot on"];
 
 const escapeHtml = value => String(value).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const suns = value => value >= 20 ? num(value, 0) : value.toFixed(1);
@@ -39,13 +48,13 @@ function lap(days) {
   return `${num(days / 365.25, 1)} years`;
 }
 
-/* --- the two checks -------------------------------------------------------- */
+/* --- the clues ------------------------------------------------------------- */
 
-/* Both checks are the same instrument: a log scale, a line, and a dot. Left of
+/* The first two are the same instrument: a log scale, a line, and a dot. Left of
    the line is a reason to doubt, right of it is a reason to believe. */
 const CHECKS = {
   lap: {
-    title: "One lap", low: "Quick", high: "Slow", mark: `${QUICK_LAP_DAYS} days`,
+    title: "One lap takes", low: "Quick", high: "Slow", mark: `${QUICK_LAP_DAYS} days`,
     from: 1.5, to: 5500, line: QUICK_LAP_DAYS,
     value: item => item.periodDays, text: item => lap(item.periodDays)
   },
@@ -65,20 +74,37 @@ const along = (check, value) => Math.log(value / check.from) / Math.log(check.to
 
 function track(check, value) {
   const line = along(check, check.line);
+  const lit = side => value != null && (value > check.line) === side ? ' class="on"' : "";
   /* --from is the way back to the line, where the dot sets out from. */
   return `<div class="judge-track" style="--line:${line.toFixed(1)}%" aria-hidden="true">
       ${value == null ? "" : `<i style="left:${along(check, value).toFixed(1)}%;--from:${(line - along(check, value)).toFixed(1)}"></i>`}
     </div>
-    <div class="judge-ends" style="--line:${line.toFixed(1)}%" aria-hidden="true"><span>${check.low}</span><b>${check.mark}</b><span>${check.high}</span></div>`;
+    <div class="judge-ends" style="--line:${line.toFixed(1)}%" aria-hidden="true"><span${lit(false)}>${check.low}</span><b>${check.mark}</b><span${lit(true)}>${check.high}</span></div>`;
 }
 
-function checkCard(check, item) {
-  const value = check.value(item);
+function clueCard(clue, item) {
+  if (clue === "ring") return `<div class="judge-check" data-clue="ring"><p><span>The ring is</span><strong data-ring aria-hidden="true">Thick or thin?</strong><span class="sr-only">${ringWord(item)}</span></p><div class="judge-rings" aria-hidden="true">${ringPicture(true)}<span>Thick</span><span>Thin</span>${ringPicture(false)}</div></div>`;
+  const check = CHECKS[clue], value = check.value(item);
   const side = value == null ? "" : value > check.line ? check.high : check.low;
-  return `<div class="judge-check"><p><span>${check.title}</span><strong>${check.text(item)}</strong><span class="sr-only">${side}</span></p>${track(check, value)}</div>`;
+  return `<div class="judge-check" data-clue="${clue}"><p><span>${check.title}</span><strong>${check.text(item)}</strong><span class="sr-only">${side}</span></p>${track(check, value)}</div>`;
 }
 
-/* The tutorial's version: every real case at once, so the line is something
+const ringWord = item => hasThickRing(item) ? "Thick" : "Thin";
+
+function ringPicture(thick) {
+  return `<svg viewBox="0 0 64 36" aria-hidden="true"><ellipse class="judge-ring-band" cx="32" cy="18" rx="24" ry="11" stroke-width="${thick ? 11 : 2}"/><ellipse class="judge-orbit" cx="32" cy="18" rx="24" ry="11"/></svg>`;
+}
+
+/* Which clue gave a false alarm away, or what a real one passed. */
+const TOLD = {
+  lap: item => `The clue: a quick lap, ${lap(item.periodDays)}.`,
+  weight: () => "The clue: too light.",
+  ring: () => "The clue: a thick, shaky ring."
+};
+const PASSED = [item => `A slow lap: ${lap(item.periodDays)}.`, () => "Slow and heavy.", () => "Slow, heavy, and a thin ring."];
+const BROKEN = { lap: "a quick lap", ring: "a thick ring" };
+
+/* The help page's version: every real case at once, so the line is something
    you can see the reason for rather than a rule to take on trust. */
 function spread(check, rows) {
   const line = along(check, check.line);
@@ -205,69 +231,73 @@ export function createJudge(dom, { loadCases, findExhibit, countBlackHoles, onOp
   let cases = null, meta = null, loading = null;
   let seed = null, hand = [], index = 0, answers = [], view = null, revealed = false;
   let active = false, frameId = 0, started = 0, step = 0, scored = false;
+  let streak = 0, longest = 0, fresh = [], counted = false;
   let answeredAt = 0, scoredAt = 0, cards = [], watcher = null;
-  let pause = 0;
   let mouse = null, leaned = [0, 0], lastFrame = 0;
-  const seen = new Set();
+
+  /* What is remembered between visits, on this device only. Storage can be
+     blocked outright, and then every visit is simply the first. */
+  const memory = { found: [], seen: [], best: 0, rounds: 0 };
+  try {
+    const kept = JSON.parse(localStorage.getItem(STORE_KEY)) || {};
+    for (const key of Object.keys(memory)) if (kept[key] != null && Array.isArray(kept[key]) === Array.isArray(memory[key])) memory[key] = kept[key];
+  } catch { /* starts fresh */ }
+  function remember() { try { localStorage.setItem(STORE_KEY, JSON.stringify(memory)); } catch { /* lasts as long as the page */ } }
+
+  /* Whoever has finished a round has met every clue, and gets them all from
+     the first case on. */
+  let veteran = memory.rounds > 0;
+  const clues = () => STAGES.slice(0, veteran ? 3 : Math.min(3, levelOf(index) + 1)).map(stage => stage.clue);
 
   function newSeed() {
-    /* Prefer a round that repeats as little as possible of what was dealt. */
+    /* Prefer a round with black holes still to be found and as little as
+       possible that was dealt before. The last case stays down to luck, until
+       the rare ones are all that is left. */
     let best = null;
-    for (let attempt = 0; attempt < 40; attempt += 1) {
-      const candidate = 1000 + Math.floor(Math.random() * 9000);
-      const repeats = deal(cases, candidate, ROUND).filter(item => seen.has(item.id)).length;
-      if (!best || repeats < best.repeats) best = { candidate, repeats };
-      if (!repeats) break;
+    for (let attempt = 0; attempt < 60; attempt += 1) {
+      const candidate = 1000 + Math.floor(Math.random() * 9000), dealt = deal(cases, candidate);
+      const worth = (memory.found.length < 20 ? dealt.slice(0, COUNTED) : dealt).reduce((sum, item) => sum
+        + (item.verdict === "solid" && !memory.found.includes(item.name) ? 2 : 0) - (memory.seen.includes(item.id) ? 1 : 0), 0);
+      if (!best || worth > best.worth) best = { candidate, worth };
     }
     return best.candidate;
   }
 
   function start(nextSeed) {
     seed = nextSeed || newSeed();
-    hand = deal(cases, seed, ROUND);
-    index = 0; answers = []; scored = false;
+    hand = deal(cases, seed);
+    index = 0; answers = []; fresh = []; scored = counted = false; longest = streak;
+    veteran = memory.rounds > 0;
     onRoundChange?.(seed);
   }
 
-  /* --- tutorial --- */
+  /* right, wrong, or open: a case the team itself never settled. */
+  function result(k) {
+    if (answers[k] == null) return "";
+    return hand[k].verdict === "uncertain" ? "open" : answers[k] === hand[k].verdict ? "agreed" : "differed";
+  }
 
-  /* Storage can be blocked outright, and then the tutorial simply shows again. */
-  function taught() { try { return localStorage.getItem(TAUGHT_KEY) === "1"; } catch { return false; } }
-  function markTaught() { try { localStorage.setItem(TAUGHT_KEY, "1"); } catch { /* shows again next time */ } }
+  /* --- how to play --- */
 
   function lessons() {
-    const pool = drawable(cases);
-    const of = verdict => pool.filter(item => item.verdict === verdict);
-    const right = pool.filter(item => shortcut(item) === item.verdict).length;
-    const example = pool.find(item => item.name === "Gaia BH1");
+    const of = verdict => drawable(cases).filter(item => item.verdict === verdict);
+    const { right, of: all } = clueRecord(cases);
     return [
       {
-        title: "What is this star circling?",
-        copy: "Something is pulling it around, but we can't see it. It could be a black hole. It could be a mistake.",
-        picture: () => { view = plot(example); return `<figure class="judge-figure">${figure(example, view)}</figure>`; },
-        next: "How do I tell?"
-      },
-      {
-        title: "Check 1: how long is one lap?",
+        title: "Clue 1: how long is one lap?",
         copy: "Quick laps are usually mistakes. Two stars close together can fool the telescope.",
-        picture: () => spread(CHECKS.lap, [{ label: "False alarms", items: of("refuted") }, { label: "Black holes", items: of("solid") }]),
-        next: "Next"
+        picture: () => spread(CHECKS.lap, [{ label: "False alarms", items: of("refuted") }, { label: "Black holes", items: of("solid") }])
       },
       {
-        title: "Check 2: is the hidden thing heavy?",
+        title: "Clue 2: is the hidden thing heavy?",
         copy: "It should be at least twice as heavy as its star. If it's lighter, it could just be another star.",
-        picture: () => spread(CHECKS.weight, [{ label: "Can't tell", items: of("uncertain") }, { label: "Black holes", items: of("solid") }]),
-        next: "Next"
+        picture: () => spread(CHECKS.weight, [{ label: "Left open", items: of("uncertain") }, { label: "Black holes", items: of("solid") }])
       },
       {
-        title: "Put them together",
-        copy: `This shortcut is ours, not the astronomers'. It gets ${right} of ${pool.length} right. To beat it, watch the ring: a thick one means a shaky measurement.`,
-        picture: () => `<ul class="judge-recipe">
-          <li><span>Quick lap</span><strong>${VERDICT_LABELS.refuted}</strong></li>
-          <li><span>Slow lap, light</span><strong>${VERDICT_LABELS.uncertain}</strong></li>
-          <li><span>Slow lap, heavy</span><strong>${VERDICT_LABELS.solid}</strong></li>
-        </ul>`,
-        next: answers.length ? "Back to the game" : "Start"
+        title: "Clue 3: is the ring thin?",
+        copy: "The ring is as wide as the measurement is unsure. One bad clue is enough to say false alarm.",
+        picture: () => `<div class="judge-rings judge-rings-large" aria-hidden="true"><div>${ringPicture(true)}<span>Thick: shaky</span></div><div>${ringPicture(false)}<span>Thin: steady</span></div></div>
+          <p class="judge-note">The clues are ours, not the astronomers'. They agree with the Gaia team on ${right} of ${all} cases.</p>`
       }
     ];
   }
@@ -279,56 +309,58 @@ export function createJudge(dom, { loadCases, findExhibit, countBlackHoles, onOp
     const all = lessons(), lesson = all[step];
     dom.board.innerHTML = `
       <div class="judge-lesson">
-        <div class="judge-progress"><p class="section-label">How to play, ${step + 1} of ${all.length}</p><button type="button" class="judge-link" data-play>${answers.length ? "Back to the game" : "Skip"}</button></div>
+        <div class="judge-progress"><p class="section-label">How to play, ${step + 1} of ${all.length}</p><button type="button" class="judge-link" data-play>Back to the game</button></div>
         <h2 tabindex="-1" data-lesson-title>${lesson.title}</h2>
         <p class="judge-copy">${lesson.copy}</p>
         ${lesson.picture()}
         <div class="judge-next">
-          <button type="button" class="judge-primary" ${step + 1 < all.length ? "data-lesson-next" : "data-play"}>${lesson.next}</button>
+          <button type="button" class="judge-primary" ${step + 1 < all.length ? "data-lesson-next" : "data-play"}>${step + 1 < all.length ? "Next" : "Back to the game"}</button>
           ${step ? `<button type="button" data-lesson-back>Back</button>` : ""}
         </div>
       </div>`;
     if (focus) dom.board.querySelector("[data-lesson-title]").focus({ preventScroll: true });
-    /* An example, not a case: it is shown already drawn. */
-    started = performance.now() - SETTLED * 1000;
     animate();
   }
 
   /* --- a case --- */
 
   function pips(extra = "") {
-    const squares = hand.map((item, k) => {
-      const state = answers[k] == null ? (k === index ? "now" : "todo") : answers[k] === item.verdict ? "agreed" : "differed";
-      return `<i class="${state}" style="--n:${k}"></i>`;
-    }).join("");
+    const squares = hand.map((item, k) => `<i class="${result(k) || (k === index ? "now" : "todo")}" style="--n:${k}"></i>`).join("");
     return `<span class="judge-pips${extra}" aria-hidden="true">${squares}</span>`;
   }
 
   function progress() {
-    return `<div class="judge-progress"><p class="section-label" tabindex="-1" data-case-label>Case ${index + 1} of ${hand.length}</p>${pips()}<button type="button" class="judge-link" data-help>How to play</button></div>`;
+    return `<div class="judge-progress"><p class="section-label" tabindex="-1" data-case-label>Case ${index + 1}<span> of ${hand.length}</span></p>${pips()}<span class="judge-streak"${streak < 2 ? " hidden" : ""}>${streak} in a row</span><button type="button" class="judge-link" data-help>How to play</button></div>`;
   }
 
   function showCase() {
-    const item = hand[index];
+    const item = hand[index], stage = STAGES[levelOf(index)];
+    const greet = index === COUNTED || (!veteran && index % 3 === 0);
     revealed = false;
-    seen.add(item.id);
+    delete dom.board.dataset.result;
+    if (!memory.seen.includes(item.id)) { memory.seen.push(item.id); remember(); }
     view = plot(item);
     dropCards();
     const done = answers[index] != null;
     started = performance.now() - (done ? SETTLED * 1000 : 0);
     dom.board.innerHTML = `${progress()}
+      <div class="judge-head${greet ? " judge-greet" : ""}" data-head role="status">
+        <h2>${greet ? stage.title : (veteran ? STAGES[2] : stage).again}</h2>
+        ${greet ? `<p>${stage.copy}</p>` : ""}
+      </div>
       <div class="judge-board${done ? "" : " judge-fresh"}">
-        <figure class="judge-figure">${figure(item, view)}<figcaption>${hasThickRing(item) ? "Thick ring: a shaky measurement." : "Thin ring: a steady measurement."}</figcaption></figure>
+        <figure class="judge-figure">${figure(item, view)}</figure>
         <div class="judge-side">
-          ${checkCard(CHECKS.lap, item)}${checkCard(CHECKS.weight, item)}
+          <div class="judge-clues${clues().length > 1 ? " several" : ""}">${clues().map(clue => clueCard(clue, item)).join("")}</div>
           <div class="judge-answer" data-answer>
             <div class="judge-choices" role="group" aria-label="What is the star circling?">
-              ${ANSWERS.map(([key, hint]) => `<button type="button" data-choice="${key}"><strong>${VERDICT_LABELS[key]}</strong>${index < GUIDED ? `<span>${hint}</span>` : ""}</button>`).join("")}
+              ${ANSWERS.map(key => `<button type="button" data-choice="${key}"><strong>${VERDICT_LABELS[key]}</strong></button>`).join("")}
             </div>
-            ${index === GUIDED ? `<p class="judge-unguided">You know the checks now, so no more hints.</p>` : ""}
           </div>
+          <div data-after></div>
         </div>
       </div>`;
+    if (!done && greet && index && index < COUNTED) dom.board.querySelector(`[data-clue="${stage.clue}"]`).classList.add("judge-new");
     if (done) { reveal(answers[index], { settled: true }); return; }
     animate();
   }
@@ -349,50 +381,80 @@ export function createJudge(dom, { loadCases, findExhibit, countBlackHoles, onOp
       `<div class="scale-fact"><dt>${term}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl><a href="${escapeHtml(meta.paper)}" target="_blank" rel="noopener">Read the Gaia paper</a></details>`;
   }
 
-  /* One line on how it could have been told. Someone who followed the two
-     checks and was still wrong deserves to hear that the case was the odd one,
-     not them. Someone who missed what the checks said gets shown it, on the
-     case they just missed. */
-  function lookBack(item, choice, pointed) {
-    const agreed = choice === item.verdict, thick = hasThickRing(item);
-    if (pointed !== item.verdict) {
-      const said = `"${VERDICT_LABELS[pointed].toLowerCase()}"`;
-      if (!thick || item.verdict !== "refuted") return `Tricky one: the two checks pointed to ${said}.`;
-      return agreed ? `Sharp. The two checks pointed to ${said}, but the thick ring gives it away.`
-        : `Tricky one: the two checks pointed to ${said}. The clue was the thick ring.`;
-    }
-    if (agreed) return "";
-    if (thick && choice === "refuted") return `A thick ring is a warning, not proof. ${item.verdict === "solid" ? "This one held up." : "This one is still open."}`;
-    if (leastRatio(item) == null && pointed === "uncertain") return "How to spot it: slow lap, can't be weighed.";
-    return `How to spot it: ${ANSWERS.find(([key]) => key === pointed)[1].toLowerCase()}.`;
+  /* What the answer says. The headline takes the place of the question, so the
+     eye is already on it. */
+  function said(item, choice) {
+    const right = choice === item.verdict, bad = failing(item);
+    if (item.verdict === "uncertain") return {
+      word: "No wrong answer", clue: "", title: VERDICT_LABELS.uncertain,
+      copy: `You said ${VERDICT_LABELS[choice].toLowerCase()}. The Gaia team left it open. ${explain(item)}`
+    };
+    const rare = item.verdict === "solid" && bad.length > 0;
+    return {
+      word: rare ? (right ? "You found a rare one" : "A rare one got away") : right ? PRAISE[(seed + index) % PRAISE.length] : "Not this time",
+      title: item.verdict === "solid" ? "It's a black hole" : "False alarm",
+      clue: rare ? `It has ${bad.map(clue => BROKEN[clue]).join(" and ")}, and it still held up.`
+        : item.verdict === "solid" ? PASSED[Math.min(clues().length, 3) - 1](item) : TOLD[bad[0]](item),
+      copy: explain(item)
+    };
+  }
+
+  /* All 26, as a row of dots. The one just found opens last. */
+  function strip(name) {
+    const all = cases.filter(item => item.verdict === "solid").map(item => item.name);
+    return `<div class="judge-found"><p>You found ${escapeHtml(name)}<span>${memory.found.length} of ${all.length}</span></p>
+      <div aria-hidden="true">${all.map(one => `<i class="${one === name ? "new" : memory.found.includes(one) ? "have" : ""}"></i>`).join("")}</div></div>`;
+  }
+
+  function nextLabel() {
+    if (index + 1 === hand.length) return "See your score";
+    if (index + 1 === COUNTED) return "One last case";
+    return !veteran && index % 3 === 2 ? `Unlock clue ${levelOf(index) + 2}` : "Next";
   }
 
   function reveal(choice, { settled = false } = {}) {
     const item = hand[index];
     if (revealed || !item) return;
     revealed = true;
+    const first = answers[index] == null;
     answers[index] = choice;
     answeredAt = performance.now() - (settled ? SETTLED * 1000 : 0);
-    const agreed = choice === item.verdict;
-    const pointed = shortcut(item);
-    const lookback = lookBack(item, choice, pointed);
+    const right = choice === item.verdict, open = item.verdict === "uncertain";
+    if (first && !open) {
+      /* The last case is a gamble, so losing it costs nothing. */
+      if (right) streak += 1; else if (index < COUNTED) streak = 0;
+      longest = Math.max(longest, streak);
+      memory.best = Math.max(memory.best, streak);
+      if (right && item.verdict === "solid" && !memory.found.includes(item.name)) { memory.found.push(item.name); fresh.push(item.name); }
+      remember();
+    }
+    const { word, title, clue, copy } = said(item, choice);
+    const isNew = settled ? "" : " judge-fresh";
     dom.board.querySelector(".judge-progress").outerHTML = progress();
-    dom.board.querySelector("[data-answer]").innerHTML = `
-      <div class="judge-verdict${settled ? "" : " judge-fresh"}" data-verdict="${item.verdict}" role="status">
-        <p class="judge-agree">${agreed ? "You got it. The Gaia team said" : "Not this time. The Gaia team said"}</p>
-        <h3>${VERDICT_LABELS[item.verdict]}</h3>
-        <p>${escapeHtml(explain(item))}</p>
-        ${lookback && `<p class="judge-lookback">${lookback}</p>`}
-      </div>
-      <div class="judge-next">
-        <button type="button" class="judge-primary" data-next>${index + 1 < hand.length ? "Next case" : "See your score"}</button>
-        ${item.verdict === "solid" ? `<button type="button" data-exhibit="${escapeHtml(item.name)}">Meet ${escapeHtml(item.name)}</button>` : ""}
-      </div>
-      ${numbers(item)}`;
+    if (!settled) dom.board.querySelector(".judge-streak").classList.toggle("judge-bump", right && streak > 1);
+    const head = dom.board.querySelector("[data-head]");
+    head.className = `judge-head judge-verdict${isNew}`;
+    /* Holds its height, so the picture stays put while the words change. */
+    if (!settled) head.style.minHeight = `${head.offsetHeight}px`;
+    head.innerHTML = `<h2><span>${word}.</span> ${title}.</h2>${clue && `<p>${clue}</p>`}`;
+    dom.board.dataset.result = open ? "open" : right ? "right" : "wrong";
+    const ring = dom.board.querySelector("[data-ring]");
+    if (ring) ring.textContent = ringWord(item);
+    const told = open ? [] : item.verdict === "refuted" ? failing(item).slice(0, 1) : failing(item).length ? failing(item) : clues();
+    for (const card of dom.board.querySelectorAll("[data-clue]")) card.classList.add(told.includes(card.dataset.clue) ? "told" : "quiet");
+    dom.board.querySelector(".judge-clues").classList.toggle("won", right && item.verdict === "solid");
+    dom.board.querySelector("[data-after]").innerHTML = `<div class="judge-why${isNew}">
+        ${right && item.verdict === "solid" ? strip(item.name) : ""}
+        <p>${escapeHtml(copy)}</p>
+        ${item.verdict === "solid" ? `<button type="button" class="judge-to-exhibit" data-exhibit="${escapeHtml(item.name)}">Meet ${escapeHtml(item.name)}</button>` : ""}
+      </div>${numbers(item)}`;
+    /* One button across the place of both answers, so it is under the pointer
+       or the thumb whichever was pressed. */
+    dom.board.querySelector("[data-answer]").innerHTML = `<div class="judge-next"><button type="button" class="judge-primary" data-next>${nextLabel()}</button></div>`;
     if (view) view.answer = item.verdict;
     if (item.verdict === "solid") showCompanion(item);
     dom.board.querySelector("[data-next]").focus({ preventScroll: true });
-    if (isStacked()) bringUpNext(settled || reduceMotion.matches);
+    if (!settled) toTop();
     animate();
   }
 
@@ -406,23 +468,44 @@ export function createJudge(dom, { loadCases, findExhibit, countBlackHoles, onOp
       `<path class="judge-dark-orbit" data-dark-orbit d=""/><circle data-halo class="judge-halo" r="0"/><circle data-dark class="judge-dark" r="0"/>`);
   }
 
-  function score() { return hand.filter((item, k) => answers[k] === item.verdict).length; }
+  function score() { return hand.slice(0, COUNTED).filter((item, k) => result(k) === "agreed").length; }
 
-  function verdictOnScore() {
-    const mine = score(), byRule = hand.filter(item => shortcut(item) === item.verdict).length;
-    if (mine > byRule) return `You beat the two checks, which get ${byRule}.`;
-    const missedRing = hand.some((item, k) => item.verdict === "refuted" && answers[k] !== "refuted" && shortcut(item) !== "refuted" && hasThickRing(item));
-    return `${mine === byRule ? "The same as the two checks on their own." : `The two checks on their own get ${byRule}.`}${missedRing ? " To beat them, be suspicious of thick rings." : ""}`;
+  function praise() {
+    const mine = score();
+    return mine === COUNTED ? "A perfect round." : mine >= 7 ? "That's a sharp eye." : mine >= 5 ? "You're getting the hang of it." : "The clues take a round to sink in.";
   }
 
-  /* The way from the game into the rest of the site. Whoever got this far has
-     just weighed two or three real black holes without knowing which, so those
+  /* What the round taught, one row for each clue. */
+  function learned() {
+    const { right, of } = clueRecord(cases);
+    return `<section class="judge-learned"><h3>Your clues</h3><ul>${STAGES.slice(0, 3).map((stage, level) => {
+      const marks = [0, 1, 2].map(k => result(level * 3 + k));
+      return `<li><span>${stage.name}</span><span class="judge-pips" role="img" aria-label="${marks.filter(mark => mark === "agreed").length} of 3">${marks.map((mark, k) => `<i class="${mark}" style="--n:${level * 3 + k}"></i>`).join("")}</span></li>`;
+    }).join("")}</ul>
+      <p class="judge-copy">Those three clues agree with the Gaia team on ${right} of ${of} real cases. Now you can read them too.</p></section>`;
+  }
+
+  /* Every real black hole there is to find. A found one opens its exhibit. */
+  function collection() {
+    const all = cases.filter(item => item.verdict === "solid").map(item => item.name);
+    const left = all.length - memory.found.length;
+    return `<section class="judge-collection" aria-labelledby="judge-collection-title">
+        <h3 id="judge-collection-title">Your black holes <span>${memory.found.length} of ${all.length}</span></h3>
+        <div>${all.map(name => memory.found.includes(name)
+          ? `<button type="button" class="${fresh.includes(name) ? "new" : ""}" data-exhibit="${escapeHtml(name)}" aria-label="${escapeHtml(name)}">${escapeHtml(name.replace("Gaia ", ""))}</button>`
+          : `<i aria-hidden="true">?</i>`).join("")}</div>
+        <p>${left ? `${fresh.length ? `${fresh.length} new this round. ` : ""}${left} still out there.` : "You found every one Gaia has."}</p>
+      </section>`;
+  }
+
+  /* The way from the game into the rest of the site. The ones found this round
      come first, and each has a page of its own to read. The numbers are read
      from that page, so the two can never disagree. */
   function meet() {
-    const real = hand.filter(item => item.verdict === "solid").map(item => ({ item, record: findExhibit(item.name) })).filter(({ record }) => record);
+    const real = hand.filter(item => item.verdict === "solid").map(item => ({ item, record: findExhibit(item.name) })).filter(({ record }) => record)
+      .sort((a, b) => fresh.includes(b.item.name) - fresh.includes(a.item.name)).slice(0, 3);
     return `<section class="judge-meet" aria-labelledby="judge-meet-title">
-        <h3 id="judge-meet-title">Meet the ${real.length} real ones</h3>
+        <h3 id="judge-meet-title">Meet ${real.length} from this round</h3>
         <div class="judge-meet-row">${real.map(({ item, record }) => `<button type="button" data-exhibit="${escapeHtml(item.name)}">
           ${thumbnail(item)}<span><strong>${escapeHtml(item.name)}</strong>About ${num(record.massSolar.value, 0)} Suns<br>About ${num(Number(record.distanceLy.value.toPrecision(2)), 0)} light-years away</span></button>`).join("")}</div>
         <p class="judge-onward"><button type="button" data-go="lesson">How else do we find them?</button><button type="button" data-go="census">See all ${num(countBlackHoles(), 0)}</button></p>
@@ -431,29 +514,33 @@ export function createJudge(dom, { loadCases, findExhibit, countBlackHoles, onOp
 
   function showScore() {
     scored = true;
+    delete dom.board.dataset.result;
     view = null;
     dropCards();
     scoredAt = performance.now();
+    if (!counted) { counted = true; memory.rounds += 1; }
+    remember();
     const mine = score();
     dom.board.innerHTML = `
       <p class="section-label">Round ${seed}</p>
-      <h2 class="judge-score" tabindex="-1" data-score><span class="sr-only">You got ${mine} of ${hand.length}</span><span aria-hidden="true">You got <span class="judge-count" data-count style="min-width:${String(mine).length}ch">${mine}</span> of ${hand.length}</span></h2>
-      ${pips(" judge-tally judge-fresh")}
-      <p class="judge-copy">${verdictOnScore()}</p>
-      ${meet()}
+      <h2 class="judge-score" tabindex="-1" data-score><span class="sr-only">You got ${mine} of ${COUNTED}</span><span aria-hidden="true">You got <span class="judge-count" data-count>${mine}</span> of ${COUNTED}</span></h2>
+      <p class="judge-copy">${praise()}${longest > 2 && longest !== mine ? ` ${longest} in a row${longest === memory.best && memory.rounds > 1 ? ", your best run yet" : ""}.` : ""}</p>
       <div class="judge-next">
-        <button type="button" class="judge-primary" data-share>Send these ten to a friend</button>
-        <button type="button" data-again>Ten new cases</button>
+        <button type="button" class="judge-primary" data-again>Next round</button>
+        <button type="button" data-share>Send this round to a friend</button>
       </div>
       <p class="judge-shared" data-shared role="status"></p>
-      <table class="judge-table">
+      ${collection()}
+      ${learned()}
+      ${meet()}
+      <details class="judge-numbers"><summary>All ten answers</summary><table class="judge-table">
         <caption class="sr-only">Your answers and the Gaia team's</caption>
         <thead><tr><th scope="col">Case</th><th scope="col">You</th><th scope="col">Gaia team</th></tr></thead>
-        <tbody>${hand.map((item, k) => `<tr class="${answers[k] === item.verdict ? "agreed" : "differed"}">
+        <tbody>${hand.map((item, k) => `<tr class="${result(k)}">
           <th scope="row">${item.name ? `<button type="button" data-exhibit="${escapeHtml(item.name)}">${escapeHtml(item.name)}</button>` : `Case ${k + 1}`}</th>
           <td>${VERDICT_LABELS[answers[k]]}</td><td>${VERDICT_LABELS[item.verdict]}</td></tr>`).join("")}</tbody>
-      </table>
-      <p class="judge-note">Real cases from the Gaia telescope, judged by its team in December 2026. New measurements could change some answers.</p>`;
+      </table></details>
+      <p class="judge-note">Real cases, judged by the Gaia team in December 2026. This round was picked so the clues work. In the full list of 126, only 26 held up.</p>`;
     dom.board.querySelector("[data-score]").focus({ preventScroll: true });
     toTop();
     watchCards();
@@ -483,7 +570,7 @@ export function createJudge(dom, { loadCases, findExhibit, countBlackHoles, onOp
     /* Not this page's own address: play.html carries the game's preview card,
        which a site reading a shared link could not get from after a hash. */
     const url = new URL(`play.html?round=${seed}`, location.href).href;
-    const text = `Black hole or false alarm? I got ${score()} of ${hand.length}. Try the same ten:`;
+    const text = `Black hole or false alarm? I got ${score()} of ${COUNTED}. Try the same round:`;
     const said = dom.board.querySelector("[data-shared]");
     try {
       if (navigator.share && window.matchMedia("(pointer: coarse)").matches) { await navigator.share({ text, url }); return; }
@@ -494,19 +581,7 @@ export function createJudge(dom, { loadCases, findExhibit, countBlackHoles, onOp
     }
   }
 
-  function isStacked() { return window.matchMedia("(max-width: 47.99rem)").matches; }
-  function toTop() { clearTimeout(pause); dom.panel.scrollTop = 0; dom.board.scrollTop = 0; }
-
-  /* On a phone the picture and the way on do not fit on one screen. The picture
-     is where the answer happens, so it gets to finish before the page moves on
-     to the button. Anyone who touches the page has taken over, and it stays
-     where they put it. */
-  function bringUpNext(atOnce) {
-    const go = behavior => dom.board.querySelector(".judge-next")?.scrollIntoView({ block: "end", behavior });
-    clearTimeout(pause);
-    if (atOnce) go("auto"); else pause = setTimeout(() => go("smooth"), 1900);
-  }
-  for (const type of ["pointerdown", "wheel", "keydown"]) dom.board.addEventListener(type, () => clearTimeout(pause), { passive: true, capture: true });
+  function toTop() { dom.panel.scrollTop = 0; dom.board.scrollTop = 0; }
 
   /* --- motion --- */
 
@@ -583,8 +658,7 @@ export function createJudge(dom, { loadCases, findExhibit, countBlackHoles, onOp
     });
   }
 
-  /* The picture turns a few degrees to face the mouse, well behind it. A finger
-     never moves it. */
+  /* The picture turns a few degrees to face the mouse. A finger never moves it. */
   function lean(now) {
     const passed = Math.min(.1, Math.max(0, (now - lastFrame) / 1000));
     lastFrame = now;
@@ -636,16 +710,28 @@ export function createJudge(dom, { loadCases, findExhibit, countBlackHoles, onOp
 
   /* --- wiring --- */
 
+  /* The arrows answer, on the sides the buttons are on. Enter is already on the
+     button that goes on. */
+  window.addEventListener("keydown", event => {
+    if (!active || event.metaKey || event.ctrlKey || event.altKey || event.target.closest?.("input, select, textarea, [role=tablist]")) return;
+    const choice = { ArrowLeft: ANSWERS[0], ArrowRight: ANSWERS[1] }[event.key];
+    if (!choice || revealed || !dom.board.querySelector("[data-choice]")) return;
+    event.preventDefault();
+    reveal(choice);
+  });
+
   dom.board.addEventListener("click", event => {
     const button = event.target.closest("button");
     if (!button) return;
     const has = name => name in button.dataset;
+    /* The second half of a double click would skip the answer. */
+    if (has("next") && performance.now() - answeredAt < 350) return;
     if (button.dataset.choice) reveal(button.dataset.choice);
     else if (has("help")) { showLesson(0); toTop(); }
     else if (has("lessonNext")) { showLesson(step + 1); toTop(); }
     else if (has("lessonBack")) { showLesson(step - 1); toTop(); }
     else if (has("play") || (has("next") && index + 1 < hand.length)) {
-      if (has("play")) markTaught(); else index += 1;
+      if (!has("play")) index += 1;
       showCase();
       if (!revealed) { toTop(); dom.board.querySelector("[data-case-label]").focus({ preventScroll: true }); }
     } else if (has("next")) showScore();
@@ -672,16 +758,16 @@ export function createJudge(dom, { loadCases, findExhibit, countBlackHoles, onOp
 
   return {
     /* Opening the view keeps a round in progress; a link to a numbered round
-       always deals that round. The tutorial comes first, once. */
+       always deals that round. */
     async activate(wantedSeed) {
       const returning = !active;
       active = true;
       if (!await ensureCases()) return;
       if (hand.length && (!wantedSeed || wantedSeed === seed)) { if (returning) settle(); animate(); return; }
       start(wantedSeed);
-      if (taught()) showCase(); else showLesson(0, { focus: false });
+      showCase();
     },
-    deactivate() { clearTimeout(pause); active = false; cancelAnimationFrame(frameId); },
+    deactivate() { active = false; cancelAnimationFrame(frameId); },
     get seed() { return seed; },
     /* What waits in the game for someone who left it to read. */
     get waiting() { return scored ? "your score" : `case ${index + 1}`; }

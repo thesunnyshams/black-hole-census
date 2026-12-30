@@ -43,7 +43,7 @@ Served as static files. Live at `shamseddin.net/blackhole-census` through a Verc
 ## Capabilities and Constraints
 
 - 687 sourced exhibits describing 1,297 individual black holes, plus 69 published upper limits.
-- Judge: 119 real Gaia DR4 cases to call before seeing the published verdict, in numbered rounds of ten, with a four-step tutorial that teaches two visual checks.
+- Judge: 119 real Gaia DR4 cases to call before seeing the published verdict, in numbered rounds of ten, taught one clue at a time as you play. Nine of the ten can always be called from the clues, and the black holes found are kept as a collection of 26.
 - Every view and every exhibit has its own link, kept in the URL hash.
 - No application backend, no API key, no database. Data and the study guide are local static files.
 - No installed npm dependencies. Three.js is the only automatic external runtime dependency, loaded as an ES module from unpkg.

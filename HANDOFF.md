@@ -8,6 +8,16 @@ Two parts: **where the project stands right now**, and **the design and build lo
 
 ---
 
+## Ready, not published: faster cursor and an easier Judge
+
+On branch `gaia-dr4`, on top of `961a720`, built 30 December 2026. Release stamp is already `2026-12-30-3`. Publishing is `git push origin gaia-dr4:main`, and waits for the user's yes.
+
+- **Cursor**: the black hole under the cursor sits on it and aims a little ahead, instead of trailing on purpose. Measured in Safari's engine: 180 ms behind before, 2 ms now. The lean, the light on the chart, the Judge picture and the drag all answer faster too. `js/render/drift.js`.
+- **Judge**: two answers, three clues taught one at a time, nine counted cases that the clues always settle, a run of right answers, and a collection of 26. See "How Judge works" in `docs/how-it-works.md`.
+- **Round numbers deal different cases from before**, so a score from an old round 8002 does not carry over. Round 8002 is in the user's drafted LinkedIn post.
+
+Not checked: a real iPhone, and touch in Safari.
+
 ## Released 30 December 2026: motion
 
 Built on branch `gaia-dr4`, on top of `9a538bd`, pushed to `main`. Release stamp is `2026-12-30-2`.
