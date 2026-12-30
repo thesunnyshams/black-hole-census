@@ -1,26 +1,20 @@
-# In progress: motion (30 December 2026)
+# Ready to publish: motion (30 December 2026)
 
-Not published. The live site is still commit 9a538bd. Everything here is local, on branch `gaia-dr4` in `.claude/worktrees/gaia-dr4`.
+Finished and tested, not published. The live site is still commit 9a538bd. Everything is on branch `gaia-dr4` in `.claude/worktrees/gaia-dr4`, stamped `2026-12-30-2`. **Publish only when the user says so**: push `gaia-dr4` to `main`.
 
-What was asked for: more motion, on scrolling and on moving, not only on clicking. Choices made: scrolling the front page falls toward the black hole; the view leans with the cursor and the cursor also bends light; the game, the black hole pages and the Census chart move more too; the feel is slow and heavy.
+What was asked for: more motion, on scrolling and on moving, not only on clicking. Slow and heavy.
 
-Done on `gaia-dr4`:
-- The fall: `js/ui/fall.js` (route, words, distance and clock), `js/render/lensing/fall.js` (exact light paths from 40 M down to the edge), `js/render/drift.js` (lean and cursor), new uniforms in `js/render/lensing/lensing.js`, sections in `index.html`, styles in `css/styles.css`.
-- The game: branch `motion-game` is merged. A phone now shows the answer for 1.9 s before it scrolls to the button.
-- Leaving part way down, the lean in other views and the slow-phone fallback are written, in the last commit, and not tested.
+- **Front page**: scrolling falls into the black hole. `js/ui/fall.js` (route, words, distance and clock), `js/render/lensing/fall.js` (light paths).
+- **Cursor or finger**: the view leans and light bends around it. `js/render/drift.js`.
+- **Black hole pages**: `js/render/exhibit/`. Mergers merge, Gaia's stars run on their published orbits, donor stars lose gas, discs turn. "What am I seeing?" says what moves and what is made up.
+- **Census chart**: marks arrive nearest first, a light follows the mouse. At rest it is pixel for pixel the old chart.
+- **Judge**: the path draws itself, answers animate, a phone shows the answer for 1.9 s before scrolling on.
 
-In flight, each in its own worktree next to this one:
-- `motion-pages` (`js/render/blackhole.js`): mergers, gas, orbits. Not reviewed or merged.
-- `motion-chart` (`js/render/census.js`): marks arriving, light round the cursor. Not reviewed or merged.
-If a branch has no commit beyond 9a538bd, look for uncommitted work in its worktree before starting over.
+Checked: `npm run verify` (118 new checks on the fall and its captions), Chrome at 1440x900, 375x740 and 812x375, reduced motion, and Safari's engine at 440x860 (60 frames a second throughout). Not checked: a real iPhone, and touch in Safari.
 
-Next:
-1. `PORT=8347 node scripts/serve.mjs`, then `node .motion-tools/robust.mjs` (keys, wheel, finger, leaving part way, reduced motion, 812x375, 375x600). Pictures go to a `shots` folder beside the script. `.motion-tools` is local and not committed.
-2. Review and merge `motion-pages`, then `motion-chart`.
-3. Add checks to `scripts/validate-lensing.mjs`: `azimuthFrom` against `traceFromCamera` from r = 2.02 to 40 (agreed to 3e-8 rad by hand), `secondsOutside`, and that the route only ever goes down.
-4. Update `docs/how-it-works.md`, `docs/scientific-policy.md` (hovering observer, exposure held steady, the cursor's own pull is invented), `DESIGN.md`, and the "What am I seeing?" note.
-5. Check on the iPhone simulator in Safari, then bump the `?v=` stamps, `judge-motion.css` included.
-6. Publish only when the user says so. Afterwards remove the three `motion-*` worktrees.
+Tried and dropped: getting the exhibits' shaders ready in the background while the front page is up. It made the front page stutter for seconds and the exhibits opened no faster.
+
+`.motion-tools/` (local, not committed) has the test scripts. `webkit/shot.swift` there drives Safari's engine in a hidden window, no simulator needed.
 
 ---
 

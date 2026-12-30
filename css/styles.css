@@ -818,7 +818,8 @@ a { color: var(--gold-300); }
   .intro-actions { display: grid; grid-template-columns: 1.7fr 1fr; gap: .55rem; margin-top: 1.15rem; }
   .intro-actions button { padding-inline: .6rem; }
   .intro-actions button:first-child { grid-column: 1 / -1; }
-  .intro-first > .intro-note { margin-top: .5rem; }
+  /* Room beside it for the cue, at every phone's width. */
+  .intro-first > .intro-note { margin-top: .5rem; max-width: calc(100% - 8rem); }
   .intro-first > .intro-cue { right: 1.25rem; bottom: max(1.1rem, env(safe-area-inset-bottom)); align-items: center; height: 2.75rem; font-size: var(--text-sm); }
   .intro-cue::after { height: 2rem; }
   .fall-end .intro-actions { width: 100%; }
