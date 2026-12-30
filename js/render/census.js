@@ -22,6 +22,25 @@ const METHOD_TOKENS = {
    sized up to match the visual area of a square. */
 const MARK = { measured: 3.3, limit: 3.7, remnant: 4.3 };
 
+/* Motion, in ms and CSS px. Everything eases out and nothing overshoots.
+
+   Opening the chart, marks arrive nearest first and farthest last: `spread` is
+   the wait for the farthest, `move` the drift in, `barAt` and `bar` when the
+   uncertainty bar starts to open and how long it takes. 2.2 s in all. A filter
+   change uses the same shape in 700 ms. */
+const OPENING = { spread: 1200, move: 700, barAt: 500, bar: 500 };
+const ARRIVAL = { spread: 250, move: 350, barAt: 150, bar: 300 };
+const LEAVE_MS = 500;
+/* How far below its value (towards nearer) a mark starts, and how far a
+   leaving one sinks. */
+const DRIFT = 26, SINK = 14;
+const CLOSE_MS = 1100, CLOSE_FROM = 22;
+/* The pointer's light: its reach, how far it trails the pointer, and how
+   slowly it comes up and dies away (time constants). */
+const LIGHT = { radius: 120, lag: 220, fade: 320 };
+
+const easeOut = t => 1 - (1 - Math.min(1, Math.max(0, t))) ** 3;
+
 /* Probe context for testing colour-syntax support. */
 const probe = document.createElement("canvas").getContext("2d");
 function paintable(value, fallback) {
@@ -75,6 +94,22 @@ export function createCensus(dom, records, onSelect) {
   const coverage = dom.coverage || document.getElementById("census-coverage");
   const methods = [...new Set(records.map(record => methodGroup(record.detectionMethod)))];
   const palette = readPalette();
+
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let frameId = 0, lastFrame = 0;
+  /* True from activate() until the first layout has sent the marks on their way. */
+  let opening = false;
+  /* The crop marks of the chosen exhibit: 0 wide open, 1 closed. */
+  const closing = { k: 1, t0: -1, delay: 0 };
+  const light = { x: 0, y: 0, s: 0, tx: 0, ty: 0, ts: 0 };
+  /* A copy of the settled picture, so a moving light does not redraw 1,300
+     marks every frame. */
+  const base = document.createElement("canvas");
+  const baseCtx = base.getContext("2d");
+  let baseValid = false;
+  /* Plot box, mass bands, anchor label and empty-state text, worked out once
+     per layout so that no frame has to measure anything. */
+  let scene = null;
 
   function escapeHtml(value) {
     return String(value ?? "").replace(/[&<>"]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[character]);
@@ -133,10 +168,6 @@ export function createCensus(dom, records, onSelect) {
     const overlayBottom = overlayRect.bottom - canvasRect.top + 28;
     return { ...base, t: Math.min(Math.max(base.t, Math.ceil(overlayBottom)), Math.max(base.t, cssH - 240)) };
   }
-  function plotW() { const p = pad(); return cssW - p.l - p.r; }
-  function plotH() { const p = pad(); return cssH - p.t - p.b; }
-  function sx(value) { const p = pad(); return p.l + (Math.log10(value) - x0) / (x1 - x0) * plotW(); }
-  function sy(value) { const p = pad(); return p.t + (1 - (Math.log10(value) - y0) / (y1 - y0)) * plotH(); }
 
   function filteredRecords() {
     return records.filter(record => {
@@ -202,19 +233,18 @@ export function createCensus(dom, records, onSelect) {
      end ticks. At 3px it survives the density of the supermassive cluster,
      where 1px lines were being overdrawn by their own markers. */
   function intervalBar(xLo, xHi, y, color) {
-    ctx.save();
-    ctx.globalAlpha = .42;
     ctx.fillStyle = color;
     ctx.fillRect(Math.round(Math.min(xLo, xHi)), Math.round(y) - 1, Math.max(Math.abs(xHi - xLo), 1), 3);
-    ctx.restore();
   }
 
   /* Corner marks rather than a ring: they read against a dense field without
      adding a filled shape that could be mistaken for another data point. */
-  function cropMarks(x, y, half, color, width) {
+  function cropMarks(x, y, half, color, width, spread = 0) {
     const arm = 4;
-    const left = Math.round(x - half) + .5, right = Math.round(x + half) - .5;
-    const top = Math.round(y - half) + .5, bottom = Math.round(y + half) - .5;
+    /* `spread` is added after rounding, so the closing in is smooth and ends
+       on the same pixels. */
+    const left = Math.round(x - half) + .5 - spread, right = Math.round(x + half) - .5 + spread;
+    const top = Math.round(y - half) + .5 - spread, bottom = Math.round(y + half) - .5 + spread;
     ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = "butt";
     ctx.beginPath();
     ctx.moveTo(left, top + arm); ctx.lineTo(left, top); ctx.lineTo(left + arm, top);
@@ -237,12 +267,10 @@ export function createCensus(dom, records, onSelect) {
     { label: "supermassive", populations: ["supermassive"] }
   ];
 
-  function drawBandLabels(p, w, h) {
+  function placeBandLabels(p, w) {
+    const placed = [];
     ctx.save();
     ctx.font = `10px ${palette.fontBody}`;
-    ctx.fillStyle = palette.landmark;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "alphabetic";
     let lastRight = -Infinity;
     for (const band of BANDS) {
       const xs = plotted
@@ -255,9 +283,22 @@ export function createCensus(dom, records, onSelect) {
       const half = ctx.measureText(text).width / 2 + 10;
       /* A label that would sit on the previous one says less than no label. */
       if (x - half < lastRight || x - half < p.l || x + half > p.l + w) continue;
+      placed.push({ text, x });
+      lastRight = x + half;
+    }
+    ctx.restore();
+    return placed;
+  }
+
+  function drawBandLabels({ p, bands }) {
+    ctx.save();
+    ctx.font = `10px ${palette.fontBody}`;
+    ctx.fillStyle = palette.landmark;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    for (const { text, x } of bands) {
       ctx.fillText(text, x, p.t - 8);
       line(x, p.t - 4, x, p.t + 4, palette.landmark, 1);
-      lastRight = x + half;
     }
     ctx.restore();
   }
@@ -265,23 +306,32 @@ export function createCensus(dom, records, onSelect) {
   /* The one object the brief singles out: it anchors the centre of the galaxy,
      and on a field of 596 identical marks it was a 3px square like any other.
      Named in the display face, the way the exhibit names it. */
-  function drawAnchor(p, w, h) {
+  const ANCHOR_TEXT = "Sagittarius A*";
+
+  function placeAnchor(p, w) {
     const point = plotted.find(item => item.record.id === "sagittarius-a-star");
-    if (!point || cssW < 700) return;
-    const text = "Sagittarius A*";
+    if (!point || cssW < 700) return null;
+    ctx.save();
+    ctx.font = `italic 14px ${palette.fontDisplay}`;
+    const width = ctx.measureText(ANCHOR_TEXT).width;
+    ctx.restore();
+    /* Leader goes up and to the right, unless that would leave the plot. */
+    return { point, width, flip: point.x + 18 + width > p.l + w };
+  }
+
+  function drawAnchor({ anchor }) {
+    if (!anchor) return;
+    const { point, width, flip } = anchor;
     ctx.save();
     ctx.font = `italic 14px ${palette.fontDisplay}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
-    const width = ctx.measureText(text).width;
-    /* Leader goes up and to the right, unless that would leave the plot. */
-    const flip = point.x + 18 + width > p.l + w;
     const dx = flip ? -1 : 1;
     const endX = point.x + dx * 16, endY = point.y - 16;
     line(point.x + dx * 6, point.y - 6, endX, endY, palette.landmark, 1);
     line(endX, endY, endX + dx * 10, endY, palette.landmark, 1);
     ctx.fillStyle = palette.selected;
-    ctx.fillText(text, flip ? endX - 14 - width : endX + 14, endY + 4);
+    ctx.fillText(ANCHOR_TEXT, flip ? endX - 14 - width : endX + 14, endY + 4);
     ctx.restore();
   }
 
@@ -289,7 +339,7 @@ export function createCensus(dom, records, onSelect) {
      tier C is empty in the current snapshot, and most method/population pairs
      do not co-occur. Without this the canvas simply went blank, which reads as
      a chart that broke rather than a question with no answers. */
-  function drawEmptyState(p, w, h) {
+  function emptyStateText() {
     /* Name the selected value rather than the control's title: "how the mass
        was found" does not fit inside a sentence, and the option the visitor
        actually picked is the thing they need to change. */
@@ -312,16 +362,20 @@ export function createCensus(dom, records, onSelect) {
     const recovery = active.length === 1
       ? "Pick another option, or reset it to bring the census back."
       : "Widen or reset one of them to bring the census back.";
+    return { reason, recovery };
+  }
 
+  function drawEmptyState({ p, w, h, empty }) {
+    if (!empty) return;
     const cx = p.l + w / 2, cy = p.t + h / 2;
     ctx.save();
     ctx.textAlign = "center";
     ctx.fillStyle = palette.axis;
     ctx.font = `italic 17px ${palette.fontDisplay}`;
-    ctx.fillText(reason, cx, cy - 6);
+    ctx.fillText(empty.reason, cx, cy - 6);
     ctx.fillStyle = palette.landmark;
     ctx.font = `12px ${palette.fontBody}`;
-    ctx.fillText(recovery, cx, cy + 18);
+    ctx.fillText(empty.recovery, cx, cy + 18);
     ctx.restore();
   }
 
@@ -337,14 +391,143 @@ export function createCensus(dom, records, onSelect) {
     else squareMark(x, y, MARK.measured, color);
   }
 
-  function draw() {
-    const visibleRecords = filteredRecords();
-    renderDataTable(visibleRecords);
-    if (!cssW) return;
+  /* One entry per plottable mass, made once. `plotted` is the filtered subset
+     in this order; positions are filled in by layout(). */
+  const distanceLo = Math.log10(Math.min(...distanceValues));
+  const distanceSpan = Math.log10(Math.max(...distanceValues)) - distanceLo || 1;
+  const points = records.flatMap(record => {
+    const distance = record.distanceLy?.value;
+    if (!Number.isFinite(distance)) return [];
+    const color = palette.methods[methodGroup(record.detectionMethod)] || palette.unknown;
+    const masses = plottableMasses(record);
+    return masses.map((item, index) => ({
+      record, item, color, distance, marker: markerFor(item),
+      /* How far up the distance axis, 0 to 1: the order of arrival. */
+      reach: (Math.log10(distance) - distanceLo) / distanceSpan,
+      /* The first component of a merger carries the line joining them. */
+      linked: index === 0 && record.kind === "merger-event" && masses.length > 1 ? masses : null,
+      x: 0, y: 0, xLo: null, xHi: null, linkLo: 0, linkHi: 0,
+      /* What is on screen now: opacity, offset down the distance axis and how
+         far the bar has opened. At rest a = g = 1 and dy = 0. */
+      on: false, busy: false, a: 0, dy: 0, g: 0,
+      fromA: 0, fromDy: 0, fromG: 0, t0: -1, delay: 0, timing: ARRIVAL
+    }));
+  });
+
+  function layout() {
+    const p = pad(), w = cssW - p.l - p.r, h = cssH - p.t - p.b;
+    const atX = value => p.l + (Math.log10(value) - x0) / (x1 - x0) * w;
+    const atY = value => p.t + (1 - (Math.log10(value) - y0) / (y1 - y0)) * h;
+    for (const point of points) {
+      const m = point.item.measurement;
+      point.x = atX(m.value);
+      point.y = atY(point.distance);
+      const bar = Number.isFinite(m.lower) && Number.isFinite(m.upper);
+      point.xLo = bar ? atX(m.lower) : null;
+      point.xHi = bar ? atX(m.upper) : null;
+      if (point.linked) {
+        const xs = point.linked.map(item => atX(item.measurement.value));
+        point.linkLo = Math.min(...xs); point.linkHi = Math.max(...xs);
+      }
+    }
+    return { p, w, h };
+  }
+
+  function settle(point) {
+    point.busy = false;
+    point.a = point.g = point.on ? 1 : 0;
+    point.dy = 0;
+  }
+
+  /* Starts from whatever is on screen, so a filter flipped back halfway does
+     not jump. The clock starts on the first frame, not now: building the data
+     table can hold that frame up, and the motion should not be spent waiting. */
+  function send(point, timing) {
+    const unseen = point.a <= 0;
+    point.fromA = point.a;
+    point.fromDy = unseen ? DRIFT : point.dy;
+    point.fromG = unseen ? 0 : point.g;
+    point.dy = point.fromDy;
+    point.g = point.fromG;
+    point.timing = timing;
+    point.delay = point.on && unseen ? timing.spread * point.reach : 0;
+    point.t0 = -1;
+    point.busy = true;
+  }
+
+  function step(point, now) {
+    if (point.t0 < 0) point.t0 = now + point.delay;
+    const t = now - point.t0;
+    if (!point.on) {
+      const e = easeOut(t / LEAVE_MS);
+      point.a = point.fromA * (1 - e);
+      point.dy = point.fromDy + (SINK - point.fromDy) * e;
+      if (t >= LEAVE_MS) settle(point);
+      return;
+    }
+    const { move, barAt, bar } = point.timing;
+    const e = easeOut(t / move);
+    point.a = point.fromA + (1 - point.fromA) * e;
+    point.dy = point.fromDy * (1 - e);
+    point.g = point.fromG + (1 - point.fromG) * easeOut((t - barAt) / bar);
+    if (t >= Math.max(move, barAt + bar)) settle(point);
+  }
+
+  function sync(visibleRecords) {
+    const visible = new Set(visibleRecords);
+    const timing = opening ? OPENING : ARRIVAL;
+    for (const point of points) {
+      const wanted = visible.has(point.record);
+      if (wanted === point.on) continue;
+      point.on = wanted;
+      if (active && !still.matches && (wanted || point.a > 0)) send(point, timing);
+      else settle(point);
+    }
+    plotted = points.filter(point => point.on);
+    if (opening) {
+      opening = false;
+      const chosen = plotted.find(point => point.record.id === selectedId);
+      if (chosen) closeIn(timing.spread * chosen.reach + timing.move * .6);
+    }
+  }
+
+  function closeIn(delay) {
+    closing.k = 0; closing.t0 = -1; closing.delay = delay;
+  }
+
+  /* One mark with its bar and arrow, at the given strengths. The arrow and the
+     hollow square always share one opacity and one position, so a limit never
+     passes for a measurement on the way in or out. */
+  function paintPoint(point, markAlpha, barAlpha) {
+    const { x, y, color, g, marker } = point;
+    if (point.dy) ctx.setTransform(dpr, 0, 0, dpr, 0, point.dy * dpr);
+    if (point.xLo !== null && g > 0) {
+      ctx.globalAlpha = barAlpha;
+      intervalBar(g < 1 ? x + (point.xLo - x) * g : point.xLo, g < 1 ? x + (point.xHi - x) * g : point.xHi, y, color);
+    }
+    ctx.globalAlpha = markAlpha;
+    const qualifier = point.item.measurement.qualifier;
+    if (qualifier === "lower-limit") limitArrow(x, y, 1, color);
+    if (qualifier === "upper-limit") limitArrow(x, y, -1, color);
+    drawMark(marker, x, y, color);
+    if (point.dy) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function paintRecordPoint(point) {
+    if (point.a <= 0) return;
+    if (point.linked) {
+      ctx.globalAlpha = point.a;
+      line(point.linkLo, point.y + point.dy, point.linkHi, point.y + point.dy, palette.merger, 1.2);
+    }
+    paintPoint(point, point.a, .42 * point.a);
+    ctx.globalAlpha = 1;
+  }
+
+  function paintScene() {
     ctx.clearRect(0, 0, cssW, cssH);
     ctx.fillStyle = palette.backdrop;
     ctx.fillRect(0, 0, cssW, cssH);
-    const p = pad(), w = plotW(), h = plotH();
+    const { p, w, h } = scene;
     /* The mass axis now runs from a few solar masses to tens of billions, so it
        is one gridline per decade. Narrow viewports keep every line but label
        only every other one, which is the only way the labels stay readable. */
@@ -358,7 +541,7 @@ export function createCensus(dom, records, onSelect) {
     ctx.textAlign = "center";
     for (const [index, tick] of massTicks.entries()) {
       if (Math.log10(tick) < x0 || Math.log10(tick) > x1) continue;
-      const x = sx(tick); line(x, p.t, x, p.t + h, palette.grid);
+      const x = p.l + (Math.log10(tick) - x0) / (x1 - x0) * w; line(x, p.t, x, p.t + h, palette.grid);
       if (sparseLabels && index % 2 === 1) continue;
       const label = tick >= 1e9 ? `${tick / 1e9}b` : tick >= 1e6 ? `${tick / 1e6}m` : tick >= 1e3 ? `${tick / 1e3}k` : String(tick);
       ctx.fillText(label, x, p.t + h + 21);
@@ -366,7 +549,7 @@ export function createCensus(dom, records, onSelect) {
     ctx.textAlign = "right";
     for (const tick of distanceTicks) {
       if (Math.log10(tick) < y0 || Math.log10(tick) > y1) continue;
-      const y = sy(tick); line(p.l, y, p.l + w, y, palette.grid);
+      const y = p.t + (1 - (Math.log10(tick) - y0) / (y1 - y0)) * h; line(p.l, y, p.l + w, y, palette.grid);
       const label = tick >= 1e9 ? `${tick / 1e9}b` : tick >= 1e6 ? `${tick / 1e6}m` : `${tick / 1e3}k`;
       ctx.fillText(label, p.l - 10, y + 3.5);
     }
@@ -374,28 +557,128 @@ export function createCensus(dom, records, onSelect) {
     ctx.fillText("black-hole mass estimate (solar masses, log scale)", p.l + w / 2, p.t + h + 48);
     ctx.save(); ctx.translate(16, p.t + h / 2); ctx.rotate(-Math.PI / 2); ctx.fillText("published distance estimate (light-years, log scale)", 0, 0); ctx.restore();
 
-    plotted = [];
-    for (const record of visibleRecords) {
-      const distance = record.distanceLy?.value;
-      if (!Number.isFinite(distance)) continue;
-      const masses = plottableMasses(record);
-      if (!masses.length) continue;
-      const color = palette.methods[methodGroup(record.detectionMethod)] || palette.unknown;
-      const y = sy(distance);
-      const positions = masses.map(item => ({ item, x: sx(item.measurement.value) }));
-      if (record.kind === "merger-event" && positions.length > 1) {
-        line(Math.min(...positions.map(item => item.x)), y, Math.max(...positions.map(item => item.x)), y, palette.merger, 1.2);
-      }
-      for (const position of positions) {
-        const m = position.item.measurement;
-        if (Number.isFinite(m.lower) && Number.isFinite(m.upper)) intervalBar(sx(m.lower), sx(m.upper), y, color);
-        if (m.qualifier === "lower-limit") limitArrow(position.x, y, 1, color);
-        if (m.qualifier === "upper-limit") limitArrow(position.x, y, -1, color);
-        const marker = markerFor(position.item);
-        drawMark(marker, position.x, y, color);
-        plotted.push({ record, x: position.x, y, color, item: position.item, marker });
+    /* Leaving marks go underneath the ones that stay. */
+    for (const point of points) if (point.busy && !point.on) paintRecordPoint(point);
+    for (const point of plotted) paintRecordPoint(point);
+
+    drawEmptyState(scene);
+    drawBandLabels(scene);
+    drawAnchor(scene);
+
+    for (const point of plotted) {
+      if (point.record.id !== selectedId || closing.k <= 0) continue;
+      ctx.globalAlpha = closing.k;
+      cropMarks(point.x, point.y, 9, palette.selected, 1.5, (1 - closing.k) * CLOSE_FROM);
+      ctx.globalAlpha = 1;
+    }
+    /* The point a tap has settled on, marked so the readout is attached to a
+       visible target rather than floating over an undifferentiated cluster. */
+    for (const point of plotted) {
+      if (point.record.id === settledId) cropMarks(point.x, point.y, 13, palette.settled, 1.4);
+    }
+  }
+
+  /* The pointer's light: marks near it are screened over themselves, which
+     lifts their own colour, and two faint hairlines run back to the axes.
+     Nothing moves towards the pointer, because position is data. */
+  function paintLight() {
+    const { p, h } = scene;
+    const reach = LIGHT.radius * LIGHT.radius;
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    for (const point of plotted) {
+      const d = (point.x - light.x) ** 2 + (point.y - light.y) ** 2;
+      if (d >= reach || point.a <= 0) continue;
+      const f = (1 - d / reach) ** 2 * light.s * point.a;
+      paintPoint(point, .6 * f, .5 * f);
+    }
+    ctx.restore();
+    ctx.save();
+    ctx.globalAlpha = .16 * light.s;
+    line(p.l, light.y, light.x, light.y, palette.axis);
+    line(light.x, light.y, light.x, p.t + h, palette.axis);
+    ctx.restore();
+  }
+
+  function animating() {
+    return closing.k < 1 || points.some(point => point.busy);
+  }
+
+  function paint() {
+    if (!scene) return;
+    const lit = light.s > 0;
+    if (lit && baseValid) {
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalCompositeOperation = "copy";
+      ctx.drawImage(base, 0, 0);
+      ctx.restore();
+    } else {
+      paintScene();
+      if (lit && !animating()) {
+        base.width = dom.canvas.width; base.height = dom.canvas.height;
+        baseCtx.drawImage(dom.canvas, 0, 0);
+        baseValid = true;
       }
     }
+    if (lit) paintLight();
+  }
+
+  function lightMoving() {
+    return light.s !== light.ts || (light.s > 0 && (light.x !== light.tx || light.y !== light.ty));
+  }
+
+  function frame(now) {
+    frameId = 0;
+    const dt = lastFrame ? Math.min(64, now - lastFrame) : 16;
+    lastFrame = now;
+    if (animating()) {
+      baseValid = false;
+      for (const point of points) if (point.busy) step(point, now);
+      if (closing.k < 1) {
+        if (closing.t0 < 0) closing.t0 = now + closing.delay;
+        closing.k = easeOut((now - closing.t0) / CLOSE_MS);
+      }
+    }
+    if (lightMoving()) {
+      const follow = 1 - Math.exp(-dt / LIGHT.lag);
+      light.x += (light.tx - light.x) * follow;
+      light.y += (light.ty - light.y) * follow;
+      light.s += (light.ts - light.s) * (1 - Math.exp(-dt / LIGHT.fade));
+      if (Math.abs(light.tx - light.x) < .25 && Math.abs(light.ty - light.y) < .25) { light.x = light.tx; light.y = light.ty; }
+      if (Math.abs(light.ts - light.s) < .005) light.s = light.ts;
+    }
+    paint();
+    wake();
+  }
+
+  /* One loop, which stops as soon as nothing is moving. */
+  function wake() {
+    if (active && !frameId && (animating() || lightMoving())) frameId = requestAnimationFrame(frame);
+    else if (!frameId) lastFrame = 0;
+  }
+
+  function halt() {
+    cancelAnimationFrame(frameId);
+    frameId = 0; lastFrame = 0;
+    for (const point of points) settle(point);
+    closing.k = 1;
+    baseValid = false;
+  }
+
+  still.addEventListener("change", () => {
+    if (!still.matches) return;
+    halt();
+    light.x = light.tx; light.y = light.ty; light.s = light.ts;
+    paint();
+  });
+
+  function draw() {
+    const visibleRecords = filteredRecords();
+    renderDataTable(visibleRecords);
+    if (!cssW) return;
+    const box = layout();
+    sync(visibleRecords);
 
     if (coverage) {
       const plottedRecordCount = new Set(plotted.map(point => point.record.id)).size;
@@ -408,18 +691,15 @@ export function createCensus(dom, records, onSelect) {
         + (tierHidden ? ` · ${tierHidden} outside the selected evidence tier` : "");
     }
 
-    if (!plotted.length) drawEmptyState(p, w, h);
-    drawBandLabels(p, w, h);
-    drawAnchor(p, w, h);
-
-    for (const point of plotted.filter(point => point.record.id === selectedId)) {
-      cropMarks(point.x, point.y, 9, palette.selected, 1.5);
-    }
-    /* The point a tap has settled on, marked so the readout is attached to a
-       visible target rather than floating over an undifferentiated cluster. */
-    for (const point of plotted.filter(point => point.record.id === settledId)) {
-      cropMarks(point.x, point.y, 13, palette.settled, 1.4);
-    }
+    scene = {
+      ...box,
+      bands: placeBandLabels(box.p, box.w),
+      anchor: placeAnchor(box.p, box.w),
+      empty: plotted.length ? null : emptyStateText()
+    };
+    baseValid = false;
+    paint();
+    wake();
   }
 
   /* A fingertip is not a cursor. Fifteen pixels is a fair reach for a mouse
@@ -490,12 +770,34 @@ export function createCensus(dom, records, onSelect) {
        would tear down the readout the tap just put up. */
     if (!active || event.pointerType !== "mouse") return;
     const pos = pointerPosition(event), point = nearest(pos.x, pos.y);
+    carryLight(pos);
     if (!point) { dom.tooltip.style.display = "none"; dom.canvas.style.cursor = "default"; return; }
     dom.tooltip.innerHTML = describe(point, false);
     placeTip(pos, false, point.color);
     dom.canvas.style.cursor = "pointer";
   });
-  dom.canvas.addEventListener("pointerleave", () => { if (!settledId) dom.tooltip.style.display = "none"; });
+  dom.canvas.addEventListener("pointerleave", () => {
+    if (!settledId) dom.tooltip.style.display = "none";
+    carryLight(null);
+  });
+
+  /* The light is lit only over the plot itself. With reduced motion it sits
+     under the pointer with no lag. */
+  function carryLight(pos) {
+    if (!scene) return;
+    const { p, w, h } = scene;
+    const inside = !!pos && pos.x >= p.l && pos.x <= p.l + w && pos.y >= p.t && pos.y <= p.t + h;
+    if (inside) {
+      light.tx = pos.x; light.ty = pos.y;
+      /* Coming up from dark it starts here, not wherever it went out. */
+      if (light.s < .02) { light.x = pos.x; light.y = pos.y; }
+    }
+    light.ts = inside ? 1 : 0;
+    if (still.matches) {
+      light.x = light.tx; light.y = light.ty; light.s = light.ts;
+      paint();
+    } else wake();
+  }
 
   dom.canvas.addEventListener("click", event => {
     if (!active) return;
@@ -599,8 +901,24 @@ export function createCensus(dom, records, onSelect) {
 
   return {
     resize,
-    activate() { active = true; resize(); },
-    deactivate() { active = false; dom.tooltip.style.display = "none"; },
-    setSelected(id) { selectedId = id; draw(); }
+    activate() {
+      if (!active && !still.matches) {
+        opening = true;
+        for (const point of points) { point.on = false; settle(point); }
+      }
+      active = true;
+      resize();
+    },
+    deactivate() {
+      active = false;
+      dom.tooltip.style.display = "none";
+      light.s = light.ts = 0;
+      halt();
+    },
+    setSelected(id) {
+      if (id !== selectedId && active && !still.matches) closeIn(0);
+      selectedId = id;
+      draw();
+    }
   };
 }
