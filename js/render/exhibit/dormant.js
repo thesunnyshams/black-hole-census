@@ -83,21 +83,31 @@ export function createDormant(THREE, stage) {
 
   /* What is drawn is always somewhere between two orbits: a plain circle, for
      as long as the measured one has not arrived, and the measured one. */
-  const circle = { turn: new THREE.Quaternion().setFromEuler(new THREE.Euler(DISC_TILT.x, 0, DISC_TILT.z)), stretch: 0, lap: 17, half: 2 };
-  const real = { turn: new THREE.Quaternion(), stretch: 0, lap: 17, half: 2 };
+  const circle = { turn: new THREE.Quaternion().setFromEuler(new THREE.Euler(DISC_TILT.x, 0, DISC_TILT.z)), stretch: 0, lap: 17, half: 2, goal: 2, low: 0, drop: 0 };
+  const real = { turn: new THREE.Quaternion(), stretch: 0, lap: 17, half: 2, goal: 2, low: 0, drop: 0 };
+  const both = [circle, real];
   const turn = new THREE.Quaternion(), first = new THREE.Vector3(), second = new THREE.Vector3();
   let measured = false, blend = 0, mean = 0, hole = null, wanted = null, fitted = -1, ease = 1, asked = 0;
 
-  /* The largest this orbit can be drawn on this screen. */
+  /* The largest this orbit can be drawn on this screen. A long one that points
+     up at the title is let down a little, if that buys it enough. */
   function fit(orbit) {
+    orbit.drop = 0; orbit.goal = largest(orbit, 0);
+    for (const drop of [.35, .7]) {
+      const size = largest(orbit, drop);
+      if (size > orbit.goal * 1.12) { orbit.goal = size; orbit.drop = drop; }
+    }
+  }
+
+  function largest(orbit, drop) {
     let low = .3, high = 3.3 / (1 + orbit.stretch);
     first.set(1, 0, 0).applyQuaternion(orbit.turn);
     second.set(0, Math.sqrt(1 - orbit.stretch ** 2), 0).applyQuaternion(orbit.turn);
-    if (!fits(first.multiplyScalar(high), second.multiplyScalar(high), orbit.stretch, stage.room, .16)) {
+    if (!fits(first.multiplyScalar(high), second.multiplyScalar(high), orbit.stretch, stage.room, .16, drop)) {
       for (let step = 0, size = high; step < 14; step += 1) {
         const middle = (low + high) / 2;
         first.multiplyScalar(middle / size); second.multiplyScalar(middle / size); size = middle;
-        if (fits(first, second, orbit.stretch, stage.room, .16)) low = middle; else high = middle;
+        if (fits(first, second, orbit.stretch, stage.room, .16, drop)) low = middle; else high = middle;
       }
       return low;
     }
@@ -107,15 +117,19 @@ export function createDormant(THREE, stage) {
   function place(rate) {
     if (fitted !== stage.room.version) {
       fitted = stage.room.version;
-      circle.goal = Math.min(2.1, fit(circle));
-      if (measured) real.goal = fit(real);
+      fit(circle);
+      circle.goal = Math.min(2.1, circle.goal);
+      if (measured) fit(real);
     }
-    circle.half += (circle.goal - circle.half) * rate;
-    if (measured) real.half += (real.goal - real.half) * rate;
+    for (const orbit of both) {
+      orbit.half += (orbit.goal - orbit.half) * rate;
+      orbit.low += (orbit.drop - orbit.low) * rate;
+    }
 
     const k = smooth(0, 1, blend);
     const half = circle.half + (real.half - circle.half) * k, stretch = real.stretch * k;
     turn.slerpQuaternions(circle.turn, real.turn, k);
+    object.position.y = hole.object.position.y = -(circle.low + (real.low - circle.low) * k);
     uStretch.value = stretch;
     uAlong.value.set(half, 0, 0).applyQuaternion(turn);
     uAcross.value.set(0, half * Math.sqrt(1 - stretch * stretch), 0).applyQuaternion(turn);
@@ -138,14 +152,15 @@ export function createDormant(THREE, stage) {
     show({ record, hole: middle }) {
       hole = middle; wanted = record.name; measured = false; blend = 0; mean = 4.2; fitted = -1; ease = 1;
       const ticket = asked += 1;
-      circle.goal = 2; place(1);
+      place(1);
       orbitOf(record.name).then(orbit => {
         if (!orbit || ticket !== asked || wanted !== record.name) return;
         skyQuaternion(THREE, orbit, real.turn);
         real.stretch = orbit.eccentricity;
         real.lap = lapSeconds(orbit.periodDays);
         measured = true; fitted = -1; ease = 1;
-        real.goal = real.half = fit(real);
+        fit(real);
+        real.half = real.goal; real.low = real.drop;
       });
     },
     update(dt, still, arriving) {

@@ -54,6 +54,7 @@ export function createBlackHoleRenderer(THREE, scene) {
     for (const part of active) part.object.visible = false;
     active = [];
     current = record;
+    if (!group.parent) scene.add(group);
     arrival = 0; flareClock = 0; flares = false;
 
     const mass = displayMass(record)?.value || 10;

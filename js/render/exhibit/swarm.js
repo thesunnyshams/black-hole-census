@@ -15,9 +15,9 @@
 
 import { glowBlending } from "../glow.js";
 import { ORBIT_GLSL, fits } from "./orbit.js";
-import { DISC_TILT, FINISH, circling, hash, light, seeded } from "./stage.js";
+import { DISC_TILT, FINISH, SQUARED, circling, hash, light, seeded } from "./stage.js";
 
-const MOST = 140, TAILS = 12, LINKS = 26;
+const MOST = 260, TAILS = 12, LINKS = 26;
 
 export const FLARE_EVERY = 8.5;
 
@@ -35,7 +35,7 @@ export function swarmFor(record) {
 
 export function createSwarm(THREE, stage) {
   const object = new THREE.Group();
-  const uTime = { value: 0 }, uTail = { value: .7 }, uMaser = { value: 0 }, uPoints = { value: 1200 };
+  const uTime = { value: 0 }, uTail = { value: .7 }, uMaser = { value: 0 }, uSoft = { value: 0 }, uPoints = { value: 1200 };
   const uWarm = { value: light(THREE, 239, 216, 170) };
 
   const pointAttributes = ["along", "across", "orbit"].map((name, index) =>
@@ -55,11 +55,12 @@ export function createSwarm(THREE, stage) {
   `;
   const pointMaterial = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, ...glowBlending(THREE),
-    uniforms: { uFade: stage.fade, uTime, uMaser, uPoints, uWarm, uEcho: stage.echo, uUnit: { value: 1 } },
+    uniforms: { uFade: stage.fade, uTime, uMaser, uSoft, uPoints, uWarm, uEcho: stage.echo, uUnit: { value: 1 } },
     vertexShader: `${WHERE}
       uniform float uMaser, uPoints, uUnit;
       uniform vec2 uEcho;
       varying float vShine;
+      ${SQUARED}
       void main() {
         float E = eccentricAnomaly(orbit.y + orbit.z * uTime, orbit.x);
         vec3 at = along * (cos(E) - orbit.x) + across * sin(E);
@@ -72,22 +73,24 @@ export function createSwarm(THREE, stage) {
           vec3 heading = normalize((modelViewMatrix * vec4(across * cos(E) - along * sin(E), 0.0)).xyz);
           float facing = abs(dot(heading, normalize(seen.xyz)));
           float nearer = step(-seen.z, length((modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz));
-          vShine = .3 + .85 * smoothstep(.8, .97, facing) + .85 * (1.0 - smoothstep(.08, .34, facing)) * nearer;
+          vShine = .38 + .8 * smoothstep(.8, .97, facing) + .85 * (1.0 - smoothstep(.08, .34, facing)) * nearer;
         }
         float out1 = length(at) / uUnit;
-        vShine *= 1.0 + uEcho.y * 2.6 * exp(-pow((out1 - 1.0 - uEcho.x) / .2, 2.0));
+        vShine *= 1.0 + uEcho.y * 2.2 * exp(-squared((out1 - 1.0 - uEcho.x) / .2));
         gl_PointSize = max(2.0, orbit.w * uPoints * (.75 + .25 * vShine) / -seen.z);
         vShine *= min(1.0, orbit.w * uPoints / -seen.z / 2.0);
         gl_Position = projectionMatrix * seen;
       }`,
     fragmentShader: `
       uniform vec3 uWarm;
-      uniform float uFade;
+      uniform float uFade, uSoft;
       varying float vShine;
       void main() {
         float d = length(gl_PointCoord - .5) * 2.0;
         if (d > 1.0) discard;
-        float shine = (exp(-d * d * 14.0) + .3 * exp(-d * 3.6)) * (1.0 - d * d);
+        float star = (exp(-d * d * 14.0) + .3 * exp(-d * 3.6)) * (1.0 - d * d);
+        float cloud = exp(-d * d * 3.2) * (1.0 - d * d) * .26;
+        float shine = mix(star, cloud, uSoft);
         gl_FragColor = vec4(uWarm, min(1.0, shine * vShine) * uFade);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -136,7 +139,7 @@ export function createSwarm(THREE, stage) {
       varying vec2 vAlong;
       void main() {
         float edge = 1.0 - vAlong.y * vAlong.y;
-        gl_FragColor = vec4(uWarm, edge * pow(1.0 - vAlong.x, 1.6) * .42 * uFade);
+        gl_FragColor = vec4(uWarm, edge * pow(max(0.0, 1.0 - vAlong.x), 1.6) * .42 * uFade);
         ${FINISH}
       }`
   });
@@ -184,7 +187,7 @@ export function createSwarm(THREE, stage) {
   /* Around the disc's own plane, give or take. */
   function level(random, lean) {
     turn.copy(plane);
-    wobble.setFromEuler(new THREE.Euler((random() - .5) * lean, (random() - .5) * lean, random() * 2 * Math.PI));
+    wobble.setFromEuler(new THREE.Euler((random() - .5) * lean, (random() - .5) * lean, 0));
     turn.multiply(wobble);
   }
 
@@ -205,7 +208,7 @@ export function createSwarm(THREE, stage) {
       }
     },
     cluster(random, hole, found) {
-      for (let tries = 0; count < MOST - 10 && tries < 600; tries += 1) {
+      for (let tries = 0; count < 240 && tries < 900; tries += 1) {
         const half = .3 + 2.5 * Math.pow(random(), .75), width = half * (.15 + .75 * random());
         if (!anywhere(random, half, 0, width, 14)) continue;
         /* The candidate's stars do speed up towards the middle, which is the whole
@@ -215,24 +218,25 @@ export function createSwarm(THREE, stage) {
       }
     },
     masers(random, hole) {
-      for (let i = 0; i < 34; i += 1) {
-        const half = 2.52 + .42 * random();
+      for (let i = 0; i < 64; i += 1) {
+        const half = 2.58 + .3 * random();
         level(random, .035);
-        add(half, 0, half, random() * 2 * Math.PI, circling(half, hole), .15 + .1 * random(), false);
+        /* Shared out around the ring, or chance leaves gaps in it. */
+        add(half, 0, half, (i + random()) / 64 * 2 * Math.PI, circling(half, hole), .15 + .1 * random(), false);
       }
     },
     gas(random, hole, found) {
       for (let i = 0; i < 46; i += 1) {
         const half = hole * 1.7 + (2.95 - hole * 1.7) * Math.sqrt(random());
         level(random, .07);
-        add(half, 0, half, random() * 2 * Math.PI, found ? circling(half, hole) : .19, .08 + .07 * random(), false);
+        add(half, 0, half, random() * 2 * Math.PI, found ? circling(half, hole) : .19, .11 + .15 * random(), false);
       }
     },
     clouds(random, hole) {
-      for (let i = 0; i < 90; i += 1) {
+      for (let i = 0; i < 80; i += 1) {
         const half = hole * 1.5 + (2.9 - hole * 1.5) * random();
         level(random, .55);
-        add(half, 0, half, random() * 2 * Math.PI, circling(half, hole), .08 + .07 * random(), false);
+        add(half, 0, half, random() * 2 * Math.PI, circling(half, hole), .11 + .14 * random(), false);
       }
     }
   };
@@ -248,6 +252,7 @@ export function createSwarm(THREE, stage) {
       tails.visible = tailed;
       tailGeometry.setDrawRange(0, tailed ? count * LINKS * 6 : 0);
       uMaser.value = kind === "masers" ? 1 : 0;
+      uSoft.value = kind === "gas" || kind === "clouds" ? 1 : 0;
       pointMaterial.uniforms.uUnit.value = size;
       uTime.value = 0;
     },

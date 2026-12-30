@@ -101,7 +101,7 @@ export function createMerger(THREE, stage) {
          and nothing inside it. */
       vec4 unidentified(float d, float pixel) {
         float line = smoothstep(1.6, .5, abs(d - 1.0) / pixel);
-        return vec4(uInk * line * .34, 0.0);
+        return vec4(uInk * line * .46, 0.0);
       }
       vec4 over(vec4 front, vec4 back) { return vec4(front.rgb + back.rgb * (1.0 - front.a), front.a + back.a * (1.0 - front.a)); }
 
@@ -112,7 +112,7 @@ export function createMerger(THREE, stage) {
 
         vec3 away = passing(vMiddle, sight);
         vec3 toward = away / max(length(away), 1e-5);
-        float bend = 1.0 + uBent * (pow(dot(toward, vLong), 2.0) - pow(dot(toward, vWide), 2.0));
+        float bend = 1.0 + uBent * (squared(dot(toward, vLong)) - squared(dot(toward, vWide)));
         one /= bend;
 
         float pixelOne = fwidth(one), pixelTwo = fwidth(two);
@@ -220,7 +220,7 @@ export function createMerger(THREE, stage) {
   /* ---- The course they take ---- */
 
   const pose = { gap: 1, angle: 0 };
-  let sizes = [.4, .4, .8], shares = [.5, .5], kind = 0;
+  let sizes = [.4, .4, .8], shares = [.5, .5], widest = .5, kind = 0;
   let clock = 0, firstGap = 3.2, lastGap = .8, end = 9.5, turns = 1, angleAtTouch = 0, rate = 5;
 
   function follow(t) {
@@ -267,8 +267,8 @@ export function createMerger(THREE, stage) {
     const grown = sizes[0] + (sizes[2] - sizes[0]) * settled;
     put(bodies.uFirst, -gap * shares[1], angle, grown);
     /* A second black hole is taken into the first; anything else goes in. */
-    put(bodies.uSecond, gap * shares[0], angle, kind ? sizes[1] : Math.max(.001, sizes[1] * (1 - joined * joined)));
-    const swallowed = kind ? smooth(sizes[0] * .35, sizes[0] * .95, gap) : 1;
+    const swallowed = kind ? smooth(sizes[0] * .74, lastGap * 1.02, gap) : 1;
+    put(bodies.uSecond, gap * shares[0], angle, Math.max(.001, sizes[1] * (kind ? .4 + .6 * swallowed : 1 - joined * joined)));
     bodies.uShown.value.set(arriving * leaving, joined >= 1 ? 0 : arriving * swallowed, kind);
     bodies.uJoined.value = kind || joined >= 1 ? 0 : 1 - smooth(lastGap * 1.2, lastGap * 2, gap);
 
@@ -278,7 +278,7 @@ export function createMerger(THREE, stage) {
     bodies.uLong.value.copy(axisA).multiplyScalar(Math.cos(angle)).addScaledVector(axisB, Math.sin(angle));
     bodies.uWide.value.copy(axisB).multiplyScalar(Math.cos(angle)).addScaledVector(axisA, -Math.sin(angle));
     bodies.uFlare.value = 1 + .45 * smooth(.2, 1, joined) * Math.exp(-since / .9);
-    bodies.uSpan.value = Math.max(gap * Math.max(...shares) + sizes[0], grown) + grown * 1.4 + .2;
+    bodies.uSpan.value = Math.max(gap * widest + sizes[0], grown) + grown * 1.4 + .2;
 
     ripples.uNow.value = t;
     ripples.uGap.value = Math.max(gap, sizes[2]);
@@ -301,6 +301,7 @@ export function createMerger(THREE, stage) {
       const each = size * .8 / (displayMass(record)?.value || total);
       sizes = [first * each, second * each, size * .8];
       shares = [first / total, second / total];
+      widest = Math.max(first, second) / total;
       kind = KIND[record.components?.[1]?.nature] || 0;
       lastGap = sizes[0] + sizes[1];
       firstGap = Math.min(3.35, (2.6 - sizes[1]) / shares[0]);

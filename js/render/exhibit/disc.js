@@ -4,7 +4,7 @@
 import { displayMass } from "../../physics.js";
 import { blackbodyRGB, displayKelvin } from "../blackbody.js";
 import { glowBlending } from "../glow.js";
-import { DISC_TILT, FINISH, PACE, hash, light, seeded } from "./stage.js";
+import { DISC_TILT, FINISH, PACE, SQUARED, hash, light, seeded } from "./stage.js";
 
 /* What colour this particular black hole's disc should be. The temperature and
    the curve both live in ../blackbody.js, because the computed view shades the
@@ -60,6 +60,8 @@ export function createDisc(THREE, stage) {
     /* Where the gas starts and where it ends. */
     uEdges: { value: new THREE.Vector2(1.03, OUTER) },
     uGain: { value: 1 },
+    /* Over what distance it fades in at the inner edge. */
+    uHollow: { value: .1 },
     /* How steeply the turning slows with distance: 1.5 is Kepler's law. */
     uLaw: { value: 1.5 },
     /* Where the gas from a donor star lands, and how strongly it shows. */
@@ -78,8 +80,9 @@ export function createDisc(THREE, stage) {
       uniform sampler2D uStreaks;
       uniform vec3 uColours[3];
       uniform vec2 uEdges, uLanding, uEcho;
-      uniform float uFade, uSpell, uOffset, uGain, uLaw;
+      uniform float uFade, uSpell, uOffset, uGain, uLaw, uHollow;
       varying vec2 vPlace;
+      ${SQUARED}
 
       float grain(float around, float r) {
         return texture2D(uStreaks, vec2(around / 6.283185307, log(r) * .86 + uOffset)).r;
@@ -100,19 +103,19 @@ export function createDisc(THREE, stage) {
         float pattern = share * grain(theta - turning * (spell - .5), r)
                       + (1.0 - share) * grain(theta - turning * (other - .5) + 2.0, r * 1.37);
 
-        float into = smoothstep(uEdges.x, uEdges.x + .1, r);
+        float into = smoothstep(uEdges.x, uEdges.x + uHollow, r);
         float out1 = 1.0 - smoothstep(uEdges.y * .62, uEdges.y, r);
         float body = pow(r, -1.35) * into * out1 * out1;
         float strength = body * (.16 + 1.05 * pattern * pattern + .12 * pattern);
 
         /* A flare in the middle, seen again further out a little later. */
-        strength *= 1.0 + uEcho.y * (.5 * exp(-(r - 1.0) * 2.2) * exp(-uEcho.x * 1.6) + .7 * exp(-pow((r - 1.0 - uEcho.x) / .22, 2.0)));
+        strength *= 1.0 + uEcho.y * (.3 * exp(-(r - 1.0) * 2.2) * exp(-uEcho.x * 1.6) + .38 * exp(-squared((r - 1.0 - uEcho.x) / .22)));
 
         /* The stream lands here and is carried round, spreading as it goes. */
         float after = mod(theta - uLanding.x, 6.283185307);
-        float trail = exp(-after * 1.25) + exp(-(6.283185307 - after) * 9.0);
+        float trail = exp(-after * 1.25) + exp(-(6.283185307 - after) * 3.2);
         float sunk = .16 * (1.0 - exp(-after)) * smoothstep(6.283185307, 5.0, after);
-        strength += uLanding.y * trail * exp(-pow((r - uEdges.y * .86 + sunk) / .15, 2.0)) * (.5 + .7 * pattern);
+        strength += uLanding.y * trail * exp(-squared((r - uEdges.y * .86 + sunk) / .15)) * (.5 + .7 * pattern);
 
         vec3 colour = mix(mix(uColours[0], uColours[1], smoothstep(1.3, 1.7, r)), uColours[2], smoothstep(2.0, 2.6, r));
         gl_FragColor = vec4(colour, min(1.0, strength * uGain) * uFade);
@@ -137,9 +140,10 @@ export function createDisc(THREE, stage) {
       /* Where only a ceiling was published, the gas was watched and did not
          hurry in the middle. So it turns nearly as one piece, further out, and
          stays clear of the outline. */
-      uniforms.uEdges.value.set(found ? 1.03 : 1.45, edge);
+      uniforms.uEdges.value.set(found ? 1.03 : 1.2, edge);
+      uniforms.uHollow.value = found ? .1 : .9;
       uniforms.uLaw.value = found ? 1.5 : .35;
-      uniforms.uGain.value = found ? 1 : .5;
+      uniforms.uGain.value = found ? 1 : .6;
     },
     /* The outer edge, and where on it a stream comes in. */
     trim(edge, angle, strength) {

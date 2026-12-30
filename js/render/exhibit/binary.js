@@ -51,7 +51,7 @@ export function createBinary(THREE, stage) {
       varying vec2 vAlong;
       vec3 path(float s) {
         float leaves = uOrbit - ${(STAR * 1.1).toFixed(3)};
-        float r = mix(leaves, uEdge * .86, 1.0 - pow(1.0 - s, 1.7));
+        float r = mix(leaves, uEdge * .86, 1.0 - pow(max(0.0, 1.0 - s), 1.7));
         float angle = ${LEAD.toFixed(3)} * pow(s, 1.45);
         return vec3(r * cos(angle), r * sin(angle), 0.0);
       }
@@ -70,7 +70,7 @@ export function createBinary(THREE, stage) {
       uniform float uFade, uTime;
       varying vec2 vAlong;
       void main() {
-        float s = vAlong.x;
+        float s = clamp(vAlong.x, 0.0, 1.0);
         /* Falling, so it speeds up: the clumps draw apart on the way down. */
         float run = pow(s, .62) * 3.1 - uTime * .3;
         float clumps = .74 + .13 * sin(run * 6.283) + .08 * sin(run * 16.9 + 1.0) + .05 * sin(run * 29.0 + 2.0 + vAlong.y);

@@ -21,8 +21,10 @@ export function createStar(THREE, stage) {
       uniform float uPull;
       varying vec3 vFace;
       varying vec3 vSight;
+      varying float vTip;
       void main() {
-        vec3 at = position * (1.0 + uPull * pow(max(0.0, -position.x), 7.0));
+        vTip = uPull * pow(max(0.0, -position.x), 7.0);
+        vec3 at = position * (1.0 + vTip);
         vec4 seen = modelViewMatrix * vec4(at, 1.0);
         vFace = normalize(normalMatrix * normal);
         vSight = seen.xyz;
@@ -33,9 +35,12 @@ export function createStar(THREE, stage) {
       uniform float uFade;
       varying vec3 vFace;
       varying vec3 vSight;
+      varying float vTip;
       void main() {
         float square = clamp(dot(normalize(vFace), -normalize(vSight)), 0.0, 1.0);
-        gl_FragColor = vec4(mix(uLimb, uCore, square) * (.34 + .62 * pow(square, .7)), uFade);
+        /* The point is thin and lit through, not an edge seen side on. */
+        square = mix(square, .8, min(1.0, vTip * 2.2));
+        gl_FragColor = vec4(mix(uLimb, uCore, pow(square, 1.4)) * (.2 + .6 * square), uFade);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`

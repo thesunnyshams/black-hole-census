@@ -45,6 +45,12 @@ export function light(THREE, red, green, blue) {
   return new THREE.Color().setRGB(red / 255, green / 255, blue / 255, THREE.SRGBColorSpace);
 }
 
+/* pow() of a negative number is undefined in a shader, even when it is only being
+   squared, and some phones take that literally. */
+export const SQUARED = `
+  float squared(float value) { return value * value; }
+`;
+
 /* A shader that adds light ends here. The least step of noise keeps a faint
    glow from breaking into bands, which on a sky this dark is all you see. */
 export const FINISH = `
@@ -64,9 +70,10 @@ export const NEAREST_PASS = `
    hole and came round, then a glow that falls away. "pixel" is how much
    the distance changes across one, so the line never gets thinner than that. */
 export const RIM = `
+  ${SQUARED}
   vec3 rimLight(float d, float pixel) {
     float width = max(.013, pixel * .9);
-    float line = exp(-pow((d - 1.0 - width) / width, 2.0));
+    float line = exp(-squared((d - 1.0 - width) / width));
     float out1 = max(d - 1.0, 0.0);
     return uRing * line * .62 + uGlow * exp(-out1 * 9.0) * .3 + uGlow * exp(-out1 * 3.2) * .085 + uEmber * exp(-out1 * 1.7) * .07;
   }

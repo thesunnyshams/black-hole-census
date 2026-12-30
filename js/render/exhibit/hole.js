@@ -90,6 +90,7 @@ export function createHole(THREE, stage) {
     object: group,
     show({ size, found }) {
       this.resize(size);
+      group.position.y = 0;
       shadow.visible = rim.visible = found;
       outline.visible = !found;
     },

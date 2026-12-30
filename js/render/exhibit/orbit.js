@@ -53,11 +53,12 @@ export function skyQuaternion(THREE, { inclination, argPeriastron, ascendingNode
 }
 
 /* Whether an orbit stays between the sides, under the title and above the
-   buttons, seen from where the page starts. "slack" is the size of the body. */
-export function fits(first, second, e, room, slack) {
+   buttons, seen from where the page starts. "slack" is the size of the body and
+   "drop" how far the whole picture is let down. */
+export function fits(first, second, e, room, slack, drop = 0) {
   for (let step = 0; step < 72; step += 1) {
     const E = step * Math.PI / 36, c = Math.cos(E) - e, s = Math.sin(E);
-    const x = first.x * c + second.x * s, y = first.y * c + second.y * s, z = first.z * c + second.z * s;
+    const x = first.x * c + second.x * s, y = first.y * c + second.y * s - drop, z = first.z * c + second.z * s;
     const depth = room.home - z;
     if (depth < room.home * .55) return false;
     if ((Math.abs(x) + slack) / depth > room.across) return false;
